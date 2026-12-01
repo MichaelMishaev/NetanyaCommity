@@ -1,0 +1,74 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project state
+
+Greenfield (as of December 2026): `docs/PRD.md` is the product source of truth (section numbers below refer to it). There is a local git repository, but no code, package manifest, or build/lint/test command yet. Add the real commands here, including how to run a single test, once the project is scaffolded.
+
+The product is a private, Hebrew-first platform for Netanya's citywide parents committee (הנהגת ההורים העירונית) and the school parents committees. Its purpose is to keep organizational knowledge across academic years. It is not a social network or a WhatsApp replacement.
+
+## Rule documents (read before the matching work)
+
+- Writing code: `docs/dev-rules.md` (includes which changes are critical)
+- Commit, push, deploy, cleanup: `docs/devops.md`
+- UI: `docs/uiux/README.md` and `docs/uiux/ux-checklist.md`
+
+Critical path globs: not defined yet. List them here once the code layout is decided.
+
+## Decisions that override the PRD
+
+Read `docs/decision.md` first. Hosting is Railway. There is no user login; only the admin area has a password. This conflicts with the identity-based access rules below, and the open questions in D-002 must be answered before building them.
+
+## Working rules from the PRD (§7)
+
+- No technology stack is approved. Propose an architecture and document the decision before implementing.
+- Supporting docs still to create: `tech-stack.md`, `design.md`, `decision.md`, `QA.md`, and an API contract (OpenAPI where applicable).
+- Keep work traceable to feature IDs F01–F09. All nine are core scope; do not drop or expand features silently.
+- Proposed delivery order: foundation/auth/permissions/academic years → schools/committees/elections → suppliers/recommendations/engagements/reviews → group purchasing → typed event calendars/attendance → documents/handover → dashboard/search/notifications/exports.
+- Build small vertical slices (migration, server-side validation, UI, authorization, tests), test-first where practical. Update API contracts and migrations with the implementation.
+- A feature is complete only when its acceptance criteria and tests pass. Report assumptions and unresolved issues.
+- No production deploys, external notifications, or live personal data without approval. Use synthetic data in dev/test only.
+
+§7.6 lists the critical end-to-end scenarios.
+
+## Cross-feature invariants
+
+These span several PRD sections and shape the data model and authorization layer.
+
+**Tenancy and access**
+- Netanya only at first, but municipality is a real scope boundary: enforce it on all applicable relationships, and do not hardcode Netanya in ways that block other municipalities.
+- Authorization is server-side, scoped by municipality and school. The same rules apply to screens, API, global search, exports, document metadata, and file downloads.
+- Access is for verified representatives. Current privileges come from active memberships (effective start/end dates); past membership grants none. A person can hold several roles across several schools.
+- Base roles: system administrator, citywide committee administrator, school committee chairperson, committee representative (§2).
+- Do not collect student personal information.
+
+**History is append-only in effect**
+- Academic years scope committees, elections, engagements, events, and documents. Opening a new year deletes nothing, and unfinished group purchases carry over without being duplicated.
+- Midyear resignations and replacements are recorded as dated changes; original election results stay intact.
+- Use archive/status instead of destructive deletion for referenced records. Audit important changes (actor, action, target, time, safe before/after metadata).
+
+**Domain rules**
+- Event types are admin-managed data, never a code enum. Each type has its own directly addressable citywide calendar; a combined calendar with labels does not satisfy F07.
+- Attendance states are distinct: intended, assigned, confirmed, declined, cancelled. Surface events with no confirmed citywide representative, and flag time overlaps when timing data is sufficient.
+- Display times in Asia/Jerusalem; events export to ICS.
+- A supplier can only be created through a school-linked recommendation. Prevent duplicate listings. A negative review never auto-removes a supplier.
+- Prices keep quote vs. paid distinct and record tax as included, excluded, or unknown. Currency defaults to ILS. Never infer missing prices or tax status; mark them as missing.
+- Group purchase status: Draft → Open for participation → Negotiation → Awaiting confirmation → Confirmed → Completed, with cancellation requiring a reason. One participation per school per purchase; estimated and negotiated prices are separate fields; no payments or binding contracts.
+- One attendance record per user per event.
+- Dashboard metrics are computed from authorized real data; never seed production with invented statistics.
+
+## UI baseline
+
+Hebrew-only, RTL, mobile-first, keyboard-accessible, with clear Hebrew messages for empty, loading, error, validation, and permission-denied states.
+
+- Mobile-first means the phone layout is designed, mocked and built first (320 and 375px), then adapted for tablet and desktop. Review phone mocks before wider ones.
+- The first page is the information home (PRD §4): one page that explains the workspace in plain Hebrew and holds the topic summaries and references in its reading flow, with no menu needed to reach them. The operational dashboard is a secondary destination linked from it.
+
+## Open decisions
+
+PRD §9 lists what needs user confirmation: authentication and representative verification, role delegation, supplier moderation and conflicts of interest, document visibility, rating scale, notification channels (in-app is only the proposed baseline), annual rollover, export scope, data retention, hosting, and stack. It also marks attendance assignment, conflict detection, dashboard metrics, export formats, and the proposed security/workflow details as unapproved proposals. Ask before treating any of these as settled.
+
+## Out of scope
+
+Social feed, public parent accounts, student records, online voting, payment processing, supplier self-registration, WhatsApp replacement. Brainstormed extras (equipment sharing, budget benchmarking, AI search, project and problem-solving libraries) are backlog only.

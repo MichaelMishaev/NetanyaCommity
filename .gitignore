@@ -1,0 +1,50 @@
+# Dependencies and build output
+node_modules/
+.next/
+.next*/
+dist/
+build/
+out/
+.cache/
+.turbo/
+*.tsbuildinfo
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs and test reports
+*.log
+coverage/
+playwright-report/
+test-results/
+
+# Temporary and corrupted
+tmp/
+temp/
+.temp/
+*.corrupted*/
+
+# Editor and OS
+.idea/
+.vscode/settings.json
+*.swp
+*~
+.DS_Store
+
+# Archives and vendor downloads
+*.zip
+*.tar
+*.tar.*
+*.rar
+*.7z
+3rdParty/
+third-party/
+vendor-downloads/
+
+# Local tools
+.od/
+.claude/settings.local.json
