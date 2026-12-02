@@ -1,0 +1,393 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * The interface tokens of docs/design.md (§2 colour, §3 type, §4 sizes and radii, §5 glass, §6 motion).
+ * Components use these names only, never raw values. Light mode only.
+ * Spacing is in px, as in the approved mock (docs/uiux/mockups/design-c-ios27.html); type is in rem so the
+ * reader's text size applies.
+ */
+@theme static {
+  --color-*: initial;
+  --breakpoint-*: initial;
+  --breakpoint-md: 48rem; /* 768px */
+  --breakpoint-lg: 64rem; /* 1024px */
+  --breakpoint-xl: 90rem; /* 1440px */
+  --spacing: 4px;
+
+  /* §2 colour */
+  --color-page: #f2f2f7;
+  --color-card: #fff;
+  --color-white: #fff;
+  --color-label: #1c1c1e;
+  --color-label-2: #48484a;
+  --color-label-3: #636366;
+  --color-separator: rgb(60 60 67 / 0.2);
+  --color-fill: rgb(118 118 128 / 0.12);
+  --color-fill-2: rgb(118 118 128 / 0.08);
+  --color-tint: #027a78;
+  --color-tint-deep: #02696a; /* lower stop of the primary capsule's gradient */
+  --color-tint-ink: #016462;
+  --color-tint-soft: #e0f0ef;
+  --color-on-tint-2: #e3f4f3; /* secondary text and chevron on the teal capsule */
+  --color-gray: #8e8e93; /* chevrons; the control outline when transparency is reduced */
+
+  --color-ok: #17692a;
+  --color-ok-bg: #e1f5e6;
+  --color-warn: #6b4c00;
+  --color-warn-bg: #fff0b8;
+  --color-info: #4a37a8;
+  --color-info-bg: #ebe7fb;
+  --color-bad: #a4000a;
+  --color-bad-bg: #fde5e7;
+
+  /* Category colours from the logo: list icon square, topic circle background, topic circle icon */
+  --color-schools: #027a78;
+  --color-schools-soft: #d7eeed;
+  --color-schools-ink: #016462;
+  --color-events: #c4000b;
+  --color-events-soft: #fff0b8;
+  --color-events-ink: #6b4c00;
+  --color-purchases: #a14a00;
+  --color-purchases-soft: #fde0e2;
+  --color-purchases-ink: #a4000a;
+  --color-documents: #3d6300;
+  --color-documents-soft: #e3f2cf;
+  --color-documents-ink: #3d6300;
+  --color-suppliers-soft: #fbe6d2;
+  --color-suppliers-ink: #8a3f00;
+
+  /* Initials avatars: white on one of four colours, rotating */
+  --color-avatar-1: #027a78;
+  --color-avatar-2: #a14a00;
+  --color-avatar-3: #047a1a;
+  --color-avatar-4: #c4000b;
+
+  /* Top wash, the fade under the scrolled top bar, the selected-tab pill */
+  --color-wash-teal: rgb(1 164 174 / 0.28);
+  --color-wash-yellow: rgb(253 206 3 / 0.3);
+  --color-wash-green: rgb(5 168 34 / 0.1);
+  --color-veil: rgb(242 242 247 / 0.94);
+  --color-veil-clear: rgb(242 242 247 / 0);
+  --color-tab-pill: rgb(235 235 240 / 0.94);
+
+  /* §3 type */
+  --text-large-title: 2.125rem;
+  --text-large-title--line-height: 1.15;
+  --text-large-title--letter-spacing: -0.01em;
+  --text-section: 1.375rem;
+  --text-section--line-height: 1.2;
+  --text-headline: 1.25rem;
+  --text-headline--line-height: 1.25;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.3;
+  --text-subhead: 0.9375rem;
+  --text-subhead--line-height: 1.45;
+  --text-footnote: 0.8125rem;
+  --text-footnote--line-height: 1.35;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.25;
+
+  /* §4 layout and radii */
+  --container-phone: 440px;
+  --container-tablet: 720px;
+  --container-desktop: 1040px;
+  --radius-card: 26px;
+  --radius-tabbar: 34px;
+  --radius-menu: 34px;
+  --radius-sheet: 38px;
+  --radius-tile: 14px;
+  --radius-square: 9px;
+
+  /* §5 glass and the primary capsule */
+  --shadow-glass:
+    0 0 0 0.5px rgb(0 0 0 / 0.15), 0 4px 16px rgb(0 0 0 / 0.09), inset 0 1px 1px rgb(255 255 255 / 0.95),
+    inset 0 -1px 1px rgb(255 255 255 / 0.65);
+  --shadow-primary:
+    inset 0 1px 0 rgb(255 255 255 / 0.38), inset 0 0 0 0.5px rgb(255 255 255 / 0.22), 0 4px 14px rgb(2 122 120 / 0.22);
+  --shadow-pill: inset 0 1px 1px #fff, 0 0 0 0.5px rgb(0 0 0 / 0.07);
+  --shadow-outline: 0 0 0 1px #8e8e93;
+
+  /* §6 motion */
+  --ease-spring: cubic-bezier(0.34, 1.28, 0.64, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-pulse-soft: pulse-soft 1.4s ease-in-out infinite;
+
+  @keyframes pulse-soft {
+    50% {
+      opacity: 0.45;
+    }
+  }
+}
+
+/* Font (D-007): Apple's system font first, Heebo (next/font, not preloaded) elsewhere. */
+@theme inline {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Hebrew", var(--font-heebo), system-ui, "Segoe UI", Arial,
+    sans-serif;
+  --font-heading: var(--font-sans);
+
+  /* shadcn/ui theme names, mapped onto the design tokens */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+:root {
+  /* Glass white opacity: .66 by default, never below .54 (§5) */
+  --glass-a: 0.66;
+
+  --background: var(--color-page);
+  --foreground: var(--color-label);
+  --card: var(--color-card);
+  --card-foreground: var(--color-label);
+  --popover: var(--color-card);
+  --popover-foreground: var(--color-label);
+  --primary: var(--color-tint);
+  --primary-foreground: var(--color-white);
+  --secondary: var(--color-fill);
+  --secondary-foreground: var(--color-tint-ink);
+  --muted: var(--color-fill);
+  --muted-foreground: var(--color-label-3);
+  --accent: var(--color-tint-soft);
+  --accent-foreground: var(--color-tint-ink);
+  --destructive: var(--color-bad);
+  --border: var(--color-separator);
+  --input: var(--color-separator);
+  --ring: var(--color-label);
+  --radius: 14px;
+}
+
+/* Large text on a narrow screen (§4): the top bar and tab bar stop floating, and the tab bar wraps. */
+@custom-variant narrow (@media (max-width: 19rem));
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-separator);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    /* A focused control is never hidden under the sticky top bar or tab bar */
+    scroll-padding-block-start: calc(76px + env(safe-area-inset-top));
+    scroll-padding-block-end: calc(104px + env(safe-area-inset-bottom));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (max-width: 19rem) {
+    html {
+      scroll-padding-block: 12px;
+    }
+  }
+
+  body {
+    position: relative;
+    isolation: isolate;
+    min-block-size: 100svh;
+    background: var(--color-page);
+    color: var(--color-label);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* The top wash: colour at the top of the content, the way artwork colours the top of Apple's apps */
+  body::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 460px;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(75% 55% at 88% 6%, var(--color-wash-teal), transparent 70%),
+      radial-gradient(62% 52% at 6% 20%, var(--color-wash-yellow), transparent 70%),
+      radial-gradient(60% 40% at 40% 44%, var(--color-wash-green), transparent 70%);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-label);
+    outline-offset: 2px;
+  }
+
+  a,
+  button,
+  summary,
+  label {
+    touch-action: manipulation;
+  }
+}
+
+/*
+ * Glass (§5): only on the top bar controls and the tab bar. The element must be positioned
+ * (relative or sticky) for the rim.
+ */
+@utility glass {
+  background: rgb(255 255 255 / var(--glass-a));
+  -webkit-backdrop-filter: blur(40px) saturate(190%);
+  backdrop-filter: blur(40px) saturate(190%);
+  box-shadow: var(--shadow-glass);
+
+  /* 1px rim: white at two opposite corners, faint between */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(135deg, #fff, rgb(255 255 255 / 0.15) 30%, rgb(255 255 255 / 0.05) 70%, #fff);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--shadow-outline);
+
+    &::after {
+      display: none;
+    }
+  }
+}
+
+/* The fade under the top bar once the large title has scrolled away (`data-scrolled="true"`). */
+@utility top-veil {
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: 0 -18px;
+    inset-inline: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s;
+    background: linear-gradient(var(--color-veil) 62%, var(--color-veil-clear));
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-mask-image: linear-gradient(#000 68%, transparent);
+    mask-image: linear-gradient(#000 68%, transparent);
+  }
+
+  &[data-scrolled="true"]::before {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    &::before {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: var(--color-page);
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  }
+}
+
+/*
+ * The selected-tab pill. Tabs share the bar's width equally, so the pill is one tab wide and moves by
+ * whole tab widths from the inline start, in the reading direction. Set --tab-count and --tab-index.
+ */
+@utility tab-pill {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-start: 4px;
+  inline-size: calc((100% - 8px) / var(--tab-count));
+  border-radius: 9999px;
+  pointer-events: none;
+  background: var(--color-tab-pill);
+  box-shadow: var(--shadow-pill);
+  transform: translateX(calc(var(--tab-index) * 100%));
+
+  [dir="rtl"] & {
+    transform: translateX(calc(var(--tab-index) * -100%));
+  }
+}
+
+/* Press feedback (§6): scale .93 in 80ms, release over .4s. Large buttons use press-lg. */
+@utility press {
+  transition: transform 0.4s var(--ease-spring);
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:active {
+      transform: scale(0.93);
+      transition-duration: 80ms;
+    }
+  }
+}
+
+@utility press-lg {
+  transition: transform 0.4s var(--ease-spring);
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:active {
+      transform: scale(0.975);
+      transition-duration: 80ms;
+    }
+  }
+}
+
+/* No backdrop blur available: glass controls go to .97 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-a: 0.97;
+  }
+}
+
+/* Reduced transparency or increased contrast: solid surfaces, no wash, outlined controls */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --glass-a: 1;
+  }
+
+  body::before {
+    display: none;
+  }
+}
+
+/* Reduced motion: no animation or transition, no moving highlight */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

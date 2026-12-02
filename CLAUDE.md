@@ -4,7 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-Greenfield (as of December 2026): `docs/PRD.md` is the product source of truth (section numbers below refer to it). There is a local git repository, but no code, package manifest, or build/lint/test command yet. Add the real commands here, including how to run a single test, once the project is scaffolded.
+`docs/PRD.md` is the product source of truth (section numbers below refer to it). The app is scaffolded (December 2026): Next.js 16 App Router, React 19, Tailwind CSS v4, shadcn/ui (Base UI, RTL), Drizzle ORM on PostgreSQL, Vitest and Playwright. The first slice (information home and vendors) is built on top of this scaffold per `docs/superpowers/plans/2026-12-02-first-slice-home-and-vendors.md`.
+
+Commands (pnpm 11, pinned by `packageManager`). If a global `pnpm` shim fails, run commands as `corepack pnpm …`:
+
+- Setup: `pnpm install`, copy `.env.example` to `.env.local`, then `pnpm db:up` (Postgres 18 in Docker on port 5433, with `netanya_test` and `netanya_e2e` databases) and `pnpm db:migrate`.
+- Run: `pnpm dev`, `pnpm build`, `pnpm start`. Both serve on port **4310** by default (3000 is taken by another app on the owner's machine); a `PORT` variable overrides it, as Railway sets one.
+- Check: `pnpm lint`, `pnpm typecheck`, `pnpm test` (all Vitest projects), `pnpm test:unit`, `pnpm test:int` (needs the database), `pnpm test:e2e` (builds and serves on port 3100 against `netanya_e2e`), `pnpm ci` (lint, typecheck, test, build).
+- Database: `pnpm db:generate` (new migration from `src/db/schema.ts`), `pnpm db:migrate`, `pnpm db:seed`.
+- One unit test: `pnpm vitest run src/lib/phone.test.ts`. One integration test: `pnpm vitest run --project int src/server/suppliers/service.int.test.ts`. One browser test: `pnpm playwright test tests/e2e/home.spec.ts --project=chromium-320`.
 
 The product is a public, Hebrew-first platform (D-010) for Netanya's citywide parents committee (הנהגת ההורים העירונית) and the school parents committees. Its purpose is to keep organizational knowledge across academic years. It is not a social network or a WhatsApp replacement.
 
@@ -14,11 +22,11 @@ The product is a public, Hebrew-first platform (D-010) for Netanya's citywide pa
 - Commit, push, deploy, cleanup: `docs/devops.md`
 - UI: `docs/design.md` (look and components), `docs/uiux/README.md` and `docs/uiux/ux-checklist.md`
 
-Critical path globs: not defined yet. List them here once the code layout is decided.
+Critical path globs: `src/db/**`, `drizzle/**`, `src/server/suppliers/**`.
 
 ## Decisions that override the PRD
 
-Read `docs/decision.md` first. Hosting is Railway. The site is public and read-only for visitors; there is no user login, and only the admin area, behind a password, can add or edit (D-002, D-010). This replaces the "private" and "verified representatives" rules below. Contacts and financial documents stay admin-only until the owner says otherwise. The information home shows live data (D-003). The interface stack is Tailwind CSS v4 and shadcn/ui, mobile-first (D-004).
+Read `docs/decision.md` first. Hosting is Railway. The site is public and read-only for visitors; there is no user login, and only the admin area, behind a password, can add or edit (D-002, D-010). This replaces the "private" and "verified representatives" rules below. The site is intended to provide public information (D-014). The first slice uses PostgreSQL and Drizzle with real public seed data (D-015). The vendors list is open: anyone may add and edit, with every change stored as history (D-016). Contacts and financial documents stay admin-only until the owner says otherwise. The information home shows live data (D-003). The interface stack is Tailwind CSS v4 and shadcn/ui, mobile-first (D-004).
 
 ## Working rules from the PRD (§7)
 
@@ -28,7 +36,7 @@ Read `docs/decision.md` first. Hosting is Railway. The site is public and read-o
 - Proposed delivery order: foundation/auth/permissions/academic years → schools/committees/elections → suppliers/recommendations/engagements/reviews → group purchasing → typed event calendars/attendance → documents/handover → dashboard/search/notifications/exports.
 - Build small vertical slices (migration, server-side validation, UI, authorization, tests), test-first where practical. Update API contracts and migrations with the implementation.
 - A feature is complete only when its acceptance criteria and tests pass. Report assumptions and unresolved issues.
-- No production deploys, external notifications, or live personal data without approval. Use synthetic data in dev/test only.
+- No production deploys, external notifications, or live personal data without approval. Tests use synthetic data; the seed may contain the public information approved in D-014 (officeholders' names and positions, the vendors list).
 
 §7.6 lists the critical end-to-end scenarios.
 
@@ -39,7 +47,7 @@ These span several PRD sections and shape the data model and authorization layer
 **Tenancy and access**
 - Netanya only at first, but municipality is a real scope boundary: enforce it on all applicable relationships, and do not hardcode Netanya in ways that block other municipalities.
 - Authorization is server-side, scoped by municipality and school. The same rules apply to screens, API, global search, exports, document metadata, and file downloads.
-- The site is public and only the admin changes data (D-010). Memberships keep effective start/end dates as history; they grant no access, because representatives have no accounts.
+- The site is public and only the admin changes data (D-010), except the vendors list (D-016). Memberships keep effective start/end dates as history; they grant no access, because representatives have no accounts.
 - PRD §2 lists four roles. Under D-010 only two exist in the app: visitor and admin.
 - Do not collect student personal information.
 
@@ -52,7 +60,7 @@ These span several PRD sections and shape the data model and authorization layer
 - Event types are admin-managed data, never a code enum. Each type has its own directly addressable citywide calendar; a combined calendar with labels does not satisfy F07.
 - Attendance states are distinct: intended, assigned, confirmed, declined, cancelled. Surface events with no confirmed citywide representative, and flag time overlaps when timing data is sufficient.
 - Display times in Asia/Jerusalem; events export to ICS.
-- A supplier can only be created through a school-linked recommendation. Prevent duplicate listings. A negative review never auto-removes a supplier.
+- The vendors list is open (D-016): anyone may add and edit a vendor without a school-linked recommendation, and every change is kept as a revision. Whether recommendations, reviews, categories and prices join the open list is still open. Prevent duplicate listings (names are compared after normalization). A negative review never auto-removes a supplier.
 - Prices keep quote vs. paid distinct and record tax as included, excluded, or unknown. Currency defaults to ILS. Never infer missing prices or tax status; mark them as missing.
 - Group purchase status: Draft → Open for participation → Negotiation → Awaiting confirmation → Confirmed → Completed, with cancellation requiring a reason. One participation per school per purchase; estimated and negotiated prices are separate fields; no payments or binding contracts.
 - One attendance record per user per event.

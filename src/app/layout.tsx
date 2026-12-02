@@ -1,0 +1,43 @@
+import type { Metadata, Viewport } from 'next';
+import { Heebo } from 'next/font/google';
+import type { ReactNode } from 'react';
+import { siteUrl } from '@/lib/site-url';
+import { common } from '@/locales/he/common';
+import './globals.css';
+
+// D-007: Apple's system font first (see --font-sans); Heebo elsewhere. Not preloaded, so devices that
+// draw the system font never download it.
+const heebo = Heebo({
+  subsets: ['hebrew', 'latin'],
+  variable: '--font-heebo',
+  preload: false,
+  display: 'swap',
+});
+
+// The icons and the share image are files beside this one (favicon.ico, icon.png, apple-icon.png,
+// opengraph-image.jpg, manifest.ts); Next writes their tags.
+export const metadata: Metadata = {
+  metadataBase: siteUrl(),
+  title: common.site.title,
+  description: common.site.description,
+  // No title or description here: each page's own are used for its link preview.
+  openGraph: { type: 'website', locale: 'he_IL', siteName: common.site.title },
+  appleWebApp: { capable: true, title: common.site.shortTitle, statusBarStyle: 'default' },
+};
+
+export const viewport: Viewport = {
+  // The `page` token of globals.css: metadata cannot read CSS variables.
+  themeColor: '#f2f2f7',
+  colorScheme: 'light',
+  // Content may reach under the notch; safe-area insets are applied in the shell.
+  viewportFit: 'cover',
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    // data-scroll-behavior: in-page anchors scroll smoothly; route changes jump to the top at once.
+    <html lang="he" dir="rtl" className={heebo.variable} data-scroll-behavior="smooth">
+      <body>{children}</body>
+    </html>
+  );
+}

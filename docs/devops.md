@@ -15,7 +15,7 @@ feature branches or worktrees, this file wins.
 | Git remote | `origin` = https://github.com/MichaelMishaev/NetanyaCommity (**public**) |
 | Branches | `main` only, locally and on GitHub (D-013) |
 | Hosting platform | Railway ([decision D-001](decision.md)); not connected yet |
-| Production service and site | TBD. When connected, it deploys from `main` |
+| Production service and site | TBD. When connected, it deploys from `main`. First deploy: work through [`pre-deploy.md`](pre-deploy.md) |
 | QA environment | None. Verification happens locally before a push |
 | Smoke check | TBD |
 | Watch patterns | TBD |
@@ -39,7 +39,9 @@ feature branches or worktrees, this file wins.
 Everything committed is public, **history included**: a file removed later can still be read in old commits.
 
 - Never commit secrets, keys, `.env*`, real personal data, contact details, financial documents or live
-  production data. Sample data stays synthetic and is labelled as such.
+  production data. The only exception is the public information the owner approved (D-014): committee
+  officeholders' names and positions, and the vendors list (business name, address, phone). Sample data for
+  tests stays synthetic and is labelled as such.
 - Commit author names and emails are public.
 - If something sensitive is committed, do not push. If it was pushed, tell the owner at once: rotate the
   secret first, then decide about rewriting history (which needs the owner's explicit approval).

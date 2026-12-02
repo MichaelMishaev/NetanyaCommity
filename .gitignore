@@ -48,3 +48,11 @@ vendor-downloads/
 # Local tools
 .od/
 .claude/settings.local.json
+
+# Next.js, TypeScript and agent scratch
+next-env.d.ts
+.vercel
+.superpowers/
+
+# Local docker override
+docker-compose.override.yml

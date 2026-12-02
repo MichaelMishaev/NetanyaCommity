@@ -9,7 +9,8 @@ Apply the checklist while building a feature, not only in review. `../PRD.md` wi
 - [`../design.md`](../design.md): the interface specification (colour, type, glass, components, states).
 
 > **D-010 (2026-12-02):** the site is public and only the admin changes data. The role and permission lines
-> below apply only as visitor and admin.
+> below apply only as visitor and admin. **D-014:** the site is intended to provide public information.
+> **D-016:** the vendors list can be edited by anyone, with update history stored in the database.
 
 ## Project branding
 

@@ -41,22 +41,16 @@ decided, before the first feature.
 
 | | Standard (default) | Critical |
 |---|---|---|
-| Failing test first | Where practical [judgment] | **Mandatory**, authored by the reviewer model (Codex), not the implementer, then frozen |
-| Review before merge | Self-review + green checks | **Codex adversarial gate**; green tests are not the merge gate |
+| Failing test first | Where practical [judgment] | **Mandatory**, authored by a separate Claude agent (not the implementer), then frozen |
+| Review before merge | Self-review + green checks | **Independent adversarial review** by a separate Claude agent; green tests are not the merge gate |
 | Concurrency | — | N-parallel-attempt tests: the invariant holds (e.g. one participation per school) |
 | Idempotency | — | External side effects take an idempotency key; webhooks dedupe by provider event ID |
 | Audit | See "Audit" below | Every state transition leaves an audit trail |
 | QA artifacts | The test is the artifact | Story/spec updated in the same session |
 
-Codex mechanics: `~/Desktop/skillsGeneric/codex-adversarial-kit/install.sh` adds the merge gate and
-pairing protocol to a repo. Test authoring:
-
-```bash
-CODEX_HOME=~/.codex-cli codex exec -m gpt-5.6-terra -s workspace-write -c model_reasoning_effort="high" \
-  "<task + acceptance criteria>. Write ONLY the failing test(s), no implementation code."
-```
-
-`CODEX_HOME=~/.codex-cli` is mandatory: a shared `~/.codex` collides with Codex Desktop and hangs.
+Independence (D-017): the agent that writes a critical change's failing tests, and the agent that reviews
+it, are separate Claude agents from the implementer, each given the requirements and the code, not the
+implementer's conclusions. Codex is not used in this project.
 
 ## TypeScript [auto]
 
@@ -70,13 +64,16 @@ TypeScript is approved for the first slice (D-009).
 
 ## Tests
 
-- **A failing test is frozen.** Fix the implementation, never the test. No exceptions.
+- **A failing test is frozen.** Fix the implementation, never the test. The only exception: a separate test author
+  (not the implementer) may strengthen a frozen test or fix a test bug, under a recorded ruling, and the file is
+  re-frozen (as done once in the first slice, D-017).
 - **Every bug gets a regression test.** It isn't fixed until that test is merged and green.
 - **Test what's worth testing** [judgment]: domain logic, state transitions, concurrency, anything
   scary to change. Skip glue code, trivial getters and markup snapshots.
 - **Required by PRD §7.5:** unit rules, database constraints, API authorization, cross-school and
   cross-municipality isolation, file security, end-to-end journeys (§7.6), Hebrew RTL/mobile checks and
-  negative cases. Synthetic data only.
+  negative cases. Tests use synthetic data only; the seed may hold the public information approved in
+  D-014 (D-015).
 - **Run what changed.** While developing and at push: smallest relevant tests, lint on touched files,
   typecheck of the affected package.
 - **Full CI** (lint, typecheck, all tests) runs before every push that changes code, and must pass. There is

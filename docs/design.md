@@ -101,6 +101,9 @@ Sizes are in `rem` so the reader's text size applies. Line height 1.45; Hebrew p
 - Column width: 440px on phones, 720px from 768px, 1040px from 1024px.
 - From 1024px, two columns that still read in page order: page head and "needs attention" span both; schools,
   purchase and bylaws in the first column; events and the suppliers button in the second.
+  **While sections have no data (D-018):** the page head spans both; the leadership is the first column; the
+  suppliers button and the "בקרוב באתר" card are the second. Each column is its own flex stack, so neither leaves
+  a hole.
 - **Radii:** card 26; buttons, chips and capsules fully round; tab bar 34; menu 34; search sheet 38; date tile
   14; icon square 9.
 - **Sizes:** touch targets at least 44px; list row at least 60px; primary button 50px; icon square 32px;
@@ -156,13 +159,15 @@ Sizes are in `rem` so the reader's text size applies. Line height 1.45; Hebrew p
 | Page head | Large title, organisation line, year button (glass, up-down chevrons), short lead, topic shortcuts (circle icon and one or two words) | Shortcuts jump to their section and wrap |
 | Section | Title on the grey page, optional count, optional "all" link at the end; white card below | |
 | List row | Icon square or avatar, title, detail, chevron | The whole row is the link. Hairline between rows, inset past the icon |
-| Needs attention | List rows, nearest date first; red count | |
+| Needs attention | List rows, nearest date first; red count | Not shown until events or purchases exist (D-018) |
 | Schools and chairpersons | Initials avatar, school, "יו״ר הוועד: …"; footer with pause and "all schools" | A soft highlight moves down the list every 3.2s. Placeholder until the real animation is designed (D-008) |
 | Events | Segmented "קרובים / קודמים"; type chips with counts; result line; date header; event rows | Chips wrap. A chosen type offers its own calendar (F07). Home shows up to 3 |
 | Event row | Date tile (month in red, day), type, title, one line with time and place (`19:00 · place`), status pills | |
 | Open purchase | Stage pill ("שלב 2 מתוך 6"), name, deadline, six-part step bar and next step, quantity bar, schools joined, price rows, primary button, one-line note | Estimated and negotiated prices are separate rows |
 | Bylaws | One row with the publisher named | |
 | Suppliers button | Full-width teal capsule with icon, name and one line | |
+| "בקרוב באתר" card (D-018) | Section title, one card, a 60px row per topic without data: icon square in the topic's colour, title, one line, no chevron | Keeps the topic's id (`schools`, `events`, `bylaws`, purchase) so old links land; a row becomes its real section once data exists |
+| Back button (sub-pages) | Round glass button at the top bar's start, same size as the logo button, chevron toward the start | Named by its destination ("ספקים"); on vendor sub-pages only |
 | Tab bar | Floating glass capsule: בית, בתי ספר, אירועים, ספקים, חיפוש. Filled 24px icons, 12px labels | A pill sits behind the section being read and slides between tabs (`aria-current`) |
 | Menu | 272px glass panel; "⋯" has three quick actions (ועדים ובחירות, מסמכים, לוח בקרה) then רכישות קבוצתיות and כניסת מנהלים; the year menu has a checkmark. As in iOS 27, rows of one group have no hairline between them; a hairline only separates groups | Grows from the control that opened it, stays on screen, flips above if needed. Focus starts on the chosen year or the first row, never on the panel |
 | Search sheet | Grabber, title, close, search field with a 44px clear button, result count, result rows | Drag down to close, with button, outside tap and Esc as alternatives. Choosing a result moves focus to its section |
@@ -196,7 +201,8 @@ while its list shows.
 - Singular has its own phrase: "אירוע קרוב אחד", not "1 אירועים".
 - Representative status: "נציג מאושר", "חסר נציג", "נציג משובץ, טרם אושר". Also "חפיפה בזמנים" and "התקיים".
 - Search treats `'` and `׳`, and `"` and `״`, as the same.
-- The home shows representatives' names and positions only; contact details stay restricted (PRD §2).
+- The home shows representatives' names and positions only; contact details stay restricted (PRD §2). The home
+  also shows the citywide leadership (names and positions) right after the intro (D-015).
 
 ## 10. Accessibility requirements
 

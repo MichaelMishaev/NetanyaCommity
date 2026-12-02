@@ -2,6 +2,81 @@
 
 Newest first. A decision here overrides conflicting proposals in `PRD.md` and `tech-stack.md`.
 
+## D-018 — Sections without data: one compact "בקרוב באתר" card (2026-12-02)
+
+**Decided by the owner**, choosing the UI/UX critic's proposal over keeping five full-size empty cards (they took 51% of
+the home at 375px, and two tabs led into them). Amends D-015's empty-state choice; nothing is invented and nothing is
+hidden.
+
+- After the leadership section and the vendors button, one card titled "בקרוב באתר" lists the sections that have no data
+  yet (בתי ספר ונציגים, אירועים, רכישות קבוצתיות, תקנון ועד עירוני), one short row each, no chevrons.
+- "דורש תשומת לב" is not shown until events or purchases exist, since it has nothing to compute from.
+- The tab bar shows only בית and ספקים until the other sections have data.
+- Also decided: the home keeps the wording "ספקים מומלצים"; no disclaimer is added to the open vendors list (the owner
+  declined the critic's proposal).
+
+## D-017 — No Codex; independent Claude agents write critical tests and review (2026-12-02)
+
+**Decided by the owner**, choosing "Replace Codex with a separate Claude agent" after asking "why codex? i asked
+remove it". Replaces the Codex rows of `dev-rules.md` (critical tests authored by Codex; the Codex adversarial
+gate). The safety idea stays: for a critical change, a separate Claude agent writes the failing tests, which are
+then frozen, and another separate Claude agent does the adversarial review. Neither is the implementer.
+
+- The two frozen test files of the first slice (`src/db/schema.int.test.ts`,
+  `src/server/suppliers/service.int.test.ts`) were already written by Codex. The owner chose to keep them, with a
+  Claude review.
+
+## D-016 — The vendors list is open: anyone may add and edit, with history in the database (2026-12-02)
+
+**Decided by the owner**, about the vendors list he supplied: "vendors list that already exists ... must be
+editable by anyone who want. but must have update history in db".
+
+- The vendors list is public, and anyone, with no login, can add and edit entries. Every change is stored as
+  history in the database: who typed what, when, before and after.
+- This overrides D-010 ("data change can be made ONLY by admin") for the vendors list only. Every other area
+  stays admin-only.
+- It also changes F04 for this list. The owner's existing entries have no recommending school, so for now a
+  vendor can exist without a school-linked recommendation. Whether recommendations, reviews, categories and
+  prices (F04, F05) become part of the open list is still open.
+
+**Open, to confirm with the owner:** who may remove or archive a vendor, and how vandalism is undone.
+Proposal: only the admin archives or reverts; anyone can add and edit.
+
+## D-015 — First slice uses PostgreSQL + Drizzle and real data (2026-12-02)
+
+**Decided by the owner**, on the home page data: "this is real data, do not mock data. remember, all data
+must be updateble by admin." The owner supplied the six members of the citywide leadership (names and
+positions) to appear on the home. He also chose PostgreSQL with Drizzle ORM, the proposal in `tech-stack.md`.
+
+- Amends D-009 ("synthetic data, no database"). The first slice is the information home plus the vendors
+  list, reading real data from PostgreSQL with Drizzle ORM and reviewed migrations. Local development runs
+  PostgreSQL in Docker Compose; Railway Postgres comes later.
+- The PostgreSQL + Drizzle "Data" row of `tech-stack.md` is now approved. The API style and file storage rows
+  are still proposals.
+- Tests still use synthetic data. The seed of public information uses the real data the owner supplied
+  (D-014). All of it can be edited by the admin.
+- **Placement** (chosen by the owner from proposed options): the citywide leadership appears as a new home
+  section titled "הנהגת ההורים העירונית", right after the page introduction and before "needs attention" and
+  the schools.
+- **Empty states** (chosen by the owner): sections with no real data yet (needs attention, schools, events,
+  open purchase, bylaws) are shown with their designed empty states. They are not hidden and never filled
+  with invented data.
+
+## D-014 — The site publishes public information; leadership names may be committed (2026-12-02)
+
+**Decided by the owner**: "the site is public, open for all. the names are from social networks, open for all.
+update prd: the page is public for all, its inteded to provide public information. update docs".
+
+- The site's purpose is public information, not a private workspace.
+- The names and positions of committee officeholders, and the vendors list the owner supplied, are public
+  information. They may be committed to the public repository as seed data (`devops.md`).
+- This answers the open D-010 point "confirm that representatives' names may be public", and the PRD §9
+  question about names on the home.
+- **Still admin-only until the owner says otherwise** (unchanged from D-010): representatives' personal
+  contact details and financial documents.
+- **Reading, not the owner's words:** vendors' business addresses and phone numbers are public, because the
+  owner supplied that list for the public vendors page.
+
 ## D-013 — One branch, `main`; public GitHub repository (2026-12-02)
 
 **Decided by the owner:** "new public repo" and "we must have single branch - main".
@@ -43,11 +118,17 @@ membership-based access and per-user notifications have no one to apply to.
 (quotes, invoices, contracts). Also to confirm: whether supplier prices and reviews are public. The home
 already shows representatives' names and positions (`design.md` §9); confirm that they may be public.
 
+**Amended by D-014 and D-016 (2026-12-02):** D-014 answers the names point (public information). D-016 makes
+the vendors list editable by anyone, with stored history; every other area stays admin-only.
+
 ## D-009 — First slice tooling: TypeScript, pnpm, ESLint, Vitest (2026-12-02)
 
 **Decided by the owner**, for the first slice: the information home with synthetic data, no database and no
 login. Playwright was already set by D-004. The database, API and file storage rows of `tech-stack.md` are
 still proposals.
+
+**Amended by D-015 (2026-12-02):** the first slice now has a PostgreSQL database (Drizzle ORM) and real public
+data. Tests still use synthetic data.
 
 - pnpm 12.25.1, the current Corepack default on this Mac, fails to start. Pin a version that runs when
   scaffolding.

@@ -40,8 +40,8 @@ Then: "that's it for now". The owner wants all that is implemented to be added t
 
 ## 3. What is done
 
-Nothing in this flow is implemented as code. The repository has no code yet (see `CLAUDE.md`). Files listed
-below were committed on branch `docs/home-design` (not yet in `main`) unless the row says otherwise.
+The first slice is implemented as code (2026-12-02, plan `superpowers/plans/2026-12-02-first-slice-home-and-vendors.md`),
+not yet committed. Earlier rows were committed on branch `docs/home-design` unless the row says otherwise.
 
 | Item | Status | Where |
 |---|---|---|
@@ -53,10 +53,11 @@ below were committed on branch `docs/home-design` (not yet in `main`) unless the
 | iPhone-style glass on that mock | Done 2026-12-02, superseded by the iOS 27 version; file removed (D-012) | `uiux/design-exploration.md` §7 |
 | iOS 27 style version, after the MacStories review | Approved 2026-12-02 (D-006), the only design kept (D-012), sharpened the same day; not tried on a real iPhone | `uiux/mockups/design-c-ios27.html`, `uiux/design-exploration.md` §8 |
 | Interface specification | Written 2026-12-02 | `design.md` |
-| Step 1: schools and representatives, animated | Not started; the mock has a placeholder highlight (D-008) | `uiux/mockups/design-c-ios27.html` |
-| Step 2: events section | Wireframe only (layer 3) | `uiux/mockups/page-layers.html` |
-| Step 3: municipal committee bylaws | Not started | none |
-| Step 4: vendors button | Not started | none |
+| Leadership section (citywide committee) | Built (first slice), real data from the database | `src/components/home/`, seed `src/db/seed/data.ts` (D-015) |
+| Step 1: schools and representatives, animated | Not started; shown as a row of the "בקרוב באתר" card (D-018) | `uiux/mockups/design-c-ios27.html` |
+| Step 2: events section | Not built; a row of the "בקרוב באתר" card (D-018) | `uiux/mockups/page-layers.html` |
+| Step 3: municipal committee bylaws | Not started; a row of the "בקרוב באתר" card (D-018) | none |
+| Step 4: vendors button | Built: button plus an open vendors list with history (D-016) | `src/app/suppliers/`, `src/server/suppliers/` |
 
 ## 4. To do, with when
 
@@ -90,8 +91,9 @@ Written down on the owner's instruction. None of these has been done.
   matching acceptance line. Nothing is implemented as code, so there is nothing else to add yet.
 - Placement of "needs attention" and "open purchases" relative to the four flow sections is not decided.
   `page-layers.html` puts them before the topics.
-- Representative names on the home (step 1) are visible to whoever can open the site while D-002 stands.
-  Contact details stay restricted (PRD §2). Confirm that names alone may be shown.
+- ~~Representative names on the home (step 1) are visible to whoever can open the site while D-002 stands.
+  Contact details stay restricted (PRD §2). Confirm that names alone may be shown.~~ Answered by D-014: names
+  and positions are public information. Contact details stay restricted.
 - Bylaws (step 3): copy the data from beeri.online or keep it as a link, and who is named as publisher.
 - Reconcile `page-layers.html` with the flow above. The mock's order (intro, needs attention, events,
   purchases, topics, references, previous years, admin) differs from this flow (schools, events, bylaws,
@@ -102,6 +104,11 @@ Written down on the owner's instruction. None of these has been done.
 **Update 2026-12-02 (D-009, D-010).** The site is public and only the admin changes data, so the access
 questions above are answered. Still to confirm: that representatives' names, supplier prices and reviews
 may be public.
+
+**Update 2026-12-02 (D-014–D-016).** The first slice is now in progress: the home with real leadership data
+(section "הנהגת ההורים העירונית", right after the intro) and an open vendors list that anyone may edit, with
+history in the database. Sections without data yet show their designed empty states. The bylaws section shows
+an empty state until the beeri.online data is fetched (step 3).
 
 ## 7. Format
 
