@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#eef3f3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ועד ההורים">
+<title>עיצוב ג׳ · זכוכית · ועד ההורים העירוני נתניה</title>
+<link rel="apple-touch-icon" href="../logos/3d-layered-acrylic.png">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Design C, revised against docs/uiux/ux-checklist.md. Mobile-first: base rules are for 320px, breakpoints only add. */
+:root{
+  --page:#dfe6e6;--bg:#f2f5f5;--surface:#fff;--surface-2:#f4f7f7;
+  --text:#14211f;--text-2:#34504f;--muted:#566664;
+  --line:#e5eaea;--ctl:#6b7d7b;--chip:#edf2f2;
+  --primary:#027a78;--primary-tint:#e3f1f0;--primary-soft:#7fc0bf;--on-primary:#fff;--link:#02605e;
+  --danger:#c4000b;
+  --ok:#17692a;--ok-bg:#e1f5e6;--warn:#6b4c00;--warn-bg:#fff0b8;--info:#4a37a8;--info-bg:#ebe7fb;--bad:#a4000a;--bad-bg:#fde5e7;--neutral:#34504f;--neutral-bg:#edf2f2;
+  --focus:#14211f;
+  --r-card:24px;--r-in:16px;--r-tile:16px;--gap:14px;
+  --shadow:0 1px 2px #14211f0a,0 10px 28px #14211f0f;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-block-start:12px;scroll-padding-block-end:104px}
+body{margin:0;background:var(--page);color:var(--text);font-family:Heebo,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:1rem;line-height:1.5;overflow-wrap:anywhere}
+h1,h2,h3,p,ul,ol,dl,dd,fieldset{margin:0}ul,ol{padding:0;list-style:none}fieldset{border:0;padding:0;min-width:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+svg{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.fill{fill:currentColor;stroke:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;inset-inline-start:8px;inset-block-start:-120px;z-index:40;background:var(--text);color:#fff;padding:12px 16px;border-radius:12px;font-weight:700;min-height:44px;display:flex;align-items:center}
+.skip:focus{inset-block-start:8px}
+[id]{scroll-margin-block-start:12px}
+
+.app{position:relative;max-width:440px;margin:0 auto;min-height:100svh;background:var(--bg);padding-block-end:calc(12px + env(safe-area-inset-bottom))}
+
+/* mock-only review tools: not part of the product */
+.tools{margin:8px 16px 0;border:1px dashed var(--ctl);border-radius:12px;background:#fff9}
+.tools summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:.8125rem;color:var(--muted);cursor:pointer}
+.tools-b{padding:4px 12px 12px;display:grid;gap:10px;font-size:.875rem}
+.tools legend{font-weight:700;margin-bottom:6px;padding:0}
+.opt-row{display:flex;flex-wrap:wrap;gap:8px}
+.opt-row label{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--ctl);border-radius:999px;background:var(--surface);font-weight:600}
+.opt-row input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.opt-row label:has(input:checked){background:var(--text);color:#fff;border-color:var(--text)}
+.opt-row label:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;min-height:44px}
+.logo{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#fff;flex:none}
+.brand-t b{display:block;font-size:.9375rem;font-weight:700;line-height:1.15}.brand-t span{font-size:.8125rem;color:var(--muted)}
+.ib{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface)}
+.badge{position:absolute;inset-block-start:-2px;inset-inline-end:-2px;min-width:1.25rem;height:1.25rem;padding:0 .3rem;border-radius:999px;background:#fdce03;color:var(--text);font:700 .75rem/1.25rem Heebo,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+
+.yearbar{margin:0 16px 8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:8px 8px 8px 12px;border-radius:var(--r-in);background:var(--warn-bg);color:var(--warn);font-size:.875rem;font-weight:600}
+.yearbar[hidden]{display:none}
+.yearbar button{min-height:44px;padding:0 14px;border-radius:999px;background:var(--surface);color:var(--text);font-weight:700;font-size:.875rem}
+
+main{display:flex;flex-direction:column;gap:var(--gap);padding:0 16px}
+.hero{padding-block-end:6px}
+.titlerow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.title{font-size:2rem;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+.year{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--text);color:#fff;font-size:.875rem;font-weight:600}
+.year svg{width:16px;height:16px}
+.lead{margin-top:10px;color:var(--text-2);font-size:.9375rem;line-height:1.6;max-width:62ch}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.jump a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:999px;font-size:.875rem;font-weight:500;background:var(--surface);border:1px solid #d3dcdc}
+.jump i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+
+.card{background:var(--surface);border-radius:var(--r-card);padding:16px;box-shadow:var(--shadow)}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:8px}
+.sec-h h2{font-size:1.125rem;font-weight:700;line-height:1.25;display:flex;align-items:center;gap:8px}
+.count{font-style:normal;font-size:.8125rem;font-weight:700;background:#fdce03;color:var(--text);border-radius:999px;padding:0 10px;min-height:24px;display:inline-flex;align-items:center}
+.sub{font-size:.8125rem;color:var(--muted);margin-bottom:10px}
+.all,.more{font-size:.875rem;font-weight:600;color:var(--link);display:inline-flex;align-items:center;gap:2px;min-height:44px}
+.chev{width:18px;height:18px;color:var(--muted)}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--ctl);background:var(--surface);font-weight:600;font-size:.875rem}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;font-weight:700;font-size:1rem;padding:0 18px;text-align:center}
+.btn.primary{background:var(--primary);color:var(--on-primary)}
+
+/* live-data states (UX-13, UX-24) */
+.live .s{display:none}
+.live[data-state=ok] .s-ok,.live[data-state=load] .s-load,.live[data-state=empty] .s-empty,.live[data-state=err] .s-err{display:block}
+.app[data-year=past] .live-cur[data-state=ok] .s-ok{display:none}
+.app[data-year=past] .live-cur[data-state=ok] .s-arch{display:block}
+/* a count is shown only while the list it counts is on screen */
+.live:not([data-state=ok]) .count,.app[data-year=past] .live-cur .count{display:none}
+.msg{display:grid;justify-items:start;gap:8px;padding:6px 0 2px}
+.msg .mi{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--chip);color:var(--text-2)}
+.msg.err .mi{background:var(--bad-bg);color:var(--bad)}
+.msg b{font-size:1rem;line-height:1.3}.msg p{font-size:.875rem;color:var(--text-2);line-height:1.55}
+.msg .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.sk{border-radius:10px;background:var(--chip);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+
+/* needs attention */
+.alist li+li{border-block-start:1px solid var(--line)}
+.arow{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 0}
+.aic{width:40px;height:40px;border-radius:12px;background:var(--primary-tint);color:#0f5f5d;display:grid;place-items:center;flex:none}
+.arow span.t{flex:1;min-width:0}.arow b{display:block;font-size:.9375rem;font-weight:600;line-height:1.35}.arow small{display:block;font-size:.8125rem;color:var(--muted)}
+
+/* schools + representatives: one real list, a spotlight moves through it */
+.sl{display:grid;gap:8px}
+.srow{position:relative;border-radius:var(--r-in);background:var(--surface-2)}
+.srow a{position:relative;z-index:1;display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 12px}
+.srow::before,.srow::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .35s ease;pointer-events:none}
+.srow::before{background:var(--primary-tint)}
+.srow::after{border:2px solid var(--primary)}
+.srow.spot::before,.srow.spot::after{opacity:1}
+.av{width:44px;height:44px;border-radius:50%;background:var(--h);color:var(--hc,#fff);font-weight:700;font-size:.9375rem;display:grid;place-items:center;flex:none;transition:transform .35s ease}
+.srow.spot .av{transform:scale(1.1)}
+.srow .t{flex:1;min-width:0}.srow b{display:block;font-size:.9375rem;font-weight:700;line-height:1.3}.srow small{display:block;font-size:.8125rem;color:var(--muted);line-height:1.35}
+.sfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin-top:6px}
+
+/* events */
+.seg{display:flex;padding:4px;border-radius:999px;background:#e5ecec;margin-bottom:10px;gap:4px}
+.seg button{flex:1;min-height:44px;border-radius:999px;font-weight:600;font-size:.875rem;color:var(--text-2)}
+.seg [aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px #0003}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--ctl);font-size:.875rem;font-weight:500;background:var(--surface)}
+.chip b{font-weight:700;color:var(--muted)}
+.chip[aria-pressed=true]{background:var(--text);color:#fff;border-color:var(--text)}.chip[aria-pressed=true] b{color:#fff}
+.resline{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin-top:8px;font-size:.875rem;color:var(--text-2);min-height:44px}
+.resacts{display:flex;flex-wrap:wrap;gap:0 12px}.resline .lnk{color:var(--link);font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+.dgroup{font-size:.9375rem;font-weight:700;padding:10px 0 0;color:var(--text)}
+.ev{display:flex;gap:14px;padding:8px 0 12px;align-items:flex-start}
+.tile{flex:none;width:64px;height:64px;border-radius:var(--r-tile);background:#eaf3f3;display:grid;align-content:center;justify-items:center;line-height:1.05}
+.tile b{font-size:1.5rem;font-weight:800;color:#0f5f5d}.tile span{font-size:.75rem;color:var(--muted)}
+.ev-t{min-width:0;flex:1;display:grid;gap:2px}
+.host{font-size:.8125rem;color:var(--muted);font-weight:500}
+.ev-t>b{font-size:1rem;font-weight:700;line-height:1.3}
+.meta{display:flex;align-items:center;gap:6px;font-size:.875rem;color:var(--text-2)}.meta svg{width:15px;height:15px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pill{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:3px 9px;border-radius:12px;font-size:.75rem;font-weight:700;line-height:1.3;font-style:normal}
+.pill svg{width:13px;height:13px;stroke-width:2.5}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.info{background:var(--info-bg);color:var(--info)}.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.neutral{background:var(--neutral-bg);color:var(--neutral)}
+.pill.miss{background:repeating-linear-gradient(135deg,#edf2f2 0 4px,#d5dede 4px 8px);color:var(--text-2)}
+.evlist a+h3{border-block-start:0}
+
+/* purchase */
+.buy-t{font-size:1.25rem;font-weight:700;line-height:1.2;margin-top:8px}.sub2{font-size:.875rem;color:var(--text-2);margin-top:2px}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:12px 0 6px}
+.steps li{height:6px;border-radius:3px;background:#cfdada}.steps li.d{background:var(--primary-soft)}.steps li[aria-current=step]{background:var(--primary)}
+.next{font-size:.8125rem;color:var(--muted);margin-bottom:12px}
+.bar{height:10px;border-radius:5px;background:#dbe4e4;overflow:hidden}.bar i{display:block;height:100%;width:76%;border-radius:5px;background:var(--primary)}
+.barl{font-size:.875rem;color:var(--text-2);margin-top:6px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:.875rem;margin:12px 0;align-items:center}
+.kv dt{color:var(--muted)}.kv dd{font-weight:700;text-align:end}
+.note{font-size:.8125rem;color:var(--muted);text-align:center;margin-top:8px}
+
+.docrow{display:flex;align-items:center;gap:12px;min-height:64px}
+.docic{width:44px;height:44px;border-radius:12px;background:var(--chip);display:grid;place-items:center;flex:none}
+.docrow .t{flex:1;min-width:0}.docrow b{display:block;font-size:1rem;font-weight:700}.docrow small{display:block;font-size:.8125rem;color:var(--muted)}
+.vendors{background:var(--primary);color:#fff;border-radius:999px;padding:10px 12px 10px 18px;min-height:72px;box-shadow:0 10px 24px #027a7840}
+.vendors small,.vendors .chev{color:#e3f4f3}.vendors .docic{background:#fff;color:var(--primary);border-radius:50%}
+
+/* dock: in flow at the end, sticky while scrolling. One reservation only (UX-44). */
+.dock{position:sticky;inset-block-end:calc(12px + env(safe-area-inset-bottom));z-index:5;width:calc(100% - 32px);max-width:480px;margin:16px auto 0;display:flex;flex-wrap:wrap;gap:2px;padding:6px;border-radius:32px;background:#ffffffe8;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px #14211f33,0 0 0 1px #14211f14}
+.dock a,.dock button{flex:1 1 3.25rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px 2px;border-radius:999px;font-size:.75rem;font-weight:600;color:var(--muted)}
+.dock svg{width:22px;height:22px}
+.dock [aria-current=page]{background:#e1f0ef;color:#02605e}
+
+/* designed popups (UX-42) */
+dialog.sheet{border:0;padding:0;margin:auto auto 0;width:100%;max-width:440px;max-height:88svh;background:var(--surface);color:var(--text);border-radius:28px 28px 0 0;box-shadow:0 -10px 40px #14211f40;overflow:auto}
+dialog.sheet::backdrop{background:#14211f73}
+.sheet-in{padding:20px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.sheet-h h2{font-size:1.25rem;font-weight:800}
+.x{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--chip)}
+.sheet-p{font-size:.875rem;color:var(--text-2);margin-bottom:12px}
+.opts{display:grid;gap:8px}
+.optb{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;border-radius:var(--r-in);border:1px solid var(--ctl);text-align:start;background:var(--surface)}
+.optb .t{flex:1;min-width:0}.optb b{display:block;font-size:1rem}.optb small{display:block;font-size:.8125rem;color:var(--muted)}
+.optb[aria-current=true]{background:var(--primary-tint);border:2px solid var(--primary)}
+.optb svg.ok{color:var(--primary)}
+dialog.sheet[open]{animation:sheetin .25s ease-out}
+@keyframes sheetin{from{transform:translateY(24px);opacity:0}}
+
+/* Large text on a narrow screen: the bar wraps to several rows, so it stops floating over content.
+   rem in a media query follows the reader's own text-size setting. */
+@media (max-width:19rem){
+  .dock{position:static}
+  html{scroll-padding-block-end:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+@media (min-width:768px){
+  body{padding-block:24px}
+  .app{max-width:720px;border-radius:28px;overflow:clip}
+  .sl{grid-template-columns:1fr 1fr;gap:8px 12px}
+  dialog.sheet{margin:auto;border-radius:28px;max-width:420px}
+}
+@media (min-width:1024px){
+  .app{max-width:1040px}
+  /* two columns that still read in page order, row by row: attention, schools, events, purchase, bylaws, vendors */
+  main{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr auto;gap:var(--gap) 24px;align-items:start;padding:0 24px}
+  .hero,#attn{grid-column:1/-1}
+  #events{grid-column:2;grid-row:3/5}
+  .sl{grid-template-columns:1fr}
+  .top,.yearbar{padding-inline:24px}.tools,.yearbar{margin-inline:24px}
+}
+
+/* ───────────── iPhone feel: glass ─────────────
+   Real backdrop blur only on what floats over moving content: top bar, tab bar, sheets.
+   Cards sit on a still, soft background, where a translucent fill looks the same and costs nothing. */
+:root{
+  --glass-a:.58;--card-a:.74;--ink-2:#243634;
+  --rim:inset 0 1px 0 rgb(255 255 255 / .95),inset 0 0 0 .5px rgb(255 255 255 / .75);
+  --edge:0 0 0 .5px rgb(20 33 31 / .09);
+  --spring:cubic-bezier(.34,1.28,.64,1);--ios:cubic-bezier(.32,.72,0,1);
+}
+:root[data-glass=clear]{--glass-a:.54;--card-a:.6}
+:root[data-glass=tinted]{--glass-a:.92;--card-a:.94}
+
+html{-webkit-tap-highlight-color:transparent;scroll-padding-block-start:calc(76px + env(safe-area-inset-top))}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{background:#eef3f3;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Hebrew",Heebo,system-ui,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+/* the wallpaper the glass picks its colour from: logo hues, kept pale so text stays readable */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(70% 42% at 94% 3%,rgb(1 164 174 / .30),transparent 70%),
+  radial-gradient(62% 40% at 0% 24%,rgb(253 206 3 / .32),transparent 70%),
+  radial-gradient(70% 44% at 100% 56%,rgb(5 168 34 / .17),transparent 70%),
+  radial-gradient(64% 42% at 2% 80%,rgb(250 14 23 / .11),transparent 70%),
+  radial-gradient(76% 38% at 70% 102%,rgb(1 164 174 / .26),transparent 70%)}
+.app{background:transparent}
+a,button,summary,label{touch-action:manipulation}
+button,.dock a,.jump a{-webkit-user-select:none;user-select:none}
+
+/* top bar: floating glass controls, scroll-edge fade, large title that collapses into it */
+.top{position:sticky;inset-block-start:0;z-index:20;padding-block:calc(10px + env(safe-area-inset-top)) 10px}
+.top::before{content:"";position:absolute;inset:0 0 -16px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:linear-gradient(rgb(238 243 243 / .94) 62%,rgb(238 243 243 / 0));
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+  -webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.app.scrolled .top::before{opacity:1}
+.logo{box-shadow:var(--edge),0 4px 14px rgb(20 33 31 / .14)}
+.brand-t{transition:opacity .2s}.brand-t span{color:var(--ink-2)}
+.app.scrolled .brand-t{opacity:0}
+.ctitle{position:absolute;inset-inline:64px;inset-block-end:10px;height:44px;display:grid;align-content:center;justify-items:center;text-align:center;line-height:1.2;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .4s var(--ios);pointer-events:none}
+.ctitle b{font-size:1.0625rem;font-weight:600}.ctitle span{font-size:.75rem;color:var(--ink-2)}
+.app.scrolled .ctitle{opacity:1;transform:none}
+.ib{background:rgb(255 255 255 / var(--glass-a));-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:var(--rim),var(--edge),0 6px 18px rgb(20 33 31 / .12)}
+
+.title{font-size:2.125rem;letter-spacing:-.015em}
+.sample{display:inline-block;margin-top:10px;padding:2px 10px;border-radius:999px;border:1px dashed var(--ctl);font-size:.75rem;font-weight:600;color:var(--ink-2)}
+.year{background:rgb(20 33 31 / .9);box-shadow:inset 0 1px 0 rgb(255 255 255 / .28),0 6px 18px rgb(20 33 31 / .2)}
+
+/* content: translucent fill and a lit rim, no blur */
+.card{background:rgb(255 255 255 / var(--card-a));border-radius:26px;box-shadow:var(--rim),var(--edge),0 12px 32px rgb(20 33 31 / .08)}
+.jump a{background:rgb(255 255 255 / var(--card-a));border:0;box-shadow:var(--rim),var(--edge),0 3px 10px rgb(20 33 31 / .07)}
+.alist li+li{border-block-start:.5px solid rgb(60 60 67 / .2)}
+.srow{background:rgb(20 33 31 / .04)}              /* a fill, never a second pane of glass */
+.srow::before{background:rgb(2 122 120 / .11)}
+.chip,.ghost{background:rgb(255 255 255 / .62);box-shadow:var(--rim)}
+.chip[aria-pressed=true]{background:var(--text);box-shadow:inset 0 1px 0 rgb(255 255 255 / .22),0 4px 12px rgb(20 33 31 / .22)}
+.vendors,.btn.primary{background:#027a78 linear-gradient(180deg,#027a78,#02696a);box-shadow:inset 0 1px 0 rgb(255 255 255 / .38),inset 0 0 0 .5px rgb(255 255 255 / .22),0 10px 26px rgb(2 122 120 / .3)}
+
+/* segmented control with a sliding thumb */
+.seg{position:relative;background:rgb(20 33 31 / .065)}
+.seg::before{content:"";position:absolute;inset-block:4px;inset-inline-start:4px;width:calc(50% - 6px);border-radius:999px;background:#fff;box-shadow:var(--rim),0 2px 8px rgb(20 33 31 / .16);transition:transform .45s var(--spring)}
+.seg[data-p=past]::before{transform:translateX(calc(-100% - 4px))}
+.seg button{position:relative;z-index:1}
+.seg [aria-pressed=true]{background:transparent;box-shadow:none}
+
+/* floating tab bar with a lens that slides to the section being read */
+.dock{inset-block-end:max(12px,env(safe-area-inset-bottom));padding:5px;background:rgb(255 255 255 / var(--glass-a));-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:var(--rim),var(--edge),0 12px 34px rgb(20 33 31 / .2)}
+.dock a,.dock button{position:relative;z-index:1;color:var(--text)}
+.dock [aria-current]{background:transparent;color:#02504e}
+.lens{position:absolute;left:0;top:0;border-radius:999px;pointer-events:none;background:rgb(255 255 255 / .82);box-shadow:var(--rim),0 1px 7px rgb(20 33 31 / .15)}
+.lens.ready{transition:transform .5s var(--spring)}
+
+/* press feedback on touch-down */
+.ib,.year,.jump a,.chip,.ghost,.btn,.x,.optb,.dock a,.dock button,.seg button,.vendors,.arow,.ev,.docrow,.srow a{transition:transform .4s var(--spring)}
+.ib:active,.year:active,.jump a:active,.chip:active,.ghost:active,.x:active,.dock a:active,.dock button:active,.seg button:active{transform:scale(.93);transition-duration:.08s}
+.btn:active,.vendors:active,.optb:active,.srow a:active,.arow:active,.ev:active,.docrow:active{transform:scale(.975);transition-duration:.08s}
+.arow,.ev,.docrow{border-radius:14px}
+.arow:active,.ev:active,.docrow:not(.vendors):active{background-color:rgb(20 33 31 / .07)}
+.vendors{border-radius:999px}
+
+/* sheets: floating glass with a grabber; drag down, tap outside, Esc or the close button */
+dialog.sheet,dialog.sheet[open]{animation:none}
+dialog.sheet{width:calc(100% - 16px);max-width:424px;margin:auto auto max(8px,env(safe-area-inset-bottom));border-radius:36px;background:rgb(248 251 251 / .82);-webkit-backdrop-filter:blur(34px) saturate(180%);backdrop-filter:blur(34px) saturate(180%);box-shadow:var(--rim),0 20px 60px rgb(20 33 31 / .35);transform:translateY(calc(100% + 32px));transition:transform .46s var(--ios)}
+dialog.sheet.in{transform:none}
+dialog.sheet::backdrop{background:rgb(20 33 31 / .32)}
+.sheet-in{padding:8px 16px 16px}
+.drag{touch-action:none;cursor:grab}
+.grab{width:36px;height:5px;margin:0 auto 10px;border-radius:3px;background:rgb(20 33 31 / .3)}
+.optb{background:rgb(255 255 255 / .84);box-shadow:var(--rim)}
+.x{box-shadow:var(--rim)}
+
+.tools{margin-block-start:16px;background:rgb(255 255 255 / .6)}
+
+@media (min-width:768px){
+  dialog.sheet{margin:auto;max-width:420px;transform:translateY(24px) scale(.96);opacity:0;transition:transform .36s var(--ios),opacity .24s}
+  dialog.sheet.in{transform:none;opacity:1}
+  .drag{cursor:auto}.grab{visibility:hidden}
+}
+@media (min-width:1024px){main .sample{margin-top:10px}}
+/* large text on a narrow screen: nothing floats over content */
+@media (max-width:19rem){
+  .top{position:static}.ctitle{display:none}.app.scrolled .brand-t{opacity:1}
+  html{scroll-padding-block-start:12px}
+}
+/* no blur available, or the reader asks for less transparency or more contrast: solid surfaces */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root,:root[data-glass]{--glass-a:.97}dialog.sheet{background:#fff}
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  :root,:root[data-glass]{--glass-a:1;--card-a:1}
+  body::before{display:none}
+  .top::before,.dock,.ib,dialog.sheet{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .top::before{background:#eef3f3;-webkit-mask-image:none;mask-image:none}
+  dialog.sheet{background:#fff}
+  .card,.dock,.ib,.jump a,.optb{box-shadow:0 0 0 1px var(--ctl)}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="i-school" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></symbol>
+<symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v3M12 9v9M17 12v6"/></symbol>
+<symbol id="i-vote" viewBox="0 0 24 24"><path d="m9 12 2 2 4-4"/><path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5z"/><path d="M22 19H2"/></symbol>
+</defs></svg>
+
+<a class="skip" href="#main">דלגו לתוכן הראשי</a>
+
+<div class="app" id="top" data-year="cur">
+  <header class="top">
+    <a class="brand" href="#top" aria-label="ועד ההורים העירוני נתניה, תחילת הדף">
+      <img class="logo" src="../logos/3d-layered-acrylic.png" alt="" width="44" height="44">
+      <span class="brand-t"><b>ועד ההורים העירוני</b><span>נתניה</span></span>
+    </a>
+    <div class="ctitle" aria-hidden="true"><b>הנהגת ההורים</b><span>שנת <span id="cTxt">תשפ״ז</span></span></div>
+    <a class="ib" href="#" aria-label="התראות, 3 חדשות"><svg><use href="#i-bell"/></svg><i class="badge" aria-hidden="true">3</i></a>
+  </header>
+
+  <div class="yearbar" id="yearbar" role="status" hidden>
+    <span id="yearmsg"></span>
+    <button type="button" id="yearback">חזרה לשנה הנוכחית</button>
+  </div>
+  <p class="sr" id="announce" role="status" aria-live="polite"></p>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="h1">
+      <div class="titlerow">
+        <h1 class="title" id="h1">הנהגת ההורים</h1>
+        <button class="year" type="button" data-open="yearSheet" aria-haspopup="dialog">שנת <span id="yTxt">תשפ״ז</span><svg aria-hidden="true"><use href="#i-down"/></svg><span class="sr">, שינוי שנת לימודים</span></button>
+      </div>
+      <p class="sample">נתוני דוגמה</p>
+      <p class="lead">המרחב של הנהגת ההורים העירונית ושל ועדי ההורים בבתי הספר בנתניה. כאן נשמר הידע משנה לשנה: מי נבחר, אילו ספקים מומלצים, מה נרכש יחד ומתי האירועים.</p>
+      <nav class="jump" aria-label="קפיצה לנושא">
+        <a href="#schools"><i style="--c:#01a4ae"></i>בתי ספר ועדים</a>
+        <a href="#events"><i style="--c:#fdce03"></i>אירועים</a>
+        <a href="#buy"><i style="--c:#fa0e17"></i>רכישות קבוצתיות</a>
+        <a href="#bylaws"><i style="--c:#bfdd03"></i>מסמכים</a>
+        <a href="#vendors"><i style="--c:#df6f04"></i>ספקים</a>
+      </nav>
+    </section>
+
+    <!-- 1. needs attention (live) -->
+    <section class="card live live-cur" id="attn" data-state="ok" aria-labelledby="h-attn">
+      <div class="sec-h"><h2 id="h-attn">דורש תשומת לב<em class="count"><span class="sr">פריטים: </span>3</em></h2></div>
+      <div class="s s-ok">
+        <ul class="alist">
+          <li><a class="arow" href="#"><span class="aic"><svg aria-hidden="true"><use href="#i-bag"/></svg></span><span class="t"><b>רכישה קבוצתית נסגרת ב־06.12</b><small>חולצות אחידות (דוגמה) · חסרות 120 יחידות עד המינימום</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+          <li><a class="arow" href="#"><span class="aic"><svg aria-hidden="true"><use href="#i-cal"/></svg></span><span class="t"><b>ליום הפתוח בבית ספר ב׳ אין נציג עירוני מאושר</b><small>ראשון, 10.01.2027 · 08:30</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+          <li><a class="arow" href="#"><span class="aic"><svg aria-hidden="true"><use href="#i-school"/></svg></span><span class="t"><b>הרכב הוועד לא עודכן לשנה הנוכחית</b><small>2 בתי ספר</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+        </ul>
+      </div>
+      <div class="s s-load" role="status"><span class="sr">טוענים את הפריטים שדורשים תשומת לב…</span><div class="sk" style="height:56px;margin-bottom:10px"></div><div class="sk" style="height:56px;margin-bottom:10px"></div><div class="sk" style="height:56px"></div></div>
+      <div class="s s-empty"><div class="msg"><span class="mi"><svg aria-hidden="true"><use href="#i-check"/></svg></span><b>אין כרגע פריטים שדורשים תשומת לב</b><p>כל האירועים הקרובים משובצים, ואין רכישה שנסגרת בקרוב. נעדכן כאן כשיהיה משהו.</p></div></div>
+      <div class="s s-err"><div class="msg err" role="alert"><span class="mi"><svg aria-hidden="true"><use href="#i-alert"/></svg></span><b>לא הצלחנו לטעון את הפריטים שדורשים תשומת לב</b><p>בדקו את החיבור ונסו שוב. אין שינוי בנתונים.</p><div class="acts"><button class="ghost" type="button" data-retry><svg aria-hidden="true"><use href="#i-retry"/></svg>טעינה מחדש</button></div></div></div>
+      <div class="s s-arch"><div class="msg"><span class="mi"><svg aria-hidden="true"><use href="#i-inbox"/></svg></span><b>שנה שהסתיימה</b><p>פריטים שדורשים תשומת לב מוצגים רק לשנה הנוכחית.</p></div></div>
+    </section>
+
+    <!-- 2. schools + chosen representatives (animated spotlight over a real list) -->
+    <section class="card live live-cur" id="schools" data-state="ok" aria-labelledby="h-sch">
+      <div class="sec-h"><h2 id="h-sch">בתי ספר ונציגים נבחרים<em class="count" style="background:var(--chip)"><span class="sr">סה״כ </span>34</em></h2></div>
+      <div class="s s-ok">
+        <p class="sub">יו״ר הוועד של כל בית ספר. הנה כמה מהם.</p>
+        <ul class="sl" id="sl"></ul>
+        <div class="sfoot">
+          <button class="ghost" type="button" id="pause"><svg class="fill" aria-hidden="true"><use href="#i-pause"/></svg><span>השהיית ההדגשה</span></button>
+          <a class="more" href="#">לכל 34 בתי הספר והוועדים<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+        </div>
+      </div>
+      <div class="s s-load" role="status"><span class="sr">טוענים את בתי הספר…</span><div class="sk" style="height:64px;margin-bottom:8px"></div><div class="sk" style="height:64px;margin-bottom:8px"></div><div class="sk" style="height:64px"></div></div>
+      <div class="s s-empty"><div class="msg"><span class="mi"><svg aria-hidden="true"><use href="#i-school"/></svg></span><b>עדיין לא הוזנו ועדים לשנה הזו</b><p>אחרי הבחירות יופיעו כאן בתי הספר ויושבי הראש שנבחרו.</p><div class="acts"><a class="ghost" href="#">לרשימת בתי הספר</a></div></div></div>
+      <div class="s s-err"><div class="msg err" role="alert"><span class="mi"><svg aria-hidden="true"><use href="#i-alert"/></svg></span><b>לא הצלחנו לטעון את בתי הספר</b><p>בדקו את החיבור ונסו שוב.</p><div class="acts"><button class="ghost" type="button" data-retry><svg aria-hidden="true"><use href="#i-retry"/></svg>טעינה מחדש</button></div></div></div>
+      <div class="s s-arch"><div class="msg"><span class="mi"><svg aria-hidden="true"><use href="#i-inbox"/></svg></span><b>ועדי <span class="yn"></span></b><p>הרכבי הוועדים של שנה שהסתיימה נשמרים, ומוצגים לקריאה בלבד.</p><div class="acts"><a class="ghost" href="#">להרכבים של <span class="yn"></span></a></div></div></div>
+    </section>
+
+    <!-- 3. events (live) -->
+    <section class="card live live-cur" id="events" data-state="ok" aria-labelledby="h-ev">
+      <div class="sec-h"><h2 id="h-ev">אירועים</h2><a class="all" href="#">לכל הלוחות<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></div>
+      <div class="s s-ok">
+        <div class="seg" role="group" aria-label="תקופה">
+          <button type="button" data-p="up" aria-pressed="true">קרובים</button>
+          <button type="button" data-p="past" aria-pressed="false">קודמים</button>
+        </div>
+        <div class="chips" role="group" aria-label="סוג אירוע, לכל סוג יש לוח משלו" id="chips">
+          <button type="button" class="chip" data-t="all" aria-pressed="true">הכל <b></b></button>
+          <button type="button" class="chip" data-t="meet" aria-pressed="false">ישיבות הנהגה <b></b></button>
+          <button type="button" class="chip" data-t="open" aria-pressed="false">ימים פתוחים <b></b></button>
+          <button type="button" class="chip" data-t="elect" aria-pressed="false">בחירות לוועדים <b></b></button>
+          <button type="button" class="chip" data-t="grad" aria-pressed="false">סיומי כיתות ו׳ <b></b></button>
+        </div>
+        <div class="resline"><span id="res" aria-live="polite"></span><span class="resacts" id="resacts"></span></div>
+        <div id="evlist"></div>
+        <a class="more" id="evmore" href="#" hidden></a>
+      </div>
+      <div class="s s-load" role="status"><span class="sr">טוענים את האירועים…</span><div class="sk" style="height:44px;margin-bottom:10px"></div><div class="sk" style="height:44px;margin-bottom:14px"></div><div class="sk" style="height:64px;margin-bottom:10px"></div><div class="sk" style="height:64px"></div></div>
+      <div class="s s-empty"><div class="msg"><span class="mi"><svg aria-hidden="true"><use href="#i-cal"/></svg></span><b>עדיין לא נוספו אירועים לשנה הזו</b><p>כשיתווספו אירועים הם יופיעו כאן, מחולקים לפי סוג.</p><div class="acts"><a class="ghost" href="#">ללוחות האירועים</a></div></div></div>
+      <div class="s s-err"><div class="msg err" role="alert"><span class="mi"><svg aria-hidden="true"><use href="#i-alert"/></svg></span><b>לא הצלחנו לטעון את האירועים</b><p>בדקו את החיבור ונסו שוב. אפשר גם לפתוח ישירות את לוחות האירועים.</p><div class="acts"><button class="ghost" type="button" data-retry><svg aria-hidden="true"><use href="#i-retry"/></svg>טעינה מחדש</button><a class="ghost" href="#">ללוחות האירועים</a></div></div></div>
+      <div class="s s-arch"><div class="msg"><span class="mi"><svg aria-hidden="true"><use href="#i-inbox"/></svg></span><b>אירועי <span class="yn"></span></b><p>אירועים של שנה שהסתיימה נשמרים בלוחות, לקריאה בלבד.</p><div class="acts"><a class="ghost" href="#">ללוחות של <span class="yn"></span></a></div></div></div>
+    </section>
+
+    <!-- 4. open group purchase (live) -->
+    <section class="card live live-cur" id="buy" data-state="ok" aria-labelledby="h-buy">
+      <div class="sec-h"><h2 id="h-buy">רכישה קבוצתית פתוחה</h2></div>
+      <div class="s s-ok">
+        <span class="pill info">שלב 2 מתוך 6 · פתוח להשתתפות</span>
+        <h3 class="buy-t">חולצות אחידות (דוגמה)</h3>
+        <p class="sub2">אפשר להצטרף עד <time datetime="2026-12-06">06.12.2026</time></p>
+        <ol class="steps" aria-label="שלבי הרכישה">
+          <li class="d"><span class="sr">טיוטה, הושלם</span></li><li aria-current="step"><span class="sr">פתוח להשתתפות, השלב הנוכחי</span></li><li><span class="sr">משא ומתן</span></li><li><span class="sr">ממתין לאישור</span></li><li><span class="sr">אושר</span></li><li><span class="sr">הושלם</span></li>
+        </ol>
+        <p class="next">השלב הבא: משא ומתן עם הספק</p>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="500" aria-valuenow="380" aria-label="יחידות שהתבקשו מתוך מינימום 500"><i></i></div>
+        <p class="barl"><b>380</b> יחידות מבוקשות מתוך מינימום&nbsp;500</p>
+        <p class="barl">7 בתי ספר הצטרפו</p>
+        <dl class="kv">
+          <dt>מחיר משוער ליחידה</dt><dd><bdi>₪48</bdi></dd>
+          <dt>מחיר שנסגר במשא ומתן</dt><dd><i class="pill miss">טרם נקבע</i></dd>
+        </dl>
+        <a class="btn primary" href="#">הצטרפות לרכישה<span class="sr">: חולצות אחידות</span></a>
+        <p class="note">בשלב הבא תבחרו בית ספר וכמות. אין תשלום באתר.</p>
+      </div>
+      <div class="s s-load" role="status"><span class="sr">טוענים את הרכישה הפתוחה…</span><div class="sk" style="height:24px;width:60%;margin-bottom:10px"></div><div class="sk" style="height:110px;margin-bottom:10px"></div><div class="sk" style="height:48px;border-radius:999px"></div></div>
+      <div class="s s-empty"><div class="msg"><span class="mi"><svg aria-hidden="true"><use href="#i-bag"/></svg></span><b>אין כרגע רכישה קבוצתית פתוחה</b><p>רכישות חדשות מופיעות כאן כשהן נפתחות להשתתפות.</p><div class="acts"><a class="ghost" href="#">לרכישות קודמות</a></div></div></div>
+      <div class="s s-err"><div class="msg err" role="alert"><span class="mi"><svg aria-hidden="true"><use href="#i-alert"/></svg></span><b>לא הצלחנו לטעון את הרכישות הפתוחות</b><p>בדקו את החיבור ונסו שוב. ההצטרפות לא נפגעה.</p><div class="acts"><button class="ghost" type="button" data-retry><svg aria-hidden="true"><use href="#i-retry"/></svg>טעינה מחדש</button></div></div></div>
+      <div class="s s-arch"><div class="msg"><span class="mi"><svg aria-hidden="true"><use href="#i-inbox"/></svg></span><b>שנה שהסתיימה</b><p>רכישות פתוחות מוצגות רק לשנה הנוכחית. רכישות שהסתיימו נמצאות בארכיון.</p><div class="acts"><a class="ghost" href="#">לארכיון הרכישות</a></div></div></div>
+    </section>
+
+    <!-- 5. municipal committee bylaws -->
+    <section class="card" id="bylaws" aria-labelledby="h-by">
+      <div class="sec-h"><h2 id="h-by">תקנון ועד עירוני</h2></div>
+      <a class="docrow" href="#">
+        <span class="docic"><svg aria-hidden="true"><use href="#i-file"/></svg></span>
+        <span class="t"><b>התקנון של הנהגת ההורים העירונית</b><small>מפרסם: הנהגת ההורים העירונית, נתניה (דוגמה)</small></span>
+        <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
+      </a>
+    </section>
+
+    <!-- 6. vendors button -->
+    <a class="vendors docrow" id="vendors" href="#">
+      <span class="docic"><svg aria-hidden="true"><use href="#i-bag"/></svg></span>
+      <span class="t"><b>ספקים מומלצים</b><small>ביקורות ומחירי עבר להשוואה</small></span>
+      <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
+    </a>
+  </main>
+
+  <details class="tools">
+    <summary>נתוני דוגמה · כלי סקירה (לא חלק מהמוצר)</summary>
+    <div class="tools-b">
+      <fieldset>
+        <legend>זכוכית</legend>
+        <div class="opt-row">
+          <label><input type="radio" name="glass" value="clear">שקופה</label>
+          <label><input type="radio" name="glass" value="regular" checked>רגילה</label>
+          <label><input type="radio" name="glass" value="tinted">אטומה</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>מצב הנתונים החיים</legend>
+        <div class="opt-row">
+          <label><input type="radio" name="st" value="ok" checked>תקין</label>
+          <label><input type="radio" name="st" value="load">טוען</label>
+          <label><input type="radio" name="st" value="empty">ריק</label>
+          <label><input type="radio" name="st" value="err">שגיאה</label>
+        </div>
+      </fieldset>
+      <div class="opt-row"><label><input type="checkbox" id="long">שמות ארוכים</label></div>
+    </div>
+  </details>
+
+  <nav class="dock" aria-label="ניווט ראשי">
+    <span class="lens" aria-hidden="true"></span>
+    <a href="#top" aria-current="location"><svg aria-hidden="true"><use href="#i-home"/></svg><span>בית</span></a>
+    <a href="#schools"><svg aria-hidden="true"><use href="#i-school"/></svg><span>בתי ספר</span></a>
+    <a href="#events"><svg aria-hidden="true"><use href="#i-cal"/></svg><span>אירועים</span></a>
+    <a href="#vendors"><svg aria-hidden="true"><use href="#i-bag"/></svg><span>ספקים</span></a>
+    <button type="button" data-open="moreSheet" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-dots"/></svg><span>עוד</span></button>
+  </nav>
+</div>
+
+<dialog class="sheet" id="yearSheet" aria-labelledby="ys-t">
+  <div class="sheet-in">
+    <div class="drag"><div class="grab" aria-hidden="true"></div>
+    <div class="sheet-h"><h2 id="ys-t">שנת לימודים</h2><button class="x" type="button" data-close aria-label="סגירה"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div></div>
+    <p class="sheet-p">בחרו שנה להצגה. ההיסטוריה נשמרת, ושנה שהסתיימה מוצגת לקריאה בלבד.</p>
+    <ul class="opts">
+      <li><button class="optb" type="button" data-y="cur" aria-current="true"><span class="t"><b>תשפ״ז</b><small>השנה הנוכחית</small></span><svg class="ok" aria-hidden="true"><use href="#i-check"/></svg></button></li>
+      <li><button class="optb" type="button" data-y="past1"><span class="t"><b>תשפ״ו</b><small>שנה שהסתיימה · לקריאה בלבד</small></span></button></li>
+      <li><button class="optb" type="button" data-y="past2"><span class="t"><b>תשפ״ה</b><small>שנה שהסתיימה · לקריאה בלבד</small></span></button></li>
+    </ul>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="moreSheet" aria-labelledby="ms-t">
+  <div class="sheet-in">
+    <div class="drag"><div class="grab" aria-hidden="true"></div>
+    <div class="sheet-h"><h2 id="ms-t">עוד באתר</h2><button class="x" type="button" data-close aria-label="סגירה"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div></div>
+    <p class="sheet-p">שאר חלקי האתר.</p>
+    <ul class="opts">
+      <li><a class="optb" href="#"><span class="t"><b>ועדים ובחירות</b><small>הרכב הוועדים והיסטוריית הבחירות</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+      <li><a class="optb" href="#"><span class="t"><b>רכישות קבוצתיות</b><small>פתוחות וקודמות</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+      <li><a class="optb" href="#"><span class="t"><b>מסמכים</b><small>תקנון, פרוטוקולים ומסמכי חפיפה</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+      <li><a class="optb" href="#"><span class="t"><b>לוח בקרה תפעולי</b><small>מדדים מנתונים אמיתיים</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+      <li><a class="optb" href="#"><span class="t"><b>כניסת מנהלים</b><small>באמצעות סיסמה</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+    </ul>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const app = $('.app'), TZ = 'Asia/Jerusalem', reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const F = {
+    day: new Intl.DateTimeFormat('he-IL', { day: 'numeric', timeZone: TZ }),
+    mon: new Intl.DateTimeFormat('he-IL', { month: 'short', timeZone: TZ }),
+    long: new Intl.DateTimeFormat('he-IL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ }),
+    time: new Intl.DateTimeFormat('he-IL', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ }),
+    iso: new Intl.DateTimeFormat('en-CA', { timeZone: TZ })
+  };
+
+  /* sample data, clearly labelled as such in the UI */
+  const TYPES = { meet: 'ישיבות הנהגה', open: 'ימים פתוחים', elect: 'בחירות לוועדים', grad: 'סיומי כיתות ו׳' };
+  const UP = [
+    { t: 'meet', title: 'ישיבת הנהגה עירונית', at: '2026-12-15T19:00:00+02:00', place: 'מרכז הורים (דוגמה)', rep: 'ok' },
+    { t: 'open', title: 'יום פתוח · בית ספר ב׳', at: '2027-01-10T08:30:00+02:00', place: 'בית ספר ב׳ (דוגמה)', rep: 'miss' },
+    { t: 'elect', title: 'בחירות לוועד · בית ספר ג׳', at: '2027-01-14T18:00:00+02:00', place: 'בית ספר ג׳ (דוגמה)', rep: 'assigned', overlap: true },
+    { t: 'meet', title: 'ישיבת הנהגה עירונית', at: '2027-01-21T19:00:00+02:00', place: 'מרכז הורים (דוגמה)', rep: 'ok' },
+    { t: 'open', title: 'יום פתוח · בית ספר ד׳', at: '2027-01-28T08:00:00+02:00', place: 'בית ספר ד׳ (דוגמה)', rep: 'ok' }
+  ];
+  const PAST = [
+    { t: 'meet', title: 'ישיבת הנהגה עירונית', at: '2026-11-24T19:00:00+02:00', place: 'מרכז הורים (דוגמה)', rep: 'done' },
+    { t: 'open', title: 'יום פתוח · בית ספר א׳', at: '2026-11-02T08:30:00+02:00', place: 'בית ספר א׳ (דוגמה)', rep: 'done' }
+  ];
+  const REP = { ok: ['ok', 'i-check', 'נציג מאושר'], miss: ['warn', 'i-alert', 'חסר נציג'], assigned: ['info', 'i-clock', 'נציג משובץ, טרם אושר'], done: ['neutral', 'i-check', 'התקיים'] };
+  const SCH = [
+    ['בית ספר א׳', 'רונית לוי', 'ר״ל', '#027a78', '#fff'], ['בית ספר ב׳', 'אבי מזרחי', 'א״מ', '#a14a00', '#fff'],
+    ['בית ספר ג׳', 'דנה כהן', 'ד״כ', '#047a1a', '#fff'], ['בית ספר ד׳', 'יעל פרידמן', 'י״פ', '#c4000b', '#fff']
+  ];
+  const SCH_LONG = [
+    ['בית ספר יסודי ממלכתי־דתי על שם הרב אברהם יצחק הכהן קוק', 'שרה־לאה בן־אברהם־כהן', 'ש״ב', '#027a78', '#fff'],
+    ['בית ספר ממלכתי לחינוך מיוחד ולשילוב תלמידים', 'אבי מזרחי', 'א״מ', '#a14a00', '#fff'],
+    ['בית ספר ג׳', 'דנה כהן', 'ד״כ', '#047a1a', '#fff'], ['בית ספר ד׳', 'יעל פרידמן', 'י״פ', '#c4000b', '#fff']
+  ];
+  const YEARS = { cur: 'תשפ״ז', past1: 'תשפ״ו', past2: 'תשפ״ה' };
+
+  /* state, mirrored to the URL so Back, refresh and a shared link keep the view (UX-01, UX-06) */
+  const q = new URLSearchParams(location.search);
+  const S = { p: q.get('p') === 'past' ? 'past' : 'up', t: TYPES[q.get('t')] ? q.get('t') : 'all', y: YEARS[q.get('y')] ? q.get('y') : 'cur', long: false };
+  function save() {
+    const n = new URLSearchParams();
+    if (S.p !== 'up') n.set('p', S.p); if (S.t !== 'all') n.set('t', S.t); if (S.y !== 'cur') n.set('y', S.y);
+    try { history.replaceState(null, '', (n.toString() ? '?' + n : location.pathname) + location.hash); } catch (e) {}
+  }
+  const say = m => { const a = $('#announce'); a.textContent = ''; setTimeout(() => a.textContent = m, 30); };
+
+  /* schools: one real list; a spotlight moves through it unless the user pauses or prefers reduced motion */
+  const sl = $('#sl'); let idx = 0, timer = null, userPaused = false, hold = false;
+  function renderSchools() {
+    sl.innerHTML = (S.long ? SCH_LONG : SCH).map(([n, c, i, bg, fg]) =>
+      `<li class="srow"><a href="#"><span class="av" style="--h:${bg};--hc:${fg}" aria-hidden="true">${i}</span><span class="t"><b>${n}</b><small>יו״ר הוועד: ${c}</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>`).join('');
+    spot();
+  }
+  const spot = () => $$('.srow', sl).forEach((li, i) => li.classList.toggle('spot', !reduce.matches && i === idx));
+  function sync() {
+    clearInterval(timer); timer = null;
+    if (!reduce.matches && !userPaused && !hold && !document.hidden) timer = setInterval(() => { idx = (idx + 1) % $$('.srow', sl).length; spot(); }, 3200);
+  }
+  const pb = $('#pause');
+  function paintPause() {
+    pb.hidden = reduce.matches;
+    $('span', pb).textContent = userPaused ? 'הפעלת ההדגשה' : 'השהיית ההדגשה';
+    $('use', pb).setAttribute('href', userPaused ? '#i-play' : '#i-pause');
+  }
+  pb.addEventListener('click', () => { userPaused = !userPaused; paintPause(); sync(); });
+  sl.addEventListener('pointerenter', () => { hold = true; sync(); }); sl.addEventListener('pointerleave', () => { hold = false; sync(); });
+  sl.addEventListener('focusin', () => { hold = true; sync(); }); sl.addEventListener('focusout', () => { hold = false; sync(); });
+  document.addEventListener('visibilitychange', sync); reduce.addEventListener('change', () => { paintPause(); spot(); sync(); });
+
+  /* events */
+  const evlist = $('#evlist'), res = $('#res'), acts = $('#resacts'), more = $('#evmore');
+  const icon = n => `<svg aria-hidden="true"><use href="#${n}"/></svg>`;
+  /* Hebrew singular is a different phrase, not "1 + plural" */
+  const countOf = n => n === 1 ? (S.p === 'up' ? 'אירוע קרוב אחד' : 'אירוע קודם אחד') : `${n} ${S.p === 'up' ? 'אירועים קרובים' : 'אירועים קודמים'}`;
+  function renderEvents() {
+    const all = S.p === 'up' ? UP : PAST, base = S.p === 'up' ? 'אירועים קרובים' : 'אירועים קודמים';
+    const sorted = [...all].sort((a, b) => S.p === 'up' ? new Date(a.at) - new Date(b.at) : new Date(b.at) - new Date(a.at));
+    $('.seg').dataset.p = S.p;
+    $$('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === S.p));
+    $$('.chip').forEach(c => {
+      const k = c.dataset.t, n = k === 'all' ? all.length : all.filter(e => e.t === k).length, name = k === 'all' ? 'הכל' : TYPES[k];
+      $('b', c).textContent = n; c.setAttribute('aria-pressed', k === S.t); c.setAttribute('aria-label', `${name}, ${n === 1 ? 'אירוע אחד' : n + ' אירועים'}`);
+    });
+    const m = S.t === 'all' ? sorted : sorted.filter(e => e.t === S.t), shown = m.slice(0, 3);
+    const name = TYPES[S.t];
+    if (!m.length) {
+      res.textContent = `לא נמצאו ${base} מסוג ״${name}״`; res.className = 'sr'; acts.textContent = '';
+      evlist.innerHTML = `<div class="msg" style="padding-top:14px"><span class="mi">${icon('i-cal')}</span><b>לא נמצאו ${base} מסוג ״${name}״</b><p>אפשר לנקות את הסינון, או לפתוח את הלוח של הסוג הזה.</p><div class="acts"><button class="ghost" type="button" data-clear>ניקוי הסינון</button><a class="ghost" href="#">ללוח ${name}</a></div></div>`;
+      more.hidden = true; return;
+    }
+    res.className = '';
+    const part = m.length > shown.length ? `מוצגים ${shown.length} מתוך ${countOf(m.length)}` : countOf(m.length);
+    res.textContent = S.t === 'all' ? part : `${name}: ${part}`;
+    acts.innerHTML = S.t === 'all' ? '' : `<button class="lnk" type="button" data-clear>ניקוי הסינון</button><a class="lnk" href="#">ללוח ${name}</a>`;
+    let last = '';
+    evlist.innerHTML = shown.map(e => {
+      const d = new Date(e.at), day = F.iso.format(d), [cls, ic, txt] = REP[e.rep];
+      const head = day !== last ? `<h3 class="dgroup"><time datetime="${day}">${F.long.format(d)}</time></h3>` : ''; last = day;
+      return `${head}<a class="ev" href="#"><span class="tile" aria-hidden="true"><b>${F.day.format(d)}</b><span>${F.mon.format(d)}</span></span><span class="ev-t"><span class="host">${TYPES[e.t]}</span><b>${e.title}</b><span class="meta">${icon('i-clock')}<time datetime="${e.at}">${F.time.format(d)}</time></span><span class="meta">${icon('i-pin')}${e.place}</span><span class="pills"><i class="pill ${cls}">${icon(ic)}${txt}</i>${e.overlap ? `<i class="pill bad">${icon('i-alert')}חפיפה בזמנים</i>` : ''}</span></span></a>`;
+    }).join('');
+    more.hidden = m.length <= shown.length;
+    more.innerHTML = `לכל ${m.length} ${S.p === 'up' ? 'האירועים הקרובים' : 'האירועים הקודמים'}<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>`;
+  }
+  $$('.seg button').forEach(b => b.addEventListener('click', () => { S.p = b.dataset.p; save(); renderEvents(); }));
+  $$('.chip').forEach(c => c.addEventListener('click', () => { S.t = c.dataset.t; save(); renderEvents(); }));
+  $('#events').addEventListener('click', e => { if (e.target.closest('[data-clear]')) { S.t = 'all'; save(); renderEvents(); $(`.chip[data-t=all]`).focus(); } });
+
+  /* live-data states */
+  const setState = (sec, v) => { sec.dataset.state = v; sec.setAttribute('aria-busy', v === 'load'); };
+  $$('input[name=st]').forEach(r => r.addEventListener('change', () => $$('.live').forEach(s => setState(s, r.value))));
+  $$('[data-retry]').forEach(b => b.addEventListener('click', () => {
+    const sec = b.closest('.live'); if (sec.dataset.busy) return; sec.dataset.busy = '1'; setState(sec, 'load');
+    setTimeout(() => { setState(sec, 'ok'); delete sec.dataset.busy; }, 900);
+  }));
+  $('#long').addEventListener('change', e => { S.long = e.target.checked; renderSchools(); });
+
+  /* academic year */
+  function setYear(k) {
+    S.y = k; const past = k !== 'cur'; app.dataset.year = past ? 'past' : 'cur';
+    $('#yTxt').textContent = YEARS[k]; $('#cTxt').textContent = YEARS[k]; $('#yearbar').hidden = !past;
+    $('#yearmsg').textContent = `מוצגת שנת ${YEARS[k]}, שנה שהסתיימה. התצוגה לקריאה בלבד.`;
+    $$('#yearSheet [data-y]').forEach(b => {
+      const on = b.dataset.y === k;
+      if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+      $('svg', b)?.classList.toggle('sr', !on);
+      if (on && !$('svg', b)) b.insertAdjacentHTML('beforeend', '<svg class="ok" aria-hidden="true"><use href="#i-check"/></svg>');
+    });
+    $$('.yn').forEach(e => e.textContent = YEARS[k]);
+    save(); say(past ? `מוצגת שנת ${YEARS[k]}, שנה שהסתיימה` : `מוצגת השנה הנוכחית, ${YEARS.cur}`);
+  }
+  $('#yearback').addEventListener('click', () => { setYear('cur'); $('.year').focus(); });
+
+  /* sheets: native dialog gives focus trap and focus return. They leave the way they came,
+     and a drag on the handle follows the finger 1:1, then decides from position plus velocity. */
+  const openSheet = d => { clearTimeout(d._t); d.style.transform = ''; if (!d.open) d.showModal(); d.getBoundingClientRect(); d.classList.add('in'); };
+  const closeSheet = d => {
+    clearTimeout(d._t); d.style.transition = ''; d.style.transform = ''; d.classList.remove('in');
+    if (reduce.matches) d.close(); else d._t = setTimeout(() => d.close(), 340);
+  };
+  $$('[data-open]').forEach(b => b.addEventListener('click', () => openSheet($('#' + b.dataset.open))));
+  $$('dialog').forEach(d => {
+    d.addEventListener('click', e => { if (e.target === d) closeSheet(d); });
+    d.addEventListener('cancel', e => { e.preventDefault(); closeSheet(d); });
+    d.addEventListener('close', () => d.classList.remove('in'));
+    $$('[data-close]', d).forEach(b => b.addEventListener('click', () => closeSheet(d)));
+    const h = $('.drag', d); let g = null;
+    h.addEventListener('pointerdown', e => {
+      if (e.target.closest('button') || matchMedia('(min-width:768px)').matches) return;
+      h.setPointerCapture(e.pointerId); g = { start: e.clientY, trail: [[e.clientY, e.timeStamp]] }; d.style.transition = 'none';
+    });
+    h.addEventListener('pointermove', e => {
+      if (!g) return;
+      const dy = e.clientY - g.start, max = d.offsetHeight;
+      const y = dy >= 0 ? dy : -(Math.abs(dy) * max * .55) / (max + .55 * Math.abs(dy)); /* rubber band upward */
+      d.style.transform = `translateY(${y}px)`;
+      g.trail.push([e.clientY, e.timeStamp]); if (g.trail.length > 5) g.trail.shift();
+    });
+    const release = e => {
+      if (!g) return;
+      const [y0, t0] = g.trail[0], [y1, t1] = g.trail[g.trail.length - 1];
+      const speed = (y1 - y0) / Math.max(1, t1 - t0), dy = y1 - g.start; g = null; d.style.transition = '';
+      if (e.type === 'pointerup' && dy + speed * 200 > d.offsetHeight * .4) closeSheet(d); else d.style.transform = '';
+    };
+    h.addEventListener('pointerup', release); h.addEventListener('pointercancel', release);
+  });
+  $$('#yearSheet [data-y]').forEach(b => b.addEventListener('click', () => { setYear(b.dataset.y); closeSheet($('#yearSheet')); }));
+
+  /* iOS Safari shows :active only when a touch listener exists */
+  document.addEventListener('touchstart', () => {}, { passive: true });
+  $$('input[name=glass]').forEach(r => r.addEventListener('change', () => { document.documentElement.dataset.glass = r.value; }));
+
+  /* large title collapses into the bar; the tab lens follows the section being read */
+  const tabs = $$('.dock a'), lens = $('.lens'), bar = $('.top');
+  let queued = false, pinned = null;
+  function setTab(a) {
+    tabs.forEach(t => t === a ? t.setAttribute('aria-current', 'location') : t.removeAttribute('aria-current'));
+    lens.style.width = a.offsetWidth + 'px'; lens.style.height = a.offsetHeight + 'px';
+    lens.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+  }
+  function onScroll() {
+    queued = false;
+    app.classList.toggle('scrolled', $('#h1').getBoundingClientRect().bottom < bar.offsetHeight);
+    const line = innerHeight * .45, atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+    let cur = tabs[0];
+    tabs.slice(1).forEach(a => { if ($(a.hash).getBoundingClientRect().top <= line) cur = a; });
+    if (atEnd) cur = tabs[tabs.length - 1];
+    setTab(pinned || cur);
+  }
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };
+  addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue);
+  tabs.forEach(a => a.addEventListener('click', () => { pinned = a; setTab(a); }));
+  ['wheel', 'touchmove', 'keydown'].forEach(t => addEventListener(t, () => { pinned = null; }, { passive: true }));
+
+  renderSchools(); paintPause(); sync(); renderEvents();
+  if (S.y !== 'cur') setYear(S.y);
+  onScroll(); requestAnimationFrame(() => lens.classList.add('ready'));
+  document.fonts.ready.then(queue);
+  const sized = new ResizeObserver(queue); tabs.forEach(t => sized.observe(t)); /* font load, text size, rotation */
+})();
+</script>
+</body>
+</html>

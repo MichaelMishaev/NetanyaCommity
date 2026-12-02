@@ -1,6 +1,6 @@
 # Netanya Parents Committee Platform — Product Requirements Document
 
-Version: 1.0 | Status: Proposed implementation baseline | Audience: Codex, Claude Code and developers
+Version: 1.0, amended 2026-12-01 (§4 home flow, F08, §9; see decision.md D-003 and flow.md) | Status: Proposed implementation baseline | Audience: Codex, Claude Code and developers
 
 ## 1. Product vision
 A centralized, private collaboration and organizational knowledge platform for Netanya's citywide parent committee (הנהגת ההורים העירונית) and school parent committees. Preserve knowledge across academic years, make elected representatives discoverable, reduce repeated supplier searches, enable collective purchasing and coordinate attendance at school events.
@@ -65,7 +65,7 @@ Event fields: event type, hosting school (optional for citywide events), academi
 Acceptance: creating an event type creates a directly accessible dedicated calendar; events from different schools of the same type appear together; unrelated types do not appear there; combined calendar displays authorized events across types; representative assignments and coverage gaps are visible; overlapping events are flagged; changed or cancelled events are reflected in the system and notifications. Calendar categories are not hardcoded.
 
 ### F08 — Document repository
-Store committee regulations, Ministry of Education circulars, election and meeting protocols, contracts, quotations, official letters, templates and municipal guidelines. Support configurable categories, title, description, upload date, uploader, academic year, access scope and links to schools, committees, suppliers, purchases or events. Preserve document history and protect private files from unauthorized direct access.
+Store committee regulations, Ministry of Education circulars, election and meeting protocols, contracts, quotations, official letters, templates and municipal guidelines. The city committee's bylaws (תקנון ועד עירוני) belong here and are presented on the home page (§4). Support configurable categories, title, description, upload date, uploader, academic year, access scope and links to schools, committees, suppliers, purchases or events. Preserve document history and protect private files from unauthorized direct access.
 
 Acceptance: users can upload, search, filter and download authorized documents; permissions apply to both metadata and file retrieval; documents remain available after committee turnover.
 
@@ -79,6 +79,14 @@ Acceptance: opening a new academic year does not delete prior data; new represen
 Home is one Hebrew RTL information page for citywide and school committee representatives. It is the first page inside the private workspace. Introduce the committee workspace in plain Hebrew, then let a reader find a topic or follow a reference on the same page. Design the phone layout first, then adapt it to tablet and desktop.
 
 The home page covers schools, committees and election history, suppliers, group purchasing, event calendars, and documents and handover. Each topic has a descriptive label and a short explanation. Give official external references a clear publisher and destination. Internal links use the reader's existing school, municipality and role permissions.
+
+Home flow (owner direction, 2026-12-01; order and status are tracked in [flow.md](flow.md)). After the introduction, the home presents these sections in this order. Each maps to existing features; none adds scope.
+1. **Schools and chosen representatives** (F01, F02, F03). Each school with the chairperson of its parents committee, presented with animation. The animation never holds information that is missing elsewhere: with reduced motion on, the same schools and representatives appear as a plain static list. Show the school name and the representative's name and position only; contact details stay restricted (§2).
+2. **Events** (F07). Upcoming events, with a direct link to each event-type calendar.
+3. **Municipal committee bylaws** (תקנון ועד עירוני) (F08). A place for the city committee's bylaws, using the data now published at https://beeri.online/he/municipal-bylaws, to be fetched when this section is built. Name the publisher beside it, as for every external reference above.
+4. **Vendors** (F04, F05). A button to the supplier area.
+
+Live data on the home (decision D-003): the home also shows what needs attention, upcoming events and open group purchases, computed from authorized real data with missing values marked as missing. This amends the earlier description of the home as a reading-only page; the operational dashboard stays a linked destination. Where "needs attention" and "open purchases" sit relative to the four sections above is not decided.
 
 Home acceptance: on a 320px phone a reader can identify the audience and purpose, find a topic and reach an official reference without horizontal scrolling or opening a menu. Keep the same information and references available at larger widths.
 
@@ -141,5 +149,7 @@ Participating schools maintain up-to-date committee information; representatives
 
 ## 9. Out of scope and decisions pending
 Out of scope initially: social feed, public parent accounts, student records, online election voting, payment processing, supplier self-registration and WhatsApp replacement. Additional ideas from brainstorming (equipment sharing, anonymous budget benchmarking, AI knowledge search, successful-project library, problem-solving database) are backlog candidates, not committed core scope.
+
+Decisions requiring confirmation for the home flow (§4): whether the bylaws are copied from beeri.online or kept as a link and who is named as publisher; whether representative names on the home may be read by anyone while there is no user login (decision D-002); where "needs attention" and "open purchases" sit on the page.
 
 Decisions requiring confirmation: authentication and representative verification, exact role delegation, supplier moderation and conflicts of interest, document visibility, rating scale, notifications channels, annual rollover process, export scope, data retention, hosting and technology stack. Attendance assignment, conflict detection, dashboard metrics, export formats and proposed security/workflow details are implementation proposals included for review, not separately approved user decisions.

@@ -6,6 +6,13 @@
 
 Apply the checklist while building a feature, not only in review. `../PRD.md` wins over both files.
 
+- [`../design.md`](../design.md): the interface specification (colour, type, glass, components, states).
+
+## Project branding
+
+- **Selected logo.** Use [Layered Acrylic](logos/3d-layered-acrylic.png) for the platform. The Hebrew wordmark reads `ועד ההורים העירוני` and `נתניה`.
+- **Asset.** The 3D logo is a PNG with a white background.
+
 ## Project scope
 
 - **Language:** Hebrew only, RTL. UX-37 always applies. Dates are Asia/Jerusalem.
@@ -24,6 +31,7 @@ Apply the checklist while building a feature, not only in review. `../PRD.md` wi
 - Start on one information page. In the first phone viewport, readers can see who the guide serves, what it contains, and a way into the material.
 - Keep topic descriptions and official references in the page's reading flow. Name the publisher beside each external reference. Keep internal material scoped to the reader's permissions.
 - Check at 320px that Hebrew wraps naturally, links can be tapped or focused, and the full page can be read with vertical scrolling. Preserve the content and destinations when the layout expands.
+- Follow the home flow in PRD §4 and [`../flow.md`](../flow.md): schools and chosen representatives (animated, with a static list when reduced motion is on), events, municipal committee bylaws, then a vendors button. The page also shows live data (D-003). Animation never holds information that is missing elsewhere on the page.
 - [Compare the three HTML directions](mockups/citywide-dashboard-designs.html). All three use the same copy, topic summaries, and reference destinations.
 
 ## Critical journeys (PRD §7.6)

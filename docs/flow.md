@@ -1,0 +1,105 @@
+# Information home: flow and status
+
+Working note, 2026-12-01. It records the owner's page flow and tracks what is done. It is not a decision
+record: a decision goes in `decision.md`, and `PRD.md` stays the product source of truth until it is
+updated (see "Pending" below).
+
+## 1. The owner's note (verbatim)
+
+Pasted by the owner on 2026-12-01. Two phrases are typed in reversed letter order in the original; they are
+kept exactly as written and read in section 2.
+
+```text
+then:
+schools and choset representives ירפס תיב דעו שאר בשוי its must be some animated
+way, schools and its epresentive or something (for this feature use fable to
+create something well designed and 'catch the eye'
+
+events next
+
+need place for ינוריע דעו ןונקת use data:
+https://beeri.online/he/municipal-bylaws
+
+button vendors
+
+thatsit for now, all what implemented, update prd
+```
+
+## 2. The note read as a page flow
+
+Order is the owner's. Text in *italics* is my reading, not the owner's wording.
+
+| Step | Section | What the note says | Reading and open points |
+|---|---|---|---|
+| 1 | Schools and chosen representatives | Show the school committee chairperson (the reversed text reads *יושב ראש ועד בית ספר*). It "must be some animated way" showing schools and their representatives. Use Fable to make something well designed that "catches the eye". | Maps to F01 and F02. *Open: what the animation shows (school to chairperson to members?), and how it behaves for reduced-motion users and on a 320px phone.* |
+| 2 | Events | "events next" | Maps to F07. *The mock `page-layers.html` has this as layer 3, with a direct link to each event type's own calendar.* |
+| 3 | Municipal committee bylaws | "need place for" the bylaws (the reversed text reads *תקנון ועד עירוני*). Use the data from https://beeri.online/he/municipal-bylaws. | Maps to F08 (documents). *Not fetched yet. Open: copy the data once, or keep it linked to the beeri site? And who publishes it, since PRD §4 wants a clear publisher beside each reference?* |
+| 4 | Vendors | "button vendors" | Maps to F04, F05. *A single button to the suppliers area, not a section.* |
+
+Then: "that's it for now". The owner wants all that is implemented to be added to the PRD.
+
+## 3. What is done
+
+Nothing in this flow is implemented as code. The repository has no code yet (see `CLAUDE.md`). Files listed
+below were committed on branch `docs/home-design` (not yet in `main`) unless the row says otherwise.
+
+| Item | Status | Where |
+|---|---|---|
+| Product requirements and rules | Done, committed (`e619959`) | `PRD.md`, `decision.md`, `dev-rules.md`, `devops.md`, `tech-stack.md` |
+| Platform logo (Layered Acrylic) | Chosen, recorded | `uiux/README.md`, `uiux/logos/3d-layered-acrylic.png` |
+| Style mocks of the information home (Wallet-style variants) | Exist, not committed | `uiux/mockups/wallet-*.html`, `passes.html`, others; mock D is on the design canvas |
+| Layered wireframe of the information home (8 layers, data format and visibility rule per layer) | Done. Checked at 320 and 375px (no horizontal overflow). The desktop view is not a real adaptation. | `uiux/mockups/page-layers.html` |
+| Design C mock revised against the UX checklist (covers steps 1 to 4 as a mock) | Approved 2026-12-02 (D-005) | `uiux/mockups/design-c-ux-flat.html`, `uiux/design-c-ux-review.md` |
+| iPhone-style glass on that mock | Done 2026-12-02, superseded by the iOS 27 version | `uiux/mockups/design-c-ux.html`, `uiux/design-exploration.md` §7 |
+| iOS 27 style version, after the MacStories review | Approved 2026-12-02 (D-006); not tried on a real iPhone | `uiux/mockups/design-c-ios27.html` |
+| Interface specification | Written 2026-12-02 | `design.md` |
+| Step 1: schools and representatives, animated | Not started; the mock has a placeholder highlight (D-008) | `uiux/mockups/design-c-ios27.html` |
+| Step 2: events section | Wireframe only (layer 3) | `uiux/mockups/page-layers.html` |
+| Step 3: municipal committee bylaws | Not started | none |
+| Step 4: vendors button | Not started | none |
+
+## 4. To do, with when
+
+Written down on the owner's instruction. None of these has been done.
+
+| When | To do |
+|---|---|
+| When building step 1 (schools and representatives) | Call Fable to design the animated schools and representatives feature: well designed, eye-catching (D-008). Give it the brief below. |
+| When creating step 3 (municipal committee bylaws) | Fetch the data from https://beeri.online/he/municipal-bylaws. |
+
+**Brief for Fable (step 1).** It replaces the placeholder highlight in `uiux/mockups/design-c-ios27.html`.
+
+- Show schools and their chosen representatives. Names and positions only; initials, no photos.
+- Follow `design.md`: colours, type, glass only on floating controls, loading, empty, error and past-year states.
+- Hebrew RTL, designed for 320px first. No sideways scrolling; nothing that needs a swipe, drag or hover.
+- Animate only `transform` and `opacity` (D-004). It can be paused, and stops on hover, focus and a hidden tab.
+- With reduced motion, show every school and representative as a plain static list. Nothing exists only inside
+  the animation.
+- Each school links to its profile. Targets 44px or more; works by keyboard; text contrast 4.5:1 or better.
+- To settle with the owner first: what the animation shows (school and chairperson, or committee members too).
+
+## 5. Decided
+
+- **Live data on the information home: yes** (owner, 2026-12-01; logged as D-003 in `decision.md`). Needs
+  attention, upcoming events and open purchases appear on the information home, as in layers 2, 3 and 4 of
+  `page-layers.html`.
+
+## 6. Pending
+
+- `PRD.md` §4, F08 and §9 now describe this flow and D-003 (updated 2026-12-01), and `uiux/README.md` has the
+  matching acceptance line. Nothing is implemented as code, so there is nothing else to add yet.
+- Placement of "needs attention" and "open purchases" relative to the four flow sections is not decided.
+  `page-layers.html` puts them before the topics.
+- Representative names on the home (step 1) are visible to whoever can open the site while D-002 stands.
+  Contact details stay restricted (PRD §2). Confirm that names alone may be shown.
+- Bylaws (step 3): copy the data from beeri.online or keep it as a link, and who is named as publisher.
+- Reconcile `page-layers.html` with the flow above. The mock's order (intro, needs attention, events,
+  purchases, topics, references, previous years, admin) differs from this flow (schools, events, bylaws,
+  vendors). Layers 2 to 4 stay, per the decision above.
+- Live data on the home is visible to whoever can open the site while D-002 (no user login) stands. The
+  open questions in D-002 about who can read the site still need answers.
+
+## 7. Format
+
+This file is Markdown because people and agents both read it and Git shows its changes line by line. Move
+the status table to JSON or XML only if a tool has to read it.

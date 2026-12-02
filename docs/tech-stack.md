@@ -2,7 +2,7 @@
 
 Status **Proposed for approval**. Scope is F01–F09 in the [PRD](PRD.md).
 
-> **Decided since this proposal** ([decision log](decision.md)): hosting is Railway (D-001), and there is no user login, only an admin password (D-002). The Identity row and the identity and membership design below are superseded and need rework.
+> **Decided since this proposal** ([decision log](decision.md)): hosting is Railway (D-001), and there is no user login, only an admin password (D-002), and styling and components are Tailwind CSS v4 with shadcn/ui, written mobile-first (D-004). The Identity row and the identity and membership design below are superseded and need rework.
 
 ## Architecture and stack
 
@@ -10,7 +10,7 @@ Use a modular monolith with one repository, one deployable application, and Post
 
 | Layer | Recommendation |
 | --- | --- |
-| Web | Node.js LTS, pnpm, strict TypeScript, Next.js App Router, React, CSS Modules, and CSS logical properties. Use server-rendered pages with client components for interactive features. Set `lang="he"` and `dir="rtl"` at the root and keep Hebrew copy in locale files. [Next.js route handlers](https://nextjs.org/docs/app/getting-started/route-handlers) |
+| Web | Node.js LTS, pnpm, strict TypeScript, Next.js App Router, React, Tailwind CSS v4 and shadcn/ui with RTL enabled, written mobile-first with logical utilities (D-004). Use server-rendered pages with client components for interactive features. Set `lang="he"` and `dir="rtl"` at the root and keep Hebrew copy in locale files. [Next.js route handlers](https://nextjs.org/docs/app/getting-started/route-handlers) |
 | API | Same-origin `/api/v1` route handlers, Zod input validation, and a versioned OpenAPI contract. Server-rendered pages call the same authorized service layer directly. |
 | Data | PostgreSQL with Drizzle ORM and reviewed SQL migrations. Run migrations as a release step using separate credentials from the application. [Drizzle migrations](https://orm.drizzle.team/docs/migrations) |
 | Identity | Better Auth with Google OpenID Connect, database-backed sessions, and secure HTTP-only cookies. Propose invited accounts and committee verification, subject to confirmation that representatives can use Google. [Better Auth OAuth](https://better-auth.com/docs/concepts/oauth) |

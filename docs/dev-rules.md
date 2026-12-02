@@ -59,7 +59,7 @@ CODEX_HOME=~/.codex-cli codex exec -m gpt-5.6-terra -s workspace-write -c model_
 
 ## TypeScript [auto]
 
-Applies if TypeScript is chosen (the stack is not approved yet).
+Applies if TypeScript is chosen. `tech-stack.md` proposes it; only the interface stack is approved so far (D-004).
 
 - Enable `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`,
   `noFallthroughCasesInSwitch`. No `@ts-nocheck`.

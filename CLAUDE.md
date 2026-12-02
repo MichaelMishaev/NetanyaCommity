@@ -12,18 +12,18 @@ The product is a private, Hebrew-first platform for Netanya's citywide parents c
 
 - Writing code: `docs/dev-rules.md` (includes which changes are critical)
 - Commit, push, deploy, cleanup: `docs/devops.md`
-- UI: `docs/uiux/README.md` and `docs/uiux/ux-checklist.md`
+- UI: `docs/design.md` (look and components), `docs/uiux/README.md` and `docs/uiux/ux-checklist.md`
 
 Critical path globs: not defined yet. List them here once the code layout is decided.
 
 ## Decisions that override the PRD
 
-Read `docs/decision.md` first. Hosting is Railway. There is no user login; only the admin area has a password. This conflicts with the identity-based access rules below, and the open questions in D-002 must be answered before building them.
+Read `docs/decision.md` first. Hosting is Railway. There is no user login; only the admin area has a password. This conflicts with the identity-based access rules below, and the open questions in D-002 must be answered before building them. The information home shows live data (D-003). The interface stack is Tailwind CSS v4 and shadcn/ui, mobile-first (D-004).
 
 ## Working rules from the PRD (§7)
 
-- No technology stack is approved. Propose an architecture and document the decision before implementing.
-- Supporting docs still to create: `tech-stack.md`, `design.md`, `decision.md`, `QA.md`, and an API contract (OpenAPI where applicable).
+- Only the interface stack is approved (D-004: Next.js App Router, React, Tailwind CSS v4, shadcn/ui with RTL, mobile-first). The rest of `docs/tech-stack.md` is still a proposal. Propose and document any other stack decision before implementing.
+- Supporting docs: `tech-stack.md`, `decision.md`, `flow.md` and `design.md` (the interface specification, D-006) exist. Still to create: `QA.md` and an API contract (OpenAPI where applicable).
 - Keep work traceable to feature IDs F01–F09. All nine are core scope; do not drop or expand features silently.
 - Proposed delivery order: foundation/auth/permissions/academic years → schools/committees/elections → suppliers/recommendations/engagements/reviews → group purchasing → typed event calendars/attendance → documents/handover → dashboard/search/notifications/exports.
 - Build small vertical slices (migration, server-side validation, UI, authorization, tests), test-first where practical. Update API contracts and migrations with the implementation.
@@ -63,7 +63,7 @@ These span several PRD sections and shape the data model and authorization layer
 Hebrew-only, RTL, mobile-first, keyboard-accessible, with clear Hebrew messages for empty, loading, error, validation, and permission-denied states.
 
 - Mobile-first means the phone layout is designed, mocked and built first (320 and 375px), then adapted for tablet and desktop. Review phone mocks before wider ones.
-- The first page is the information home (PRD §4): one page that explains the workspace in plain Hebrew and holds the topic summaries and references in its reading flow, with no menu needed to reach them. The operational dashboard is a secondary destination linked from it.
+- The first page is the information home (PRD §4): one page that explains the workspace in plain Hebrew and holds the topic summaries and references in its reading flow, with no menu needed to reach them. The operational dashboard is a secondary destination linked from it. Per D-003 the home also shows live data: what needs attention, upcoming events and open group purchases. The page flow and what is done are tracked in `docs/flow.md`.
 
 ## Open decisions
 

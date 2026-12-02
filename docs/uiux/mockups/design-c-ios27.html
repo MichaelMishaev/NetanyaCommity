@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f2f2f7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ועד ההורים">
+<title>עיצוב ג׳ · סגנון iOS 27 · ועד ההורים העירוני נתניה</title>
+<link rel="apple-touch-icon" href="../logos/3d-layered-acrylic.png">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Design C in the iOS 27 style: solid grouped content, glass only on the controls that float above it.
+   Reference: MacStories iOS 27 review, "Design". Mobile-first; breakpoints only add. */
+:root{
+  --bg:#f2f2f7;--card:#fff;--label:#1c1c1e;--label-2:#48484a;--label-3:#636366;
+  --sep:rgb(60 60 67 / .2);--fill:rgb(118 118 128 / .12);--fill-2:rgb(118 118 128 / .08);
+  --tint:#027a78;--tint-ink:#016462;--tint-soft:#e0f0ef;
+  --ok:#17692a;--ok-bg:#e1f5e6;--warn:#6b4c00;--warn-bg:#fff0b8;--info:#4a37a8;--info-bg:#ebe7fb;--bad:#a4000a;--bad-bg:#fde5e7;
+  --glass-a:.66;--menu-a:.84;
+  --spring:cubic-bezier(.34,1.28,.64,1);--ios:cubic-bezier(.32,.72,0,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scroll-padding-block-start:calc(76px + env(safe-area-inset-top));scroll-padding-block-end:104px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--label);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Hebrew",Heebo,system-ui,"Segoe UI",Arial,sans-serif;font-size:1rem;line-height:1.45;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,dl,dd,fieldset{margin:0}ul,ol{padding:0;list-style:none}fieldset{border:0;padding:0;min-width:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a,button,summary,label{touch-action:manipulation}
+button,.dock a,.shortcuts a{-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid var(--label);outline-offset:2px}
+svg{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.fill{fill:currentColor;stroke:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;inset-inline-start:8px;inset-block-start:-120px;z-index:40;background:var(--label);color:#fff;padding:0 16px;border-radius:999px;font-weight:600;min-height:44px;display:flex;align-items:center}
+.skip:focus{inset-block-start:8px}
+
+body{position:relative;isolation:isolate}
+.app{position:relative;max-width:440px;margin:0 auto;min-height:100svh;padding-block-end:calc(12px + env(safe-area-inset-bottom))}
+/* colour at the top of the content, the way artwork colours the top of Apple's apps */
+body::before{content:"";position:absolute;inset:0 0 auto;height:460px;z-index:-1;pointer-events:none;background:
+  radial-gradient(75% 55% at 88% 6%,rgb(1 164 174 / .28),transparent 70%),
+  radial-gradient(62% 52% at 6% 20%,rgb(253 206 3 / .30),transparent 70%),
+  radial-gradient(60% 40% at 40% 44%,rgb(5 168 34 / .10),transparent 70%)}
+
+/* ── Liquid Glass, web approximation: frost, saturation, a darker outer edge and a bright specular rim ── */
+.glass{position:relative;background:rgb(255 255 255 / var(--glass-a));-webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);
+  box-shadow:0 0 0 .5px rgb(0 0 0 / .13),0 8px 28px rgb(0 0 0 / .13),inset 0 1px 1px rgb(255 255 255 / .95),inset 0 -1px 1px rgb(255 255 255 / .65)}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(135deg,#fff,rgb(255 255 255 / .15) 30%,rgb(255 255 255 / .05) 70%,#fff);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+
+/* top toolbar: floating glass items, scroll-edge fade, large title that collapses into it */
+.top{position:sticky;inset-block-start:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.top::before{content:"";position:absolute;inset:0 0 -18px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:linear-gradient(rgb(242 242 247 / .94) 62%,rgb(242 242 247 / 0));
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+  -webkit-mask-image:linear-gradient(#000 68%,transparent);mask-image:linear-gradient(#000 68%,transparent)}
+.app.scrolled .top::before{opacity:1}
+.logo-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.logo{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#fff}
+.gcap{display:flex;border-radius:999px;padding:0 2px}
+.gcap-i{position:relative;width:46px;height:44px;display:grid;place-items:center;border-radius:999px}
+.gcap svg{width:22px;height:22px}
+.badge{position:absolute;inset-block-start:0;inset-inline-start:2px;min-width:1.25rem;height:1.25rem;padding:0 .3rem;border-radius:999px;background:var(--bad);color:#fff;font-size:.75rem;font-weight:700;line-height:1.25rem;font-style:normal;text-align:center}
+.ctitle{position:absolute;inset-inline:104px;inset-block-end:10px;height:44px;display:grid;align-content:center;justify-items:center;text-align:center;line-height:1.2;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .4s var(--ios);pointer-events:none}
+.ctitle b{font-size:1.0625rem;font-weight:600}.ctitle span{font-size:.75rem;color:var(--label-2)}
+.app.scrolled .ctitle{opacity:1;transform:none}
+
+.yearbar{margin:0 16px 8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:8px 8px 8px 14px;border-radius:22px;background:var(--warn-bg);color:var(--warn);font-size:.9375rem;font-weight:600}
+.yearbar[hidden]{display:none}
+.yearbar button{min-height:44px;padding:0 16px;border-radius:999px;background:#fff;color:var(--label);font-weight:600;font-size:.9375rem}
+
+main{display:flex;flex-direction:column;gap:22px;padding:0 16px}
+.title{font-size:2.125rem;font-weight:700;line-height:1.15;letter-spacing:-.01em}
+.subtitle{font-size:.9375rem;font-weight:600;color:var(--label-2);margin-top:2px}
+.herorow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
+.year{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;font-size:1rem;font-weight:600;color:var(--tint-ink)}
+.year svg{width:16px;height:16px}
+.sample{font-size:.75rem;font-weight:600;color:var(--label-2);border:1px dashed var(--label-3);border-radius:999px;padding:2px 10px}
+.lead{margin-top:12px;font-size:.9375rem;line-height:1.55;color:var(--label-2);max-width:62ch}
+.shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(3.25rem,1fr));gap:12px 4px;margin-top:18px}
+.shortcuts a{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;text-align:center;font-size:.75rem;font-weight:500;line-height:1.25}
+.sc{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--t);color:var(--g)}
+.sc svg{width:26px;height:26px}
+
+/* grouped content: header on the grey page, solid white container below */
+.gh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 8px;min-height:44px;padding:0 4px;margin-bottom:4px}
+.gh h2{display:flex;align-items:center;gap:8px;font-size:1.375rem;font-weight:700;line-height:1.2}
+.count{display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:999px;background:var(--fill);font-size:.8125rem;font-weight:700;font-style:normal;color:var(--label-2)}
+.count.alert{background:var(--bad);color:#fff}
+.all{display:inline-flex;align-items:center;gap:2px;min-height:44px;font-size:1rem;color:var(--tint-ink)}
+.card{background:var(--card);border-radius:26px}
+.pad{padding:14px}
+.chev{width:16px;height:16px;color:#8e8e93}
+.list li{position:relative}
+.list li+li::before{content:"";position:absolute;inset-block-start:0;inset-inline:60px 0;height:.5px;background:var(--sep)}
+.row{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;border-radius:26px;width:100%;text-align:start}
+.row .t{flex:1;min-width:0}
+.row b{display:block;font-size:1.0625rem;font-weight:600;line-height:1.3}
+.row small{display:block;font-size:.9375rem;color:var(--label-3);line-height:1.35}
+.sq{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--c);color:#fff;flex:none}
+.sq svg{width:19px;height:19px}
+
+/* live-data states (UX-13, UX-24) */
+.live .s{display:none}
+.live[data-state=ok] .s-ok,.live[data-state=load] .s-load,.live[data-state=empty] .s-empty,.live[data-state=err] .s-err{display:block}
+.app[data-year=past] .live-cur[data-state=ok] .s-ok{display:none}
+.app[data-year=past] .live-cur[data-state=ok] .s-arch{display:block}
+.live:not([data-state=ok]) .count,.app[data-year=past] .live-cur .count{display:none}
+.msg{display:grid;justify-items:start;gap:8px;padding:16px}
+.msg .mic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--label-2)}
+.msg.err .mic{background:var(--bad-bg);color:var(--bad)}
+.msg b{font-size:1.0625rem;line-height:1.3}.msg p{font-size:.9375rem;color:var(--label-2);line-height:1.5}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.gray{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--fill);font-size:.9375rem;font-weight:600;color:var(--tint-ink)}
+.skels{display:grid;gap:10px;padding:16px}
+.sk{border-radius:14px;background:var(--fill);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+
+/* schools: one real list; the highlight moves through it */
+.sl li{isolation:isolate}
+.sl li::after{content:"";position:absolute;inset:4px 6px;border-radius:20px;background:var(--tint-soft);opacity:0;z-index:-1;transition:opacity .35s ease;pointer-events:none}
+.sl li.spot::after{opacity:1}
+.sl li+li::before{inset-inline:68px 0}
+.av{width:40px;height:40px;border-radius:50%;background:var(--h);color:var(--hc,#fff);display:grid;place-items:center;font-size:.875rem;font-weight:700;flex:none;transition:transform .35s var(--spring)}
+.sl li.spot .av{transform:scale(1.1)}
+.cardfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 8px;padding:6px 10px;border-block-start:.5px solid var(--sep)}
+.plain{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;border-radius:999px;font-size:.9375rem;font-weight:600;color:var(--tint-ink)}
+
+/* events */
+.seg{position:relative;display:flex;gap:4px;padding:3px;border-radius:999px;background:var(--fill);margin-bottom:12px}
+.seg::before{content:"";position:absolute;inset-block:3px;inset-inline-start:3px;width:calc(50% - 5px);border-radius:999px;background:#fff;box-shadow:0 0 0 .5px rgb(0 0 0 / .05),0 3px 9px rgb(0 0 0 / .13);transition:transform .45s var(--spring)}
+.seg[data-p=past]::before{transform:translateX(calc(-100% - 4px))}
+.seg button{position:relative;z-index:1;flex:1;min-height:44px;border-radius:999px;font-size:.9375rem;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--fill);font-size:.9375rem;font-weight:500}
+.chip b{font-weight:700;color:var(--label-2)}
+.chip[aria-pressed=true]{background:var(--label);color:#fff}.chip[aria-pressed=true] b{color:#fff}
+.resline{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin-top:6px;min-height:44px;font-size:.9375rem;color:var(--label-3)}
+.resacts{display:flex;flex-wrap:wrap;gap:0 12px}
+.resline .lnk{display:inline-flex;align-items:center;min-height:44px;color:var(--tint-ink);font-weight:600}
+.dgroup{font-size:.8125rem;font-weight:700;color:var(--label-3);padding:8px 0 2px;border-block-start:.5px solid var(--sep)}
+.ev{display:flex;gap:12px;align-items:flex-start;padding:8px 0 12px;border-radius:18px}
+.tile{width:52px;min-height:56px;border-radius:14px;background:var(--fill-2);display:grid;align-content:center;justify-items:center;line-height:1.1;flex:none}
+.tile i{font-style:normal;font-size:.75rem;font-weight:700;color:var(--bad)}.tile b{font-size:1.5rem;font-weight:700}
+.ev-t{flex:1;min-width:0;display:grid;gap:2px}
+.host{font-size:.8125rem;color:var(--label-3)}
+.ev-t>b{font-size:1.0625rem;font-weight:600;line-height:1.3}
+.meta{display:flex;align-items:center;gap:6px;font-size:.9375rem;color:var(--label-2)}.meta svg{width:15px;height:15px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pill{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:3px 9px;border-radius:12px;font-size:.75rem;font-weight:700;line-height:1.3;font-style:normal}
+.pill svg{width:13px;height:13px;stroke-width:2.5}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.info{background:var(--info-bg);color:var(--info)}.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.neutral{background:var(--fill);color:var(--label-2)}
+
+/* purchase */
+.buy-t{font-size:1.25rem;font-weight:700;line-height:1.25;margin-top:10px}.sub2{font-size:.9375rem;color:var(--label-2)}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:12px 0 6px}
+.steps li{height:6px;border-radius:3px;background:#d1d1d6}.steps li.d{background:#7fc0bf}.steps li[aria-current=step]{background:var(--tint)}
+.next{font-size:.8125rem;color:var(--label-3);margin-bottom:12px}
+.bar{height:8px;border-radius:4px;background:#e5e5ea;overflow:hidden}.bar i{display:block;height:100%;width:76%;border-radius:4px;background:var(--tint)}
+.barl{font-size:.9375rem;color:var(--label-2);margin-top:6px}
+.kv{margin:10px 0 14px}
+.kv div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.kv div+div{border-block-start:.5px solid var(--sep)}
+.kv dt{font-size:1.0625rem}.kv dd{font-size:1.0625rem;color:var(--label-3)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:999px;font-size:1.0625rem;font-weight:600;text-align:center}
+.btn.primary,.vendors{background:#027a78 linear-gradient(180deg,#027a78,#02696a);color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255 / .38),inset 0 0 0 .5px rgb(255 255 255 / .22),0 8px 22px rgb(2 122 120 / .26)}
+.note{font-size:.8125rem;color:var(--label-3);text-align:center;margin-top:8px}
+.vendors{display:flex;align-items:center;gap:12px;min-height:72px;padding:10px 20px 10px 14px;border-radius:999px}
+.vendors .t{flex:1;min-width:0}.vendors b{display:block;font-size:1.0625rem;font-weight:600}.vendors small{display:block;font-size:.875rem;color:#e3f4f3}
+.vendors .vic{width:48px;height:48px;border-radius:50%;background:#fff;color:#027a78;display:grid;place-items:center;flex:none}
+.vendors .chev{color:#e3f4f3}
+
+/* mock-only review tools */
+.tools{margin:22px 16px 0;border:1px dashed var(--label-3);border-radius:22px}
+.tools summary{min-height:44px;display:flex;align-items:center;padding:0 14px;font-size:.8125rem;color:var(--label-2);cursor:pointer;border-radius:22px}
+.tools-b{padding:4px 12px 14px;display:grid;gap:14px;font-size:.9375rem}
+.tools legend,.tools .lbl{display:block;font-weight:700;margin-bottom:6px;padding:0}
+.slider{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 14px;border-radius:999px;background:#fff;font-size:.8125rem;color:var(--label-2)}
+.slider input{flex:1;min-width:0;min-height:44px;accent-color:var(--tint)}
+.opt-row{display:flex;flex-wrap:wrap;gap:8px}
+.opt-row label{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:#fff;font-weight:600}
+.opt-row input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.opt-row label:has(input:checked){background:var(--label);color:#fff}
+.opt-row label:has(input:focus-visible){outline:3px solid var(--label);outline-offset:2px}
+
+/* floating tab bar */
+.dock{position:sticky;inset-block-end:max(12px,env(safe-area-inset-bottom));z-index:15;width:calc(100% - 32px);max-width:440px;margin:18px auto 0;display:flex;flex-wrap:wrap;padding:4px;border-radius:34px}
+.dock.glass{position:sticky}
+.dock a,.dock button{position:relative;z-index:1;flex:1 1 3.25rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:4px 2px;border-radius:999px;font-size:.75rem;font-weight:600;line-height:1.2}
+.dock svg{width:24px;height:24px}
+.dock [aria-current]{color:var(--tint-ink)}
+.lens{position:absolute;left:0;top:0;border-radius:999px;pointer-events:none;background:rgb(235 235 240 / .94);box-shadow:inset 0 1px 1px #fff,0 0 0 .5px rgb(0 0 0 / .07)}
+.lens.ready{transition:transform .5s var(--spring)}
+
+/* menus grow out of the control that opened them */
+dialog.menu{position:fixed;inset:auto;margin:0;padding:0;border:0;background:transparent;overflow:visible;width:min(272px,calc(100vw - 16px));max-width:none;max-height:none;color:var(--label)}
+dialog.menu::backdrop{background:rgb(0 0 0 / .1)}
+.menu-in{max-height:calc(100svh - 24px);overflow:auto;border-radius:30px;padding:8px;background:rgb(250 250 252 / var(--menu-a));transform:scale(.45);opacity:0;transform-origin:var(--ox,50%) var(--oy,0);transition:transform .38s var(--spring),opacity .18s}
+dialog.menu.in .menu-in{transform:none;opacity:1}
+.menu-h{font-size:.8125rem;color:var(--label-2);padding:4px 12px 6px}
+.mi{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 12px;border-radius:18px;text-align:start}
+.mi{position:relative}
+.mi+.mi::before{content:"";position:absolute;inset-block-start:0;inset-inline:12px;height:.5px;background:var(--sep)}
+.mi .t{flex:1;min-width:0}.mi b{display:block;font-size:1.0625rem;font-weight:500}.mi small{display:block;font-size:.8125rem;color:var(--label-2)}
+.mi .ck{width:20px;height:20px;visibility:hidden;stroke-width:2.6}
+.mi[aria-current=true] .ck{visibility:visible}
+.mi:active,.quick a:active{background:var(--fill)}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding-block-end:6px;margin-block-end:4px;border-block-end:.5px solid var(--sep)}
+.quick a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;border-radius:18px;font-size:.8125rem;font-weight:500;text-align:center}
+.quick svg{width:24px;height:24px}
+.close-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.close-sr:focus-visible{position:static;width:100%;height:auto;min-height:44px;clip-path:none}
+
+/* search sheet */
+dialog.sheet{width:calc(100% - 16px);max-width:424px;height:min(80svh,640px);max-height:none;margin:auto auto max(8px,env(safe-area-inset-bottom));padding:0;border:0;border-radius:38px;color:var(--label);background:rgb(248 248 250 / .86);-webkit-backdrop-filter:blur(44px) saturate(190%);backdrop-filter:blur(44px) saturate(190%);box-shadow:inset 0 1px 1px #fff,0 0 0 .5px rgb(0 0 0 / .14),0 20px 60px rgb(0 0 0 / .3);overflow:auto;transform:translateY(calc(100% + 32px));transition:transform .46s var(--ios)}
+dialog.sheet.in{transform:none}
+dialog.sheet::backdrop{background:rgb(0 0 0 / .26)}
+.sheet-in{padding:8px 16px 20px}
+.drag{touch-action:none;cursor:grab}
+.grab{width:36px;height:5px;margin:0 auto 10px;border-radius:3px;background:rgb(60 60 67 / .3)}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sheet-h h2{font-size:1.375rem;font-weight:700}
+.x{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--fill)}
+.field{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border-radius:999px;background:var(--fill)}
+.field:focus-within{outline:2px solid var(--tint);outline-offset:2px}
+/* 17px keeps iOS Safari from zooming the page when the field is focused */
+.field input{flex:1;min-width:0;min-height:44px;border:0;background:transparent;font:inherit;font-size:1.0625rem;color:var(--label);outline:0}
+.field input::placeholder{color:var(--label-2)}
+.field input::-webkit-search-cancel-button{-webkit-appearance:none}
+.clear{width:44px;height:44px;display:grid;place-items:center;margin-inline-end:-12px;border-radius:50%;flex:none}
+.clear[hidden]{display:none}
+.clear span{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#6c6c70;color:#fff}
+.clear svg{width:12px;height:12px;stroke-width:3}
+.sres{font-size:.9375rem;color:var(--label-2);margin:12px 4px 8px}
+#results{background:#fff;border-radius:26px}#results:empty{display:none}
+
+/* press feedback on touch-down */
+.logo-btn,.gcap-i,.year,.shortcuts a,.chip,.gray,.plain,.btn,.vendors,.x,.dock a,.dock button,.seg button,.row,.ev{transition:transform .4s var(--spring)}
+.logo-btn:active,.gcap-i:active,.year:active,.shortcuts a:active,.chip:active,.gray:active,.plain:active,.x:active,.dock a:active,.dock button:active,.seg button:active{transform:scale(.93);transition-duration:.08s}
+.btn:active,.vendors:active{transform:scale(.975);transition-duration:.08s}
+.row:active,.ev:active{background:var(--fill)}
+
+@media (min-width:768px){
+  .app{max-width:720px}
+  dialog.sheet{margin:auto;transform:translateY(24px) scale(.96);opacity:0;transition:transform .36s var(--ios),opacity .24s}
+  dialog.sheet.in{transform:none;opacity:1}
+  .drag{cursor:auto}.grab{visibility:hidden}
+}
+@media (min-width:1024px){
+  .app{max-width:1040px}
+  /* two columns that still read in page order, row by row */
+  main{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr auto;gap:22px 24px;align-items:start;padding:0 24px}
+  .hero,#attn{grid-column:1/-1}
+  #events{grid-column:2;grid-row:3/5}
+  .shortcuts{max-width:440px}
+  .top{padding-inline:24px}.tools,.yearbar{margin-inline:24px}
+}
+/* large text on a narrow screen: nothing floats over content */
+@media (max-width:19rem){
+  .top,.dock,.dock.glass{position:static}.ctitle{display:none}
+  html{scroll-padding-block:12px}
+}
+/* no blur available, or the reader asks for less transparency or more contrast: solid surfaces */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--glass-a:.97!important;--menu-a:.99}dialog.sheet{background:#fff}
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  :root{--glass-a:1!important;--menu-a:1}
+  body::before,.glass::after{display:none}
+  .glass,.top::before,dialog.sheet{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .top::before{background:var(--bg);-webkit-mask-image:none;mask-image:none}
+  dialog.sheet{background:#fff}
+  .glass,.chip,.gray{box-shadow:0 0 0 1px #8e8e93}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></symbol>
+<symbol id="i-updown" viewBox="0 0 24 24"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M12 2.6 2.6 10.2V20a1.5 1.5 0 0 0 1.5 1.5h5.4v-6.2h5v6.2h5.4a1.5 1.5 0 0 0 1.5-1.5v-9.8z"/></symbol>
+<symbol id="i-school" viewBox="0 0 24 24"><path d="M12 3.5 1 9l11 5.5 8-4V16h2V9z"/><path d="M5.5 12.8V17c1.8 2 4.1 3 6.5 3s4.7-1 6.5-3v-4.2L12 16z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h.5A2.5 2.5 0 0 1 21 6.500V8H3V6.500A2.500 2.500 0 0 1 5.500 4H6V3a1 1 0 0 1 1-1zM3 10h18v9.500a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 19.500z"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M8 7V6a4 4 0 0 1 8 0v1h2.600a1 1 0 0 1 1 .9l1.200 12.500A1.500 1.500 0 0 1 19.300 22H4.700a1.500 1.500 0 0 1-1.500-1.600L4.400 7.900a1 1 0 0 1 1-.9zm2 0h4V6a2 2 0 0 0-4 0z"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2h7v5a2 2 0 0 0 2 2h5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm9 .6L19.400 7H15z"/></symbol>
+<symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.600"/><path d="M2 20c0-4 3.100-6.200 7-6.200s7 2.200 7 6.200z"/><circle cx="17" cy="9" r="2.600"/><path d="M16.800 14c3 .1 5.200 2 5.200 5h-4.300c-.1-2-.8-3.700-2.100-4.800z"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><rect x="3" y="11" width="4.500" height="10" rx="1.200"/><rect x="9.800" y="4" width="4.500" height="17" rx="1.200"/><rect x="16.600" y="8" width="4.500" height="13" rx="1.200"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0 1 10 0v2h.500a2.500 2.500 0 0 1 2.500 2.500v7a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 19.500v-7A2.500 2.500 0 0 1 6.500 10zm2 0h6V8a3 3 0 0 0-6 0z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.800" stroke-width="2.600"/><path d="m20.500 20.500-5-5" stroke-width="2.600"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></symbol>
+<symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.500 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></symbol>
+</defs></svg>
+
+<a class="skip" href="#main">דלגו לתוכן הראשי</a>
+
+<div class="app" id="top" data-year="cur">
+  <header class="top">
+    <a class="logo-btn glass" href="#top" aria-label="ועד ההורים העירוני נתניה, תחילת הדף"><img class="logo" src="../logos/3d-layered-acrylic.png" alt="" width="36" height="36"></a>
+    <div class="ctitle" aria-hidden="true"><b>הנהגת ההורים</b><span>שנת <span id="cTxt">תשפ״ז</span></span></div>
+    <div class="gcap glass">
+      <a class="gcap-i" href="#" aria-label="התראות, 3 חדשות"><svg aria-hidden="true"><use href="#i-bell"/></svg><i class="badge" aria-hidden="true">3</i></a>
+      <button class="gcap-i" type="button" data-menu="moreMenu" aria-haspopup="dialog" aria-label="עוד באתר"><svg aria-hidden="true"><use href="#i-dots"/></svg></button>
+    </div>
+  </header>
+
+  <div class="yearbar" id="yearbar" role="status" hidden>
+    <span id="yearmsg"></span>
+    <button type="button" id="yearback">חזרה לשנה הנוכחית</button>
+  </div>
+  <p class="sr" id="announce" role="status" aria-live="polite"></p>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="h1">
+      <h1 class="title" id="h1">הנהגת ההורים</h1>
+      <p class="subtitle">ועד ההורים העירוני · נתניה</p>
+      <div class="herorow">
+        <button class="year glass" type="button" data-menu="yearMenu" aria-haspopup="dialog">שנת <span id="yTxt">תשפ״ז</span><svg aria-hidden="true"><use href="#i-updown"/></svg><span class="sr">, שינוי שנת לימודים</span></button>
+        <span class="sample">נתוני דוגמה</span>
+      </div>
+      <p class="lead">המרחב של הנהגת ההורים העירונית ושל ועדי ההורים בבתי הספר בנתניה. כאן נשמר הידע משנה לשנה: מי נבחר, אילו ספקים מומלצים, מה נרכש יחד ומתי האירועים.</p>
+      <nav class="shortcuts" aria-label="קפיצה לנושא">
+        <a href="#schools" style="--t:#d7eeed;--g:#016462"><span class="sc"><svg class="fill" aria-hidden="true"><use href="#i-school"/></svg></span>בתי ספר</a>
+        <a href="#events" style="--t:#fff0b8;--g:#6b4c00"><span class="sc"><svg class="fill" aria-hidden="true"><use href="#i-cal"/></svg></span>אירועים</a>
+        <a href="#buy" style="--t:#fde0e2;--g:#a4000a"><span class="sc"><svg class="fill" aria-hidden="true"><use href="#i-people"/></svg></span>רכישות</a>
+        <a href="#bylaws" style="--t:#e3f2cf;--g:#3d6300"><span class="sc"><svg class="fill" aria-hidden="true"><use href="#i-doc"/></svg></span>מסמכים</a>
+        <a href="#vendors" style="--t:#fbe6d2;--g:#8a3f00"><span class="sc"><svg class="fill" aria-hidden="true"><use href="#i-bag"/></svg></span>ספקים</a>
+      </nav>
+    </section>
+
+    <!-- 1. needs attention (live) -->
+    <section class="live live-cur" id="attn" data-state="ok" aria-labelledby="h-attn">
+      <div class="gh"><h2 id="h-attn">דורש תשומת לב<em class="count alert"><span class="sr">פריטים: </span>3</em></h2></div>
+      <div class="card">
+        <div class="s s-ok">
+          <ul class="list">
+            <li><a class="row" href="#"><span class="sq" style="--c:#a14a00"><svg class="fill" aria-hidden="true"><use href="#i-bag"/></svg></span><span class="t"><b>רכישה קבוצתית נסגרת ב־06.12</b><small>חולצות אחידות (דוגמה) · חסרות 120 יחידות עד המינימום</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+            <li><a class="row" href="#"><span class="sq" style="--c:#c4000b"><svg class="fill" aria-hidden="true"><use href="#i-cal"/></svg></span><span class="t"><b>ליום הפתוח בבית ספר ב׳ אין נציג עירוני מאושר</b><small>ראשון, 10.01.2027 · 08:30</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+            <li><a class="row" href="#"><span class="sq" style="--c:#027a78"><svg class="fill" aria-hidden="true"><use href="#i-school"/></svg></span><span class="t"><b>הרכב הוועד לא עודכן לשנה הנוכחית</b><small>2 בתי ספר</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+          </ul>
+        </div>
+        <div class="s s-load" role="status"><span class="sr">טוענים את הפריטים שדורשים תשומת לב…</span><div class="skels"><div class="sk" style="height:48px"></div><div class="sk" style="height:48px"></div><div class="sk" style="height:48px"></div></div></div>
+        <div class="s s-empty"><div class="msg"><span class="mic"><svg aria-hidden="true"><use href="#i-check"/></svg></span><b>אין כרגע פריטים שדורשים תשומת לב</b><p>כל האירועים הקרובים משובצים, ואין רכישה שנסגרת בקרוב. נעדכן כאן כשיהיה משהו.</p></div></div>
+        <div class="s s-err"><div class="msg err" role="alert"><span class="mic"><svg aria-hidden="true"><use href="#i-alert"/></svg></span><b>לא הצלחנו לטעון את הפריטים שדורשים תשומת לב</b><p>בדקו את החיבור ונסו שוב. אין שינוי בנתונים.</p><div class="acts"><button class="gray" type="button" data-retry><svg aria-hidden="true"><use href="#i-retry"/></svg>טעינה מחדש</button></div></div></div>
+        <div class="s s-arch"><div class="msg"><span class="mic"><svg aria-hidden="true"><use href="#i-inbox"/></svg></span><b>שנה שהסתיימה</b><p>פריטים שדורשים תשומת לב מוצגים רק לשנה הנוכחית.</p></div></div>
+      </div>
+    </section>
+
+    <!-- 2. schools and chosen representatives -->
+    <section class="live live-cur" id="schools" data-state="ok" aria-labelledby="h-sch">
+      <div class="gh"><h2 id="h-sch">בתי ספר ונציגים<em class="count"><span class="sr">סה״כ </span>34</em></h2></div>
+      <div class="card">
+        <div class="s s-ok">
+          <ul class="list sl" id="sl"></ul>
+          <div class="cardfoot">
+            <button class="plain" type="button" id="pause"><svg class="fill" aria-hidden="true"><use href="#i-pause"/></svg><span>השהיית ההדגשה</span></button>
+            <a class="plain" href="#">לכל 34 בתי הספר<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+          </div>
+        </div>
+        <div class="s s-load" role="status"><span class="sr">טוענים את בתי הספר…</span><div class="skels"><div class="sk" style="height:52px"></div><div class="sk" style="height:52px"></div><div class="sk" style="height:52px"></div></div></div>
+        <div class="s s-empty"><div class="msg"><span class="mic"><svg class="fill" aria-hidden="true"><use href="#i-school"/></svg></span><b>עדיין לא הוזנו ועדים לשנה הזו</b><p>אחרי הבחירות יופיעו כאן בתי הספר ויושבי הראש שנבחרו.</p><div class="acts"><a class="gray" href="#">לרשימת בתי הספר</a></div></div></div>
+        <div class="s s-err"><div class="msg err" role="alert"><span class="mic"><svg aria-hidden="true"><use href="#i-alert"/></svg></span><b>לא הצלחנו לטעון את בתי הספר</b><p>בדקו את החיבור ונסו שוב.</p><div class="acts"><button class="gray" type="button" data-retry><svg aria-hidden="true"><use href="#i-retry"/></svg>טעינה מחדש</button></div></div></div>
+        <div class="s s-arch"><div class="msg"><span class="mic"><svg aria-hidden="true"><use href="#i-inbox"/></svg></span><b>ועדי <span class="yn"></span></b><p>הרכבי הוועדים של שנה שהסתיימה נשמרים, ומוצגים לקריאה בלבד.</p><div class="acts"><a class="gray" href="#">להרכבים של <span class="yn"></span></a></div></div></div>
+      </div>
+    </section>
+
+    <!-- 3. events -->
+    <section class="live live-cur" id="events" data-state="ok" aria-labelledby="h-ev">
+      <div class="gh"><h2 id="h-ev">אירועים</h2><a class="all" href="#">לכל הלוחות<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></div>
+      <div class="card">
+        <div class="s s-ok">
+          <div class="pad">
+            <div class="seg" role="group" aria-label="תקופה">
+              <button type="button" data-p="up" aria-pressed="true">קרובים</button>
+              <button type="button" data-p="past" aria-pressed="false">קודמים</button>
+            </div>
+            <div class="chips" role="group" aria-label="סוג אירוע, לכל סוג יש לוח משלו">
+              <button type="button" class="chip" data-t="all" aria-pressed="true">הכל <b></b></button>
+              <button type="button" class="chip" data-t="meet" aria-pressed="false">ישיבות הנהגה <b></b></button>
+              <button type="button" class="chip" data-t="open" aria-pressed="false">ימים פתוחים <b></b></button>
+              <button type="button" class="chip" data-t="elect" aria-pressed="false">בחירות לוועדים <b></b></button>
+              <button type="button" class="chip" data-t="grad" aria-pressed="false">סיומי כיתות ו׳ <b></b></button>
+            </div>
+            <div class="resline"><span id="res" aria-live="polite"></span><span class="resacts" id="resacts"></span></div>
+            <div id="evlist"></div>
+            <a class="all" id="evmore" href="#" hidden></a>
+          </div>
+        </div>
+        <div class="s s-load" role="status"><span class="sr">טוענים את האירועים…</span><div class="skels"><div class="sk" style="height:44px"></div><div class="sk" style="height:44px"></div><div class="sk" style="height:64px"></div><div class="sk" style="height:64px"></div></div></div>
+        <div class="s s-empty"><div class="msg"><span class="mic"><svg class="fill" aria-hidden="true"><use href="#i-cal"/></svg></span><b>עדיין לא נוספו אירועים לשנה הזו</b><p>כשיתווספו אירועים הם יופיעו כאן, מחולקים לפי סוג.</p><div class="acts"><a class="gray" href="#">ללוחות האירועים</a></div></div></div>
+        <div class="s s-err"><div class="msg err" role="alert"><span class="mic"><svg aria-hidden="true"><use href="#i-alert"/></svg></span><b>לא הצלחנו לטעון את האירועים</b><p>בדקו את החיבור ונסו שוב. אפשר גם לפתוח ישירות את לוחות האירועים.</p><div class="acts"><button class="gray" type="button" data-retry><svg aria-hidden="true"><use href="#i-retry"/></svg>טעינה מחדש</button><a class="gray" href="#">ללוחות האירועים</a></div></div></div>
+        <div class="s s-arch"><div class="msg"><span class="mic"><svg aria-hidden="true"><use href="#i-inbox"/></svg></span><b>אירועי <span class="yn"></span></b><p>אירועים של שנה שהסתיימה נשמרים בלוחות, לקריאה בלבד.</p><div class="acts"><a class="gray" href="#">ללוחות של <span class="yn"></span></a></div></div></div>
+      </div>
+    </section>
+
+    <!-- 4. open group purchase -->
+    <section class="live live-cur" id="buy" data-state="ok" aria-labelledby="h-buy">
+      <div class="gh"><h2 id="h-buy">רכישה קבוצתית פתוחה</h2></div>
+      <div class="card">
+        <div class="s s-ok">
+          <div class="pad">
+            <span class="pill info">שלב 2 מתוך 6 · פתוח להשתתפות</span>
+            <h3 class="buy-t">חולצות אחידות (דוגמה)</h3>
+            <p class="sub2">אפשר להצטרף עד <time datetime="2026-12-06">06.12.2026</time></p>
+            <ol class="steps" aria-label="שלבי הרכישה">
+              <li class="d"><span class="sr">טיוטה, הושלם</span></li><li aria-current="step"><span class="sr">פתוח להשתתפות, השלב הנוכחי</span></li><li><span class="sr">משא ומתן</span></li><li><span class="sr">ממתין לאישור</span></li><li><span class="sr">אושר</span></li><li><span class="sr">הושלם</span></li>
+            </ol>
+            <p class="next">השלב הבא: משא ומתן עם הספק</p>
+            <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="500" aria-valuenow="380" aria-label="יחידות שהתבקשו מתוך מינימום 500"><i></i></div>
+            <p class="barl"><b>380</b> יחידות מבוקשות מתוך מינימום&nbsp;500</p>
+            <p class="barl">7 בתי ספר הצטרפו</p>
+            <dl class="kv">
+              <div><dt>מחיר משוער ליחידה</dt><dd><bdi>₪48</bdi></dd></div>
+              <div><dt>מחיר שנסגר במשא ומתן</dt><dd>טרם נקבע</dd></div>
+            </dl>
+            <a class="btn primary" href="#">הצטרפות לרכישה<span class="sr">: חולצות אחידות</span></a>
+            <p class="note">בשלב הבא תבחרו בית ספר וכמות. אין תשלום באתר.</p>
+          </div>
+        </div>
+        <div class="s s-load" role="status"><span class="sr">טוענים את הרכישה הפתוחה…</span><div class="skels"><div class="sk" style="height:24px;width:60%"></div><div class="sk" style="height:110px"></div><div class="sk" style="height:50px;border-radius:999px"></div></div></div>
+        <div class="s s-empty"><div class="msg"><span class="mic"><svg class="fill" aria-hidden="true"><use href="#i-bag"/></svg></span><b>אין כרגע רכישה קבוצתית פתוחה</b><p>רכישות חדשות מופיעות כאן כשהן נפתחות להשתתפות.</p><div class="acts"><a class="gray" href="#">לרכישות קודמות</a></div></div></div>
+        <div class="s s-err"><div class="msg err" role="alert"><span class="mic"><svg aria-hidden="true"><use href="#i-alert"/></svg></span><b>לא הצלחנו לטעון את הרכישות הפתוחות</b><p>בדקו את החיבור ונסו שוב. ההצטרפות לא נפגעה.</p><div class="acts"><button class="gray" type="button" data-retry><svg aria-hidden="true"><use href="#i-retry"/></svg>טעינה מחדש</button></div></div></div>
+        <div class="s s-arch"><div class="msg"><span class="mic"><svg aria-hidden="true"><use href="#i-inbox"/></svg></span><b>שנה שהסתיימה</b><p>רכישות פתוחות מוצגות רק לשנה הנוכחית. רכישות שהסתיימו נמצאות בארכיון.</p><div class="acts"><a class="gray" href="#">לארכיון הרכישות</a></div></div></div>
+      </div>
+    </section>
+
+    <!-- 5. municipal committee bylaws -->
+    <section id="bylaws" aria-labelledby="h-by">
+      <div class="gh"><h2 id="h-by">תקנון ועד עירוני</h2></div>
+      <div class="card">
+        <a class="row" href="#">
+          <span class="sq" style="--c:#3d6300"><svg class="fill" aria-hidden="true"><use href="#i-doc"/></svg></span>
+          <span class="t"><b>התקנון של הנהגת ההורים העירונית</b><small>מפרסם: הנהגת ההורים העירונית, נתניה (דוגמה)</small></span>
+          <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- 6. vendors button -->
+    <a class="vendors" id="vendors" href="#">
+      <span class="vic"><svg class="fill" aria-hidden="true"><use href="#i-bag"/></svg></span>
+      <span class="t"><b>ספקים מומלצים</b><small>ביקורות ומחירי עבר להשוואה</small></span>
+      <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
+    </a>
+  </main>
+
+  <details class="tools">
+    <summary>נתוני דוגמה · כלי סקירה (לא חלק מהמוצר)</summary>
+    <div class="tools-b">
+      <div>
+        <label class="lbl" for="glass">זכוכית</label>
+        <div class="slider"><span aria-hidden="true">שקופה יותר</span><input id="glass" type="range" min="0" max="100" step="5" value="50" aria-valuetext="רגילה"><span aria-hidden="true">אטומה יותר</span></div>
+      </div>
+      <fieldset>
+        <legend>מצב הנתונים החיים</legend>
+        <div class="opt-row">
+          <label><input type="radio" name="st" value="ok" checked>תקין</label>
+          <label><input type="radio" name="st" value="load">טוען</label>
+          <label><input type="radio" name="st" value="empty">ריק</label>
+          <label><input type="radio" name="st" value="err">שגיאה</label>
+        </div>
+      </fieldset>
+      <div class="opt-row"><label><input type="checkbox" id="long">שמות ארוכים</label></div>
+    </div>
+  </details>
+
+  <nav class="dock glass" aria-label="ניווט ראשי">
+    <span class="lens" aria-hidden="true"></span>
+    <a href="#top" aria-current="location"><svg class="fill" aria-hidden="true"><use href="#i-home"/></svg><span>בית</span></a>
+    <a href="#schools"><svg class="fill" aria-hidden="true"><use href="#i-school"/></svg><span>בתי ספר</span></a>
+    <a href="#events"><svg class="fill" aria-hidden="true"><use href="#i-cal"/></svg><span>אירועים</span></a>
+    <a href="#vendors"><svg class="fill" aria-hidden="true"><use href="#i-bag"/></svg><span>ספקים</span></a>
+    <button type="button" id="searchTab" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-search"/></svg><span>חיפוש</span></button>
+  </nav>
+</div>
+
+<dialog class="menu" id="yearMenu" aria-label="שנת לימודים">
+  <div class="menu-in glass">
+    <p class="menu-h">שנת לימודים. ההיסטוריה נשמרת.</p>
+    <button class="mi" type="button" data-y="cur" aria-current="true"><svg class="ck" aria-hidden="true"><use href="#i-check"/></svg><span class="t"><b>תשפ״ז</b><small>השנה הנוכחית</small></span></button>
+    <button class="mi" type="button" data-y="past1"><svg class="ck" aria-hidden="true"><use href="#i-check"/></svg><span class="t"><b>תשפ״ו</b><small>הסתיימה · לקריאה בלבד</small></span></button>
+    <button class="mi" type="button" data-y="past2"><svg class="ck" aria-hidden="true"><use href="#i-check"/></svg><span class="t"><b>תשפ״ה</b><small>הסתיימה · לקריאה בלבד</small></span></button>
+    <button class="mi close-sr" type="button" data-close>סגירה</button>
+  </div>
+</dialog>
+
+<dialog class="menu" id="moreMenu" aria-label="עוד באתר">
+  <div class="menu-in glass">
+    <div class="quick">
+      <a href="#"><svg class="fill" aria-hidden="true"><use href="#i-people"/></svg>ועדים ובחירות</a>
+      <a href="#"><svg class="fill" aria-hidden="true"><use href="#i-doc"/></svg>מסמכים</a>
+      <a href="#"><svg class="fill" aria-hidden="true"><use href="#i-chart"/></svg>לוח בקרה</a>
+    </div>
+    <a class="mi" href="#"><svg class="fill" aria-hidden="true"><use href="#i-bag"/></svg><span class="t"><b>רכישות קבוצתיות</b><small>פתוחות וקודמות</small></span></a>
+    <a class="mi" href="#"><svg class="fill" aria-hidden="true"><use href="#i-lock"/></svg><span class="t"><b>כניסת מנהלים</b><small>באמצעות סיסמה</small></span></a>
+    <button class="mi close-sr" type="button" data-close>סגירה</button>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="searchSheet" aria-labelledby="ss-t">
+  <div class="sheet-in">
+    <div class="drag"><div class="grab" aria-hidden="true"></div>
+      <div class="sheet-h"><h2 id="ss-t">חיפוש</h2><button class="x" type="button" data-close aria-label="סגירה"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    </div>
+    <div class="field"><svg aria-hidden="true"><use href="#i-search"/></svg><label class="sr" for="q">חיפוש בית ספר, אירוע, מסמך או רכישה</label><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="בית ספר, אירוע, מסמך"><button class="clear" type="button" id="qclear" aria-label="ניקוי החיפוש" hidden><span><svg aria-hidden="true"><use href="#i-x"/></svg></span></button></div>
+    <p class="sres" id="sres" aria-live="polite"></p>
+    <ul class="list" id="results"></ul>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const app = $('.app'), TZ = 'Asia/Jerusalem', reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const F = {
+    day: new Intl.DateTimeFormat('he-IL', { day: 'numeric', timeZone: TZ }),
+    mon: new Intl.DateTimeFormat('he-IL', { month: 'short', timeZone: TZ }),
+    short: new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'long', timeZone: TZ }),
+    long: new Intl.DateTimeFormat('he-IL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ }),
+    time: new Intl.DateTimeFormat('he-IL', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ }),
+    iso: new Intl.DateTimeFormat('en-CA', { timeZone: TZ })
+  };
+
+  /* sample data, labelled as such in the UI */
+  const TYPES = { meet: 'ישיבות הנהגה', open: 'ימים פתוחים', elect: 'בחירות לוועדים', grad: 'סיומי כיתות ו׳' };
+  const UP = [
+    { t: 'meet', title: 'ישיבת הנהגה עירונית', at: '2026-12-15T19:00:00+02:00', place: 'מרכז הורים (דוגמה)', rep: 'ok' },
+    { t: 'open', title: 'יום פתוח · בית ספר ב׳', at: '2027-01-10T08:30:00+02:00', place: 'בית ספר ב׳ (דוגמה)', rep: 'miss' },
+    { t: 'elect', title: 'בחירות לוועד · בית ספר ג׳', at: '2027-01-14T18:00:00+02:00', place: 'בית ספר ג׳ (דוגמה)', rep: 'assigned', overlap: true },
+    { t: 'meet', title: 'ישיבת הנהגה עירונית', at: '2027-01-21T19:00:00+02:00', place: 'מרכז הורים (דוגמה)', rep: 'ok' },
+    { t: 'open', title: 'יום פתוח · בית ספר ד׳', at: '2027-01-28T08:00:00+02:00', place: 'בית ספר ד׳ (דוגמה)', rep: 'ok' }
+  ];
+  const PAST = [
+    { t: 'meet', title: 'ישיבת הנהגה עירונית', at: '2026-11-24T19:00:00+02:00', place: 'מרכז הורים (דוגמה)', rep: 'done' },
+    { t: 'open', title: 'יום פתוח · בית ספר א׳', at: '2026-11-02T08:30:00+02:00', place: 'בית ספר א׳ (דוגמה)', rep: 'done' }
+  ];
+  const REP = { ok: ['ok', 'i-check', 'נציג מאושר'], miss: ['warn', 'i-alert', 'חסר נציג'], assigned: ['info', 'i-clock', 'נציג משובץ, טרם אושר'], done: ['neutral', 'i-check', 'התקיים'] };
+  const SCH = [
+    ['בית ספר א׳', 'רונית לוי', 'ר״ל', '#027a78', '#fff'], ['בית ספר ב׳', 'אבי מזרחי', 'א״מ', '#a14a00', '#fff'],
+    ['בית ספר ג׳', 'דנה כהן', 'ד״כ', '#047a1a', '#fff'], ['בית ספר ד׳', 'יעל פרידמן', 'י״פ', '#c4000b', '#fff']
+  ];
+  const SCH_LONG = [
+    ['בית ספר יסודי ממלכתי־דתי על שם הרב אברהם יצחק הכהן קוק', 'שרה־לאה בן־אברהם־כהן', 'ש״ב', '#027a78', '#fff'],
+    ['בית ספר ממלכתי לחינוך מיוחד ולשילוב תלמידים', 'אבי מזרחי', 'א״מ', '#a14a00', '#fff'],
+    ['בית ספר ג׳', 'דנה כהן', 'ד״כ', '#047a1a', '#fff'], ['בית ספר ד׳', 'יעל פרידמן', 'י״פ', '#c4000b', '#fff']
+  ];
+  const YEARS = { cur: 'תשפ״ז', past1: 'תשפ״ו', past2: 'תשפ״ה' };
+  const icon = (n, cls = '') => `<svg class="${cls}" aria-hidden="true"><use href="#${n}"/></svg>`;
+
+  /* state mirrored to the URL so Back, reload and a shared link keep the view (UX-01, UX-06) */
+  const q = new URLSearchParams(location.search);
+  const S = { p: q.get('p') === 'past' ? 'past' : 'up', t: TYPES[q.get('t')] ? q.get('t') : 'all', y: YEARS[q.get('y')] ? q.get('y') : 'cur', long: false };
+  function save() {
+    const n = new URLSearchParams();
+    if (S.p !== 'up') n.set('p', S.p); if (S.t !== 'all') n.set('t', S.t); if (S.y !== 'cur') n.set('y', S.y);
+    try { history.replaceState(null, '', (n.toString() ? '?' + n : location.pathname) + location.hash); } catch (e) {}
+  }
+  const say = m => { const a = $('#announce'); a.textContent = ''; setTimeout(() => a.textContent = m, 30); };
+
+  /* schools: the highlight moves unless paused, hovered, focused, hidden or reduced motion */
+  const sl = $('#sl'); let idx = 0, timer = null, userPaused = false, hold = false;
+  function renderSchools() {
+    sl.innerHTML = (S.long ? SCH_LONG : SCH).map(([n, c, i, bg, fg]) =>
+      `<li><a class="row" href="#"><span class="av" style="--h:${bg};--hc:${fg}" aria-hidden="true">${i}</span><span class="t"><b>${n}</b><small>יו״ר הוועד: ${c}</small></span>${icon('i-chev', 'chev')}</a></li>`).join('');
+    spot();
+  }
+  const spot = () => $$('li', sl).forEach((li, i) => li.classList.toggle('spot', !reduce.matches && i === idx));
+  function sync() {
+    clearInterval(timer); timer = null;
+    if (!reduce.matches && !userPaused && !hold && !document.hidden) timer = setInterval(() => { idx = (idx + 1) % sl.children.length; spot(); }, 3200);
+  }
+  const pb = $('#pause');
+  function paintPause() {
+    pb.hidden = reduce.matches;
+    $('span', pb).textContent = userPaused ? 'הפעלת ההדגשה' : 'השהיית ההדגשה';
+    $('use', pb).setAttribute('href', userPaused ? '#i-play' : '#i-pause');
+  }
+  pb.addEventListener('click', () => { userPaused = !userPaused; paintPause(); sync(); });
+  sl.addEventListener('pointerenter', () => { hold = true; sync(); }); sl.addEventListener('pointerleave', () => { hold = false; sync(); });
+  sl.addEventListener('focusin', () => { hold = true; sync(); }); sl.addEventListener('focusout', () => { hold = false; sync(); });
+  document.addEventListener('visibilitychange', sync); reduce.addEventListener('change', () => { paintPause(); spot(); sync(); });
+
+  /* events */
+  const evlist = $('#evlist'), res = $('#res'), acts = $('#resacts'), more = $('#evmore');
+  /* Hebrew singular is its own phrase, not "1 + plural" */
+  const countOf = n => n === 1 ? (S.p === 'up' ? 'אירוע קרוב אחד' : 'אירוע קודם אחד') : `${n} ${S.p === 'up' ? 'אירועים קרובים' : 'אירועים קודמים'}`;
+  function renderEvents() {
+    const all = S.p === 'up' ? UP : PAST, base = S.p === 'up' ? 'אירועים קרובים' : 'אירועים קודמים';
+    const sorted = [...all].sort((a, b) => S.p === 'up' ? new Date(a.at) - new Date(b.at) : new Date(b.at) - new Date(a.at));
+    $('.seg').dataset.p = S.p;
+    $$('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === S.p));
+    $$('.chip').forEach(c => {
+      const k = c.dataset.t, n = k === 'all' ? all.length : all.filter(e => e.t === k).length, name = k === 'all' ? 'הכל' : TYPES[k];
+      $('b', c).textContent = n; c.setAttribute('aria-pressed', k === S.t); c.setAttribute('aria-label', `${name}, ${n === 1 ? 'אירוע אחד' : n + ' אירועים'}`);
+    });
+    const m = S.t === 'all' ? sorted : sorted.filter(e => e.t === S.t), shown = m.slice(0, 3), name = TYPES[S.t];
+    if (!m.length) {
+      res.textContent = `לא נמצאו ${base} מסוג ״${name}״`; res.className = 'sr'; acts.textContent = '';
+      evlist.innerHTML = `<div class="msg" style="padding-inline:0"><span class="mic">${icon('i-cal', 'fill')}</span><b>לא נמצאו ${base} מסוג ״${name}״</b><p>אפשר לנקות את הסינון, או לפתוח את הלוח של הסוג הזה.</p><div class="acts"><button class="gray" type="button" data-clear>ניקוי הסינון</button><a class="gray" href="#">ללוח ${name}</a></div></div>`;
+      more.hidden = true; return;
+    }
+    res.className = '';
+    const part = m.length > shown.length ? `מוצגים ${shown.length} מתוך ${countOf(m.length)}` : countOf(m.length);
+    res.textContent = S.t === 'all' ? part : `${name}: ${part}`;
+    acts.innerHTML = S.t === 'all' ? '' : `<button class="lnk" type="button" data-clear>ניקוי הסינון</button><a class="lnk" href="#">ללוח ${name}</a>`;
+    let last = '';
+    evlist.innerHTML = shown.map(e => {
+      const d = new Date(e.at), day = F.iso.format(d), [cls, ic, txt] = REP[e.rep];
+      const head = day !== last ? `<h3 class="dgroup"><time datetime="${day}">${F.long.format(d)}</time></h3>` : ''; last = day;
+      return `${head}<a class="ev" href="#"><span class="tile" aria-hidden="true"><i>${F.mon.format(d)}</i><b>${F.day.format(d)}</b></span><span class="ev-t"><span class="host">${TYPES[e.t]}</span><b>${e.title}</b><span class="meta">${icon('i-clock')}<time datetime="${e.at}">${F.time.format(d)}</time></span><span class="meta">${icon('i-pin')}${e.place}</span><span class="pills"><i class="pill ${cls}">${icon(ic)}${txt}</i>${e.overlap ? `<i class="pill bad">${icon('i-alert')}חפיפה בזמנים</i>` : ''}</span></span></a>`;
+    }).join('');
+    more.hidden = m.length <= shown.length;
+    more.innerHTML = `לכל ${m.length} ${S.p === 'up' ? 'האירועים הקרובים' : 'האירועים הקודמים'}${icon('i-chev', 'chev')}`;
+  }
+  $$('.seg button').forEach(b => b.addEventListener('click', () => { S.p = b.dataset.p; save(); renderEvents(); }));
+  $$('.chip').forEach(c => c.addEventListener('click', () => { S.t = c.dataset.t; save(); renderEvents(); }));
+  $('#events').addEventListener('click', e => { if (e.target.closest('[data-clear]')) { S.t = 'all'; save(); renderEvents(); $('.chip[data-t=all]').focus(); } });
+
+  /* live-data states */
+  const setState = (sec, v) => { sec.dataset.state = v; sec.setAttribute('aria-busy', v === 'load'); };
+  $$('input[name=st]').forEach(r => r.addEventListener('change', () => $$('.live').forEach(s => setState(s, r.value))));
+  $$('[data-retry]').forEach(b => b.addEventListener('click', () => {
+    const sec = b.closest('.live'); if (sec.dataset.busy) return; sec.dataset.busy = '1'; setState(sec, 'load');
+    setTimeout(() => { setState(sec, 'ok'); delete sec.dataset.busy; }, 900);
+  }));
+  $('#long').addEventListener('change', e => { S.long = e.target.checked; renderSchools(); });
+
+  /* academic year */
+  function setYear(k) {
+    S.y = k; const past = k !== 'cur'; app.dataset.year = past ? 'past' : 'cur';
+    $('#yTxt').textContent = YEARS[k]; $('#cTxt').textContent = YEARS[k]; $('#yearbar').hidden = !past;
+    $('#yearmsg').textContent = `מוצגת שנת ${YEARS[k]}, שנה שהסתיימה. התצוגה לקריאה בלבד.`;
+    $$('[data-y]').forEach(b => { if (b.dataset.y === k) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    $$('.yn').forEach(e => e.textContent = YEARS[k]);
+    save(); say(past ? `מוצגת שנת ${YEARS[k]}, שנה שהסתיימה` : `מוצגת השנה הנוכחית, ${YEARS.cur}`);
+  }
+  $('#yearback').addEventListener('click', () => { setYear('cur'); $('.year').focus(); });
+
+  /* popups: native dialogs give focus trap and focus return; each leaves the way it came */
+  const show = d => { clearTimeout(d._t); d.style.transform = ''; if (!d.open) d.showModal(); d.getBoundingClientRect(); d.classList.add('in'); };
+  const hide = d => {
+    clearTimeout(d._t); d.style.transition = ''; d.style.transform = ''; d.classList.remove('in');
+    if (reduce.matches) d.close(); else d._t = setTimeout(() => d.close(), 300);
+  };
+  function openMenu(d, from) {
+    clearTimeout(d._t); if (!d.open) d.showModal();
+    const box = d.firstElementChild, r = from.getBoundingClientRect(), w = d.offsetWidth, h = box.offsetHeight;
+    const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+    const below = r.bottom + 8 + h <= innerHeight - 8;
+    d.style.left = left + 'px'; d.style.top = (below ? r.bottom + 8 : Math.max(8, r.top - 8 - h)) + 'px';
+    box.style.setProperty('--ox', r.left + r.width / 2 - left + 'px'); box.style.setProperty('--oy', below ? '0px' : '100%');
+    d.getBoundingClientRect(); d.classList.add('in');
+  }
+  $$('[data-menu]').forEach(b => b.addEventListener('click', () => openMenu($('#' + b.dataset.menu), b)));
+  $$('dialog').forEach(d => {
+    d.addEventListener('click', e => { if (e.target === d) hide(d); });
+    d.addEventListener('cancel', e => { e.preventDefault(); hide(d); });
+    d.addEventListener('close', () => d.classList.remove('in'));
+    $$('[data-close]', d).forEach(b => b.addEventListener('click', () => hide(d)));
+  });
+  addEventListener('resize', () => $$('dialog.menu[open]').forEach(hide));
+  $$('#yearMenu [data-y]').forEach(b => b.addEventListener('click', () => { setYear(b.dataset.y); hide($('#yearMenu')); }));
+
+  /* search sheet; the handle follows the finger 1:1, then position plus velocity decides */
+  const sheet = $('#searchSheet'), input = $('#q'), results = $('#results'), sres = $('#sres');
+  const norm = s => s.replace(/[׳’`]/g, "'").replace(/[״“”]/g, '"').toLowerCase().trim();
+  const index = () => [
+    ...(S.long ? SCH_LONG : SCH).map(([n, c]) => ({ title: n, sub: 'יו״ר הוועד: ' + c, to: '#schools', ic: 'i-school', c: '#027a78' })),
+    ...[...UP, ...PAST].map(e => ({ title: e.title, sub: `${TYPES[e.t]} · ${F.short.format(new Date(e.at))}`, to: '#events', ic: 'i-cal', c: '#c4000b' })),
+    { title: 'התקנון של הנהגת ההורים העירונית', sub: 'מסמך · תקנון ועד עירוני', to: '#bylaws', ic: 'i-doc', c: '#3d6300' },
+    { title: 'חולצות אחידות (דוגמה)', sub: 'רכישה קבוצתית פתוחה', to: '#buy', ic: 'i-bag', c: '#a14a00' }
+  ];
+  function search() {
+    const term = norm(input.value);
+    $('#qclear').hidden = !input.value;
+    if (!term) { sres.textContent = 'אפשר לחפש בית ספר, אירוע, מסמך או רכישה.'; results.innerHTML = ''; return; }
+    const hits = index().filter(i => norm(i.title + ' ' + i.sub).includes(term));
+    sres.textContent = !hits.length ? `לא נמצאו תוצאות עבור ״${input.value.trim()}״. נסו מילה אחרת.` : hits.length === 1 ? 'תוצאה אחת' : `${hits.length} תוצאות`;
+    results.innerHTML = hits.map(h => `<li><a class="row" href="${h.to}"><span class="sq" style="--c:${h.c}">${icon(h.ic, 'fill')}</span><span class="t"><b>${h.title}</b><small>${h.sub}</small></span>${icon('i-chev', 'chev')}</a></li>`).join('');
+  }
+  input.addEventListener('input', search);
+  $('#qclear').addEventListener('click', () => { input.value = ''; search(); input.focus(); });
+  $('#searchTab').addEventListener('click', () => { search(); show(sheet); input.focus(); });
+  results.addEventListener('click', e => {
+    const a = e.target.closest('a'); if (!a) return;
+    e.preventDefault(); sheet.close();
+    const target = $(a.getAttribute('href')); target.tabIndex = -1; target.scrollIntoView(); target.focus({ preventScroll: true });
+  });
+  const handle = $('.drag', sheet); let g = null;
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('button') || matchMedia('(min-width:768px)').matches) return;
+    handle.setPointerCapture(e.pointerId); g = { start: e.clientY, trail: [[e.clientY, e.timeStamp]] }; sheet.style.transition = 'none';
+  });
+  handle.addEventListener('pointermove', e => {
+    if (!g) return;
+    const dy = e.clientY - g.start, max = sheet.offsetHeight;
+    sheet.style.transform = `translateY(${dy >= 0 ? dy : -(Math.abs(dy) * max * .55) / (max + .55 * Math.abs(dy))}px)`; /* rubber band upward */
+    g.trail.push([e.clientY, e.timeStamp]); if (g.trail.length > 5) g.trail.shift();
+  });
+  const release = e => {
+    if (!g) return;
+    const [y0, t0] = g.trail[0], [y1, t1] = g.trail[g.trail.length - 1];
+    const speed = (y1 - y0) / Math.max(1, t1 - t0), dy = y1 - g.start; g = null; sheet.style.transition = '';
+    if (e.type === 'pointerup' && dy + speed * 200 > sheet.offsetHeight * .4) hide(sheet); else sheet.style.transform = '';
+  };
+  handle.addEventListener('pointerup', release); handle.addEventListener('pointercancel', release);
+
+  /* iOS Safari shows :active only when a touch listener exists */
+  document.addEventListener('touchstart', () => {}, { passive: true });
+
+  /* glass slider, as in iOS 27: More Clear, Default, More Tinted, and anywhere between */
+  const slider = $('#glass');
+  slider.addEventListener('input', () => {
+    const v = +slider.value, a = v <= 50 ? .54 + v / 50 * .12 : .66 + (v - 50) / 50 * .28;
+    document.documentElement.style.setProperty('--glass-a', a.toFixed(2));
+    slider.setAttribute('aria-valuetext', v < 34 ? 'שקופה' : v < 67 ? 'רגילה' : 'אטומה');
+  });
+
+  /* large title collapses into the toolbar; the tab lens follows the section being read */
+  const tabs = $$('.dock a'), lens = $('.lens'), bar = $('.top');
+  let queued = false, pinned = null;
+  function setTab(a) {
+    tabs.forEach(t => t === a ? t.setAttribute('aria-current', 'location') : t.removeAttribute('aria-current'));
+    lens.style.width = a.offsetWidth + 'px'; lens.style.height = a.offsetHeight + 'px';
+    lens.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+  }
+  function onScroll() {
+    queued = false;
+    app.classList.toggle('scrolled', $('#h1').getBoundingClientRect().bottom < bar.offsetHeight);
+    const line = innerHeight * .45, atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+    let cur = tabs[0];
+    tabs.slice(1).forEach(a => { if ($(a.hash).getBoundingClientRect().top <= line) cur = a; });
+    if (atEnd) cur = tabs[tabs.length - 1];
+    setTab(pinned || cur);
+  }
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };
+  addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue);
+  tabs.forEach(a => a.addEventListener('click', () => { pinned = a; setTab(a); }));
+  ['wheel', 'touchmove', 'keydown'].forEach(t => addEventListener(t, () => { pinned = null; }, { passive: true }));
+
+  renderSchools(); paintPause(); sync(); renderEvents();
+  if (S.y !== 'cur') setYear(S.y);
+  onScroll(); requestAnimationFrame(() => lens.classList.add('ready'));
+  document.fonts.ready.then(queue);
+  const sized = new ResizeObserver(queue); tabs.forEach(t => sized.observe(t)); /* font load, text size, rotation */
+})();
+</script>
+</body>
+</html>
