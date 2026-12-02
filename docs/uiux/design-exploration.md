@@ -6,6 +6,9 @@ specification is [`../design.md`](../design.md);** where this file differs, that
 Written 2026-12-01 and 2026-12-02. It ends with the iOS 27 version (§8), approved on 2026-12-02
 (`../decision.md` D-006). Status lines and open items below are as they stood when written.
 
+**Files.** On 2026-12-02 the owner kept only `mockups/design-c-ios27.html` and `mockups/page-layers.html` (D-012).
+Every other mockup named below was removed from the folder and can be read with `git show 5721d6f:docs/uiux/mockups/<file>`.
+
 ## 1. References
 
 The owner pointed at Luma (iOS, UI elements) and Orb Social (iOS, screens) on Mobbin. I searched Mobbin for
@@ -137,4 +140,16 @@ a menu instead of a sheet.
 
 **Not copied:** the glass bending what is behind it, the tab bar shrinking on scroll, the extra bar above the
 tab bar, haptics, dark mode.
+
+**Sharpened, 2026-12-02** (owner: "sharp this design"; compared at 375px against the review's screenshots):
+
+- Glass and teal buttons: a tighter, lighter shadow (4px / 16px) with a slightly darker .5px edge, closer to
+  iOS 27's crisp controls than the earlier 28px drop shadow.
+- Menus: no hairline between rows of one group, only between groups, as in the Files context menu in the
+  review; corner radius 34.
+- Menus put focus on the chosen year or the first row. Before, Chrome focused the scrollable panel itself and
+  drew a 3px ring around the whole menu.
+- Event rows: time and place share one line, one line shorter per event.
+- Purchase card: the six-part step bar is 4px and the quantity bar 10px, so they no longer read as two
+  progress bars.
 

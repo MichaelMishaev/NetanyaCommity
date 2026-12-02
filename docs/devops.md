@@ -1,8 +1,10 @@
 # DevOps and Release Rules
 
-Adapted from `~/Desktop/devRules/devOps.md` (2026-12-01). The global `devops` skill
-(`~/.agents/skills/devops/`) is authoritative: agents follow it, and if this file disagrees, the skill
-wins and this file gets fixed. This file records this project's facts and summarises the model.
+Adapted from `~/Desktop/devRules/devOps.md` (2026-12-01, re-synced 2026-12-02). For this project,
+`~/Desktop/devRules` is the source of truth (owner, 2026-12-02). Agents also follow the global `devops` skill
+(`~/.agents/skills/devops/`) for its steps and cleanup scripts. Where the skill disagrees with `devRules` or
+this file, this project follows `devRules`. Known difference: the skill runs full CI only on request; here it
+is required before `main` moves. This file records the project's facts and summarises the model.
 
 ## Project facts
 
@@ -42,7 +44,8 @@ Anything that doesn't clearly name production means `develop` only; ask before t
 4. Commit as `<type>(<scope>): <desc>` plus the attribution line of the model making the commit.
 5. Fast-forward only. Never `--force`, never rewrite `develop` or `main`, no merge commits on `main`.
 6. Production gets exactly what QA verified, including everything else in `main..<sha>`.
-7. Run focused checks only. A push or deploy request does not authorize a full suite or full CI run.
+7. Run focused checks only. Full CI runs when promoting `develop` to `main`; commits, pushes and QA deploys
+   do not run it.
 8. Verify every deploy: success for the pushed SHA, smoke check, and the real affected flow.
 9. Never delete or reset QA or production data as part of a release. Any database deletion needs explicit
    permission; production also needs a verified backup.
@@ -74,7 +77,7 @@ Only on the user's explicit words.
 
 1. Record the QA-verified SHA.
 2. List `git log --oneline <remote>/main..<sha>`. If any commit wasn't verified on QA, stop and ask.
-3. Critical commits need a green merge gate.
+3. Run full CI on that SHA; it must pass. Critical commits also need a green merge gate.
 4. Check `git merge-base --is-ancestor <remote>/main <sha>`, then `git push <remote> <sha>:main`.
 5. Watch deploys, run read-only production checks, record SHA and deployment IDs.
 6. Clean up the worktree.
@@ -91,7 +94,8 @@ migrations; also any other critical area in [`dev-rules.md`](dev-rules.md).
 1. Fetch; never run on `main`; rebase if `main` isn't an ancestor (never auto-rebase a money path).
 2. Run scoped verification and record commands and results.
 3. Independent read-only adversarial review. Any finding, or a failed or unusable review, means **red**.
-4. The gate never merges; it prints the commands. Waiving a finding is a human decision, recorded.
+4. The gate never merges; it prints the commands. Waiving a finding is a human decision, recorded. Never
+   commit review output folders.
 
 ## Deletion and cleanup
 
@@ -100,7 +104,9 @@ Applies to removing worktrees, branches, tracked files or uncommitted work.
 1. Produce the exact plan (dry run).
 2. A separate read-only verifier on the strongest model answers `NO LOSS`, `LOSS FOUND` or
    `COULD NOT VERIFY`. Proceed only on `NO LOSS`.
-3. Use the skill's scripts, never `git worktree remove` (it deletes ignored files such as `.env.local`)
+3. Clean up only a worktree you created or used. If the dry run lists uncommitted files you did not
+   write, stop.
+4. Use the skill's scripts, never `git worktree remove` (it deletes ignored files such as `.env.local`)
    or `git branch -D`:
 
 ```bash

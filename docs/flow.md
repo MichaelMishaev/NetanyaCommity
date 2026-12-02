@@ -47,11 +47,11 @@ below were committed on branch `docs/home-design` (not yet in `main`) unless the
 |---|---|---|
 | Product requirements and rules | Done, committed (`e619959`) | `PRD.md`, `decision.md`, `dev-rules.md`, `devops.md`, `tech-stack.md` |
 | Platform logo (Layered Acrylic) | Chosen, recorded | `uiux/README.md`, `uiux/logos/3d-layered-acrylic.png` |
-| Style mocks of the information home (Wallet-style variants) | Exist, not committed | `uiux/mockups/wallet-*.html`, `passes.html`, others; mock D is on the design canvas |
+| Style mocks of the information home (Wallet-style variants) | Removed 2026-12-02 (D-012); in git at `5721d6f` | none in the folder; the design canvas keeps only the iOS 27 artboard |
 | Layered wireframe of the information home (8 layers, data format and visibility rule per layer) | Done. Checked at 320 and 375px (no horizontal overflow). The desktop view is not a real adaptation. | `uiux/mockups/page-layers.html` |
-| Design C mock revised against the UX checklist (covers steps 1 to 4 as a mock) | Approved 2026-12-02 (D-005) | `uiux/mockups/design-c-ux-flat.html`, `uiux/design-c-ux-review.md` |
-| iPhone-style glass on that mock | Done 2026-12-02, superseded by the iOS 27 version | `uiux/mockups/design-c-ux.html`, `uiux/design-exploration.md` §7 |
-| iOS 27 style version, after the MacStories review | Approved 2026-12-02 (D-006); not tried on a real iPhone | `uiux/mockups/design-c-ios27.html` |
+| Design C mock revised against the UX checklist (covers steps 1 to 4 as a mock) | Approved 2026-12-02 (D-005); file removed (D-012) | `uiux/design-c-ux-review.md`; mock in git at `5721d6f` |
+| iPhone-style glass on that mock | Done 2026-12-02, superseded by the iOS 27 version; file removed (D-012) | `uiux/design-exploration.md` §7 |
+| iOS 27 style version, after the MacStories review | Approved 2026-12-02 (D-006), the only design kept (D-012), sharpened the same day; not tried on a real iPhone | `uiux/mockups/design-c-ios27.html`, `uiux/design-exploration.md` §8 |
 | Interface specification | Written 2026-12-02 | `design.md` |
 | Step 1: schools and representatives, animated | Not started; the mock has a placeholder highlight (D-008) | `uiux/mockups/design-c-ios27.html` |
 | Step 2: events section | Wireframe only (layer 3) | `uiux/mockups/page-layers.html` |
@@ -98,6 +98,10 @@ Written down on the owner's instruction. None of these has been done.
   vendors). Layers 2 to 4 stay, per the decision above.
 - Live data on the home is visible to whoever can open the site while D-002 (no user login) stands. The
   open questions in D-002 about who can read the site still need answers.
+
+**Update 2026-12-02 (D-009, D-010).** The site is public and only the admin changes data, so the access
+questions above are answered. Still to confirm: that representatives' names, supplier prices and reviews
+may be public.
 
 ## 7. Format
 

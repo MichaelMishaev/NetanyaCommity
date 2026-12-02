@@ -2,15 +2,17 @@
 
 ## Project Structure
 
-Netanya Parents Committee Platform is a private, Hebrew-first workspace for citywide and school parent committees. This checkout contains planning documents. Source, test, and asset directories will be defined during scaffolding.
+Netanya Parents Committee Platform is a public, Hebrew-first site for citywide and school parent committees. This checkout contains planning documents. Source, test, and asset directories will be defined during scaffolding.
 
+- [docs/decision.md](docs/decision.md): read first; it overrides the PRD. The site is public, visitors only read, and only the password-protected admin changes data (D-010).
+- [docs/design.md](docs/design.md) is the interface specification.
 - [docs/PRD.md](docs/PRD.md) defines scope, feature IDs F01–F09, and acceptance criteria. Use §9 to identify decisions that still need confirmation.
 - [docs/dev-rules.md](docs/dev-rules.md) defines implementation, security, and testing rules. [docs/devops.md](docs/devops.md) covers Git and releases.
 - [docs/uiux/README.md](docs/uiux/README.md) and the [UX checklist](docs/uiux/ux-checklist.md) guide screen design and verification.
 
 ## Build, Test, and Development Commands
 
-The stack is pending approval. Propose and document the architecture before scaffolding. Once tooling is in place, record the exact commands for local startup, builds, lint, type checking, and running a single test.
+The interface stack (D-004) and, for the first slice, TypeScript, pnpm, ESLint and Vitest (D-009) are approved. Propose other stack choices before using them. Once tooling is in place, record the exact commands for local startup, builds, lint, type checking, and running a single test.
 
 ## Coding and UI Conventions
 
@@ -20,8 +22,8 @@ Build Hebrew, RTL, mobile-first screens with keyboard access. Enforce municipali
 
 ## Testing
 
-Add regression tests for bugs. Cover domain rules, database constraints, authorization and isolation, protected files, and the end-to-end journeys in PRD §7.6. Include denied-access cases and Hebrew RTL checks on mobile. Run focused tests, lint, and type checks for the affected area. The testing framework and naming conventions are pending scaffolding. There is no coverage percentage gate. Critical changes require a reviewer-authored failing test and independent review under the development rules.
+Add regression tests for bugs. Cover domain rules, database constraints, authorization and isolation, protected files, and the end-to-end journeys in PRD §7.6. Include denied-access cases and Hebrew RTL checks on mobile. Run focused tests, lint, and type checks for the affected area. Vitest and Playwright are the test tools; naming conventions are pending scaffolding. There is no coverage percentage gate. Critical changes require a reviewer-authored failing test and independent review under the development rules.
 
 ## Commits and Pull Requests
 
-Once Git is initialized, use short-lived feature branches and scoped Conventional Commits such as `docs(guidelines): add contributor guide`. In pull requests, summarize the change, link the relevant PRD feature or issue, report verification, and include mobile screenshots for visible UI changes. Follow the release rules for QA verification and explicit production approval.
+Use short-lived feature branches and scoped Conventional Commits such as `docs(guidelines): add contributor guide`. In pull requests, summarize the change, link the relevant PRD feature or issue, report verification, and include mobile screenshots for visible UI changes. Follow the release rules for QA verification and explicit production approval.

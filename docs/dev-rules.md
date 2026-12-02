@@ -1,6 +1,7 @@
 # Development Rules
 
-Adapted from the personal baseline `~/Desktop/devRules/devRules.md` for this project (2026-12-01).
+Adapted from the personal baseline `~/Desktop/devRules/devRules.md` for this project (2026-12-01, re-synced
+2026-12-02).
 `PRD.md` wins over this file. Release, push and deploy rules are in [`devops.md`](devops.md).
 UI work also follows [`uiux/`](uiux/README.md).
 
@@ -59,7 +60,7 @@ CODEX_HOME=~/.codex-cli codex exec -m gpt-5.6-terra -s workspace-write -c model_
 
 ## TypeScript [auto]
 
-Applies if TypeScript is chosen. `tech-stack.md` proposes it; only the interface stack is approved so far (D-004).
+TypeScript is approved for the first slice (D-009).
 
 - Enable `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`,
   `noFallthroughCasesInSwitch`. No `@ts-nocheck`.
@@ -76,8 +77,10 @@ Applies if TypeScript is chosen. `tech-stack.md` proposes it; only the interface
 - **Required by PRD §7.5:** unit rules, database constraints, API authorization, cross-school and
   cross-municipality isolation, file security, end-to-end journeys (§7.6), Hebrew RTL/mobile checks and
   negative cases. Synthetic data only.
-- **Run what changed.** Smallest relevant tests, lint on touched files, typecheck of the affected
-  package. The full suite runs only when the user explicitly asks.
+- **Run what changed.** While developing and at push: smallest relevant tests, lint on touched files,
+  typecheck of the affected package.
+- **Full CI** (lint, typecheck, all tests) runs when promoting `develop` to `main`, and must pass before
+  `main` moves. Otherwise only when the user asks.
 - **Design for unit tests.** Business logic is pure functions/services that receive time, randomness, IO
   and DB as inputs. Controllers, handlers and UI stay thin. If a rule can't be tested with plain objects,
   move the logic; don't mock the framework.
@@ -100,18 +103,18 @@ Applies if TypeScript is chosen. `tech-stack.md` proposes it; only the interface
 - **Session tokens** live in `httpOnly`, `Secure`, `SameSite=Lax` cookies, never localStorage.
 - **Escape user-supplied strings** before HTML output. Validate all input on the server.
 - **Protected file storage:** no direct unauthorized access to private files.
-- **Rate-limit** unauthenticated and auth routes especially.
+- **Rate-limit public endpoints**, unauthenticated and auth routes especially.
 - **High/critical CVEs block deploy.** Moderate ones become bugs.
 - **No student personal information.** Keep sensitive data out of logs.
 
 ## Data and correctness
 
-- **No magic constants in business logic.** Admin-configurable data (event types, supplier categories,
+- **No magic constants in business logic.** A business rule change touches exactly one place. Admin-configurable data (event types, supplier categories,
   document categories) is stored data, never a code enum.
 - **All user-facing strings live in locale files** (Hebrew). A missing key is a build error.
 - **No N+1.** No service or query calls in a loop.
 - **A new query on a non-PK column gets its index** in the same migration.
-- **Timestamps stored in UTC**, displayed in Asia/Jerusalem (handle DST; no fixed offset). Never trust
+- **Timestamps stored in UTC**, rendered server-side in Asia/Jerusalem (handle DST; no fixed offset). Never trust
   the client clock for a business rule such as a purchase deadline.
 - **Database constraints** back the invariants: referential integrity, uniqueness, transactions.
 - **Archive, don't delete** referenced records.
@@ -126,6 +129,7 @@ baseline, which leaves before/after metadata to each project.
 
 - **Conventional commits** with scope: `feat` `fix` `refactor` `style` `docs` `chore` `i18n` `test`.
 - Short-lived feature branches, one logical change each. Branch model: [`devops.md`](devops.md).
+- **Green before merge** [auto]: lint, typecheck and tests for what changed. No green by skipping.
 - **Migrations run on an empty database before tests** [auto]. Schema drift fails.
 - Keep the API contract (OpenAPI where applicable) updated with the implementation (PRD §7.4).
 

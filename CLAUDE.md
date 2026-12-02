@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Greenfield (as of December 2026): `docs/PRD.md` is the product source of truth (section numbers below refer to it). There is a local git repository, but no code, package manifest, or build/lint/test command yet. Add the real commands here, including how to run a single test, once the project is scaffolded.
 
-The product is a private, Hebrew-first platform for Netanya's citywide parents committee (הנהגת ההורים העירונית) and the school parents committees. Its purpose is to keep organizational knowledge across academic years. It is not a social network or a WhatsApp replacement.
+The product is a public, Hebrew-first platform (D-010) for Netanya's citywide parents committee (הנהגת ההורים העירונית) and the school parents committees. Its purpose is to keep organizational knowledge across academic years. It is not a social network or a WhatsApp replacement.
 
 ## Rule documents (read before the matching work)
 
@@ -18,11 +18,11 @@ Critical path globs: not defined yet. List them here once the code layout is dec
 
 ## Decisions that override the PRD
 
-Read `docs/decision.md` first. Hosting is Railway. There is no user login; only the admin area has a password. This conflicts with the identity-based access rules below, and the open questions in D-002 must be answered before building them. The information home shows live data (D-003). The interface stack is Tailwind CSS v4 and shadcn/ui, mobile-first (D-004).
+Read `docs/decision.md` first. Hosting is Railway. The site is public and read-only for visitors; there is no user login, and only the admin area, behind a password, can add or edit (D-002, D-010). This replaces the "private" and "verified representatives" rules below. Contacts and financial documents stay admin-only until the owner says otherwise. The information home shows live data (D-003). The interface stack is Tailwind CSS v4 and shadcn/ui, mobile-first (D-004).
 
 ## Working rules from the PRD (§7)
 
-- Only the interface stack is approved (D-004: Next.js App Router, React, Tailwind CSS v4, shadcn/ui with RTL, mobile-first). The rest of `docs/tech-stack.md` is still a proposal. Propose and document any other stack decision before implementing.
+- Approved stack: the interface (D-004: Next.js App Router, React, Tailwind CSS v4, shadcn/ui with RTL, mobile-first) and, for the first slice, TypeScript, pnpm, ESLint and Vitest (D-009). The rest of `docs/tech-stack.md` is still a proposal. Propose and document any other stack decision before implementing.
 - Supporting docs: `tech-stack.md`, `decision.md`, `flow.md` and `design.md` (the interface specification, D-006) exist. Still to create: `QA.md` and an API contract (OpenAPI where applicable).
 - Keep work traceable to feature IDs F01–F09. All nine are core scope; do not drop or expand features silently.
 - Proposed delivery order: foundation/auth/permissions/academic years → schools/committees/elections → suppliers/recommendations/engagements/reviews → group purchasing → typed event calendars/attendance → documents/handover → dashboard/search/notifications/exports.
@@ -39,8 +39,8 @@ These span several PRD sections and shape the data model and authorization layer
 **Tenancy and access**
 - Netanya only at first, but municipality is a real scope boundary: enforce it on all applicable relationships, and do not hardcode Netanya in ways that block other municipalities.
 - Authorization is server-side, scoped by municipality and school. The same rules apply to screens, API, global search, exports, document metadata, and file downloads.
-- Access is for verified representatives. Current privileges come from active memberships (effective start/end dates); past membership grants none. A person can hold several roles across several schools.
-- Base roles: system administrator, citywide committee administrator, school committee chairperson, committee representative (§2).
+- The site is public and only the admin changes data (D-010). Memberships keep effective start/end dates as history; they grant no access, because representatives have no accounts.
+- PRD §2 lists four roles. Under D-010 only two exist in the app: visitor and admin.
 - Do not collect student personal information.
 
 **History is append-only in effect**

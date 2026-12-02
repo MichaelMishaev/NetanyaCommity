@@ -2,7 +2,7 @@
 
 Status **Proposed for approval**. Scope is F01–F09 in the [PRD](PRD.md).
 
-> **Decided since this proposal** ([decision log](decision.md)): hosting is Railway (D-001), and there is no user login, only an admin password (D-002), and styling and components are Tailwind CSS v4 with shadcn/ui, written mobile-first (D-004). The Identity row and the identity and membership design below are superseded and need rework.
+> **Decided since this proposal** ([decision log](decision.md)): hosting is Railway (D-001), and there is no user login, only an admin password (D-002), and styling and components are Tailwind CSS v4 with shadcn/ui, written mobile-first (D-004). The Identity row and the identity and membership design below are superseded and need rework. The site is public and only the admin changes data (D-010). TypeScript, pnpm, ESLint and Vitest are approved for the first slice (D-009).
 
 ## Architecture and stack
 

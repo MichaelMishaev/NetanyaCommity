@@ -101,10 +101,11 @@ Sizes are in `rem` so the reader's text size applies. Line height 1.45; Hebrew p
 - Column width: 440px on phones, 720px from 768px, 1040px from 1024px.
 - From 1024px, two columns that still read in page order: page head and "needs attention" span both; schools,
   purchase and bylaws in the first column; events and the suppliers button in the second.
-- **Radii:** card 26; buttons, chips and capsules fully round; tab bar 34; menu 30; search sheet 38; date tile
+- **Radii:** card 26; buttons, chips and capsules fully round; tab bar 34; menu 34; search sheet 38; date tile
   14; icon square 9.
 - **Sizes:** touch targets at least 44px; list row at least 60px; primary button 50px; icon square 32px;
-  avatar 40px; topic circle 52px; date tile 52px wide.
+  avatar 40px; topic circle 52px; date tile 52px wide. Purchase step bar 4px high, quantity bar 10px, so the two
+  never read as the same thing.
 - Top bar and tab bar are sticky. Reserve scroll padding (76px plus safe area at the top, 104px at the bottom)
   so a focused control is never hidden.
 - Respect `env(safe-area-inset-*)`.
@@ -117,7 +118,7 @@ Sizes are in `rem` so the reader's text size applies. Line height 1.45; Hebrew p
 .glass {
   background: rgb(255 255 255 / var(--glass-a));
   backdrop-filter: blur(40px) saturate(190%);   /* also -webkit- */
-  box-shadow: 0 0 0 .5px rgb(0 0 0 / .13), 0 8px 28px rgb(0 0 0 / .13),
+  box-shadow: 0 0 0 .5px rgb(0 0 0 / .15), 0 4px 16px rgb(0 0 0 / .09),
               inset 0 1px 1px rgb(255 255 255 / .95), inset 0 -1px 1px rgb(255 255 255 / .65);
 }
 .glass::after { /* 1px rim: white at two opposite corners, faint between, shown with a mask */ }
@@ -158,12 +159,12 @@ Sizes are in `rem` so the reader's text size applies. Line height 1.45; Hebrew p
 | Needs attention | List rows, nearest date first; red count | |
 | Schools and chairpersons | Initials avatar, school, "יו״ר הוועד: …"; footer with pause and "all schools" | A soft highlight moves down the list every 3.2s. Placeholder until the real animation is designed (D-008) |
 | Events | Segmented "קרובים / קודמים"; type chips with counts; result line; date header; event rows | Chips wrap. A chosen type offers its own calendar (F07). Home shows up to 3 |
-| Event row | Date tile (month in red, day), type, title, time, place, status pills | |
+| Event row | Date tile (month in red, day), type, title, one line with time and place (`19:00 · place`), status pills | |
 | Open purchase | Stage pill ("שלב 2 מתוך 6"), name, deadline, six-part step bar and next step, quantity bar, schools joined, price rows, primary button, one-line note | Estimated and negotiated prices are separate rows |
 | Bylaws | One row with the publisher named | |
 | Suppliers button | Full-width teal capsule with icon, name and one line | |
 | Tab bar | Floating glass capsule: בית, בתי ספר, אירועים, ספקים, חיפוש. Filled 24px icons, 12px labels | A pill sits behind the section being read and slides between tabs (`aria-current`) |
-| Menu | 272px glass panel; "⋯" has three quick actions (ועדים ובחירות, מסמכים, לוח בקרה) then רכישות קבוצתיות and כניסת מנהלים; the year menu has a checkmark | Grows from the control that opened it, stays on screen, flips above if needed |
+| Menu | 272px glass panel; "⋯" has three quick actions (ועדים ובחירות, מסמכים, לוח בקרה) then רכישות קבוצתיות and כניסת מנהלים; the year menu has a checkmark. As in iOS 27, rows of one group have no hairline between them; a hairline only separates groups | Grows from the control that opened it, stays on screen, flips above if needed. Focus starts on the chosen year or the first row, never on the panel |
 | Search sheet | Grabber, title, close, search field with a 44px clear button, result count, result rows | Drag down to close, with button, outside tap and Esc as alternatives. Choosing a result moves focus to its section |
 | Buttons | Primary: teal capsule. Gray: `fill` with `tint-ink` text. Plain: `tint-ink` text | The label says what happens |
 
@@ -265,6 +266,6 @@ const heebo = Heebo({ subsets: ['hebrew', 'latin'], variable: '--font-heebo', pr
 
 - The schools and representatives animation: Fable designs it when the section is built (D-008, brief in
   `flow.md` §4).
-- Dark mode; every screen other than the information home; access-denied states (they depend on D-002).
+- Dark mode; every screen other than the information home; the admin area, including its password screen and access-denied states (D-010).
 - More than about six event types: wrapped chips get tall and need another control.
 - What "חפיפה בזמנים" overlaps with (PRD).

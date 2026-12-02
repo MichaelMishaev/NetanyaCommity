@@ -2,6 +2,10 @@
 
 Version: 1.0, amended 2026-12-01 (§4 home flow, F08, §9; see decision.md D-003 and flow.md) | Status: Proposed implementation baseline | Audience: Codex, Claude Code and developers
 
+> **Replaced in part (2026-12-02, [decision D-010](decision.md)).** The site is public. Visitors only read; only
+> the admin, with a password, changes data. Where this document says private, verified representatives, role
+> permissions or per-user actions, D-010 wins.
+
 ## 1. Product vision
 A centralized, private collaboration and organizational knowledge platform for Netanya's citywide parent committee (הנהגת ההורים העירונית) and school parent committees. Preserve knowledge across academic years, make elected representatives discoverable, reduce repeated supplier searches, enable collective purchasing and coordinate attendance at school events.
 

@@ -2,6 +2,45 @@
 
 Newest first. A decision here overrides conflicting proposals in `PRD.md` and `tech-stack.md`.
 
+## D-012 — One design kept: `design-c-ios27.html` (2026-12-02)
+
+**Decided by the owner:** "we chose design-c-ios27.html … sharp this design, delete others". The owner chose
+what to delete: the other home mockups, the citywide dashboard set (with its PNGs) and the other design-canvas
+artboards. The unused logo options and `uiux/mockups/page-layers.html` (the content wireframe) are kept.
+
+- Uncommitted mockups were committed first (`5721d6f`), then removed (`62a6a0f`); read one with
+  `git show 5721d6f:docs/uiux/mockups/<file>`. Removed canvas artboards remain in the canvas's version history.
+- The sharpening pass is recorded in `uiux/design-exploration.md` §8 and in `design.md`.
+
+## D-011 — `~/Desktop/devRules` is the source of truth for development and release rules (2026-12-02)
+
+**Decided by the owner:** "follow /Users/michaelmishayev/Desktop/devRules, update local". The project copies
+(`dev-rules.md`, `devops.md`) follow it, including where the global `devops` skill differs. The skill itself
+was not changed.
+
+## D-010 — The site is public; only the admin area has a password (2026-12-02)
+
+**Decided by the owner:** "everybody can see it, its open page! admin entrance only to admin with password".
+Answers who can read the site (D-002) and replaces the "private platform, verified representatives only"
+requirement (PRD §1, §2). There are no shared or per-school codes.
+
+**Confirmed by the owner** (2026-12-02): "data change can be made ONLY by admin". Visitors only read; the admin
+adds, edits and archives everything, including recommendations, reviews, purchase participation and attendance. School-scoped write permissions,
+membership-based access and per-user notifications have no one to apply to.
+
+**Still open.** Until answered, treat these as admin-only: personal contact details, financial documents
+(quotes, invoices, contracts). Also to confirm: whether supplier prices and reviews are public. The home
+already shows representatives' names and positions (`design.md` §9); confirm that they may be public.
+
+## D-009 — First slice tooling: TypeScript, pnpm, ESLint, Vitest (2026-12-02)
+
+**Decided by the owner**, for the first slice: the information home with synthetic data, no database and no
+login. Playwright was already set by D-004. The database, API and file storage rows of `tech-stack.md` are
+still proposals.
+
+- pnpm 12.25.1, the current Corepack default on this Mac, fails to start. Pin a version that runs when
+  scaffolding.
+
 ## D-008 — Schools animation: the mock's highlight is a placeholder; Fable designs the real one (2026-12-02)
 
 **Decided by the owner.** The highlight that moves down the schools list in the approved mock stands in until
@@ -84,6 +123,8 @@ what needs attention, upcoming events and open group purchases, in addition to t
 changes PRD §4, which describes the home as a reading page with the operational dashboard as a secondary
 destination; the dashboard stays a linked destination.
 
+**Answered by D-010 (the site is public).** The original note:
+
 **Consequence to settle:** with no user login (D-002), live data on the home is visible to whoever can
 open the site. The access question in D-002 (who can read the site) now also covers this data. Compute
 every figure from authorized real data and mark missing data as missing (PRD §4).
@@ -92,6 +133,8 @@ every figure from authorized real data and mark missing data as missing (PRD §4
 
 **Decided by the owner.** There are no user accounts or user login. Only the admin area is protected,
 by a password. This replaces the Google sign-in proposal in `tech-stack.md`.
+
+**Who can read and who can write are answered in D-010.** What stays open is listed there.
 
 **Open: these PRD requirements depend on knowing who is acting.** Do not implement the affected areas
 until each is answered.

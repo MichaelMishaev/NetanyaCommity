@@ -1,8 +1,10 @@
 # UX review: design C and its revision
 
 Date: 2026-12-02. Rules: [`ux-checklist.md`](ux-checklist.md) (same content as
-`~/Desktop/devRules/AI-UX-CHECKLIST.md`). Original: [`mockups/design-c-blend.html`](mockups/design-c-blend.html).
-Revision, approved: [`mockups/design-c-ux-flat.html`](mockups/design-c-ux-flat.html). Glass version (section 5): [`mockups/design-c-ux.html`](mockups/design-c-ux.html).
+`~/Desktop/devRules/AI-UX-CHECKLIST.md`). Original: `mockups/design-c-blend.html`.
+Revision, approved: `mockups/design-c-ux-flat.html`. Glass version (section 5): `mockups/design-c-ux.html`. These three
+files were removed on 2026-12-02 (D-012) and stay in git: `git show 5721d6f:docs/uiux/mockups/<file>`. The current mock is
+[`mockups/design-c-ios27.html`](mockups/design-c-ios27.html).
 
 ## 1. Scope and coverage
 

@@ -51,7 +51,7 @@ body::before{content:"";position:absolute;inset:0 0 auto;height:460px;z-index:-1
 
 /* ── Liquid Glass, web approximation: frost, saturation, a darker outer edge and a bright specular rim ── */
 .glass{position:relative;background:rgb(255 255 255 / var(--glass-a));-webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);
-  box-shadow:0 0 0 .5px rgb(0 0 0 / .13),0 8px 28px rgb(0 0 0 / .13),inset 0 1px 1px rgb(255 255 255 / .95),inset 0 -1px 1px rgb(255 255 255 / .65)}
+  box-shadow:0 0 0 .5px rgb(0 0 0 / .15),0 4px 16px rgb(0 0 0 / .09),inset 0 1px 1px rgb(255 255 255 / .95),inset 0 -1px 1px rgb(255 255 255 / .65)}
 .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
   background:linear-gradient(135deg,#fff,rgb(255 255 255 / .15) 30%,rgb(255 255 255 / .05) 70%,#fff);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
@@ -164,17 +164,17 @@ main{display:flex;flex-direction:column;gap:22px;padding:0 16px}
 
 /* purchase */
 .buy-t{font-size:1.25rem;font-weight:700;line-height:1.25;margin-top:10px}.sub2{font-size:.9375rem;color:var(--label-2)}
-.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:12px 0 6px}
-.steps li{height:6px;border-radius:3px;background:#d1d1d6}.steps li.d{background:#7fc0bf}.steps li[aria-current=step]{background:var(--tint)}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:14px 0 6px}
+.steps li{height:4px;border-radius:2px;background:#d1d1d6}.steps li.d{background:#7fc0bf}.steps li[aria-current=step]{background:var(--tint)}
 .next{font-size:.8125rem;color:var(--label-3);margin-bottom:12px}
-.bar{height:8px;border-radius:4px;background:#e5e5ea;overflow:hidden}.bar i{display:block;height:100%;width:76%;border-radius:4px;background:var(--tint)}
+.bar{height:10px;border-radius:5px;background:#e5e5ea;overflow:hidden}.bar i{display:block;height:100%;width:76%;border-radius:5px;background:var(--tint)}
 .barl{font-size:.9375rem;color:var(--label-2);margin-top:6px}
 .kv{margin:10px 0 14px}
 .kv div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
 .kv div+div{border-block-start:.5px solid var(--sep)}
 .kv dt{font-size:1.0625rem}.kv dd{font-size:1.0625rem;color:var(--label-3)}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:999px;font-size:1.0625rem;font-weight:600;text-align:center}
-.btn.primary,.vendors{background:#027a78 linear-gradient(180deg,#027a78,#02696a);color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255 / .38),inset 0 0 0 .5px rgb(255 255 255 / .22),0 8px 22px rgb(2 122 120 / .26)}
+.btn.primary,.vendors{background:#027a78 linear-gradient(180deg,#027a78,#02696a);color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255 / .38),inset 0 0 0 .5px rgb(255 255 255 / .22),0 4px 14px rgb(2 122 120 / .22)}
 .note{font-size:.8125rem;color:var(--label-3);text-align:center;margin-top:8px}
 .vendors{display:flex;align-items:center;gap:12px;min-height:72px;padding:10px 20px 10px 14px;border-radius:999px}
 .vendors .t{flex:1;min-width:0}.vendors b{display:block;font-size:1.0625rem;font-weight:600}.vendors small{display:block;font-size:.875rem;color:#e3f4f3}
@@ -206,12 +206,14 @@ main{display:flex;flex-direction:column;gap:22px;padding:0 16px}
 /* menus grow out of the control that opened them */
 dialog.menu{position:fixed;inset:auto;margin:0;padding:0;border:0;background:transparent;overflow:visible;width:min(272px,calc(100vw - 16px));max-width:none;max-height:none;color:var(--label)}
 dialog.menu::backdrop{background:rgb(0 0 0 / .1)}
-.menu-in{max-height:calc(100svh - 24px);overflow:auto;border-radius:30px;padding:8px;background:rgb(250 250 252 / var(--menu-a));transform:scale(.45);opacity:0;transform-origin:var(--ox,50%) var(--oy,0);transition:transform .38s var(--spring),opacity .18s}
+/* the panel is a scroll box, so browsers can focus it; it is not a control: focus goes to a row (openMenu) */
+.menu-in:focus-visible{outline:none}
+.menu-in{max-height:calc(100svh - 24px);overflow:auto;border-radius:34px;padding:8px;background:rgb(250 250 252 / var(--menu-a));transform:scale(.45);opacity:0;transform-origin:var(--ox,50%) var(--oy,0);transition:transform .38s var(--spring),opacity .18s}
 dialog.menu.in .menu-in{transform:none;opacity:1}
 .menu-h{font-size:.8125rem;color:var(--label-2);padding:4px 12px 6px}
 .mi{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 12px;border-radius:18px;text-align:start}
 .mi{position:relative}
-.mi+.mi::before{content:"";position:absolute;inset-block-start:0;inset-inline:12px;height:.5px;background:var(--sep)}
+/* iOS 27: no hairline between rows of one group; groups are split by a hairline (see .quick) */
 .mi .t{flex:1;min-width:0}.mi b{display:block;font-size:1.0625rem;font-weight:500}.mi small{display:block;font-size:.8125rem;color:var(--label-2)}
 .mi .ck{width:20px;height:20px;visibility:hidden;stroke-width:2.6}
 .mi[aria-current=true] .ck{visibility:visible}
@@ -629,7 +631,7 @@ dialog.sheet::backdrop{background:rgb(0 0 0 / .26)}
     evlist.innerHTML = shown.map(e => {
       const d = new Date(e.at), day = F.iso.format(d), [cls, ic, txt] = REP[e.rep];
       const head = day !== last ? `<h3 class="dgroup"><time datetime="${day}">${F.long.format(d)}</time></h3>` : ''; last = day;
-      return `${head}<a class="ev" href="#"><span class="tile" aria-hidden="true"><i>${F.mon.format(d)}</i><b>${F.day.format(d)}</b></span><span class="ev-t"><span class="host">${TYPES[e.t]}</span><b>${e.title}</b><span class="meta">${icon('i-clock')}<time datetime="${e.at}">${F.time.format(d)}</time></span><span class="meta">${icon('i-pin')}${e.place}</span><span class="pills"><i class="pill ${cls}">${icon(ic)}${txt}</i>${e.overlap ? `<i class="pill bad">${icon('i-alert')}חפיפה בזמנים</i>` : ''}</span></span></a>`;
+      return `${head}<a class="ev" href="#"><span class="tile" aria-hidden="true"><i>${F.mon.format(d)}</i><b>${F.day.format(d)}</b></span><span class="ev-t"><span class="host">${TYPES[e.t]}</span><b>${e.title}</b><span class="meta">${icon('i-clock')}<span><time datetime="${e.at}">${F.time.format(d)}</time> · ${e.place}</span></span><span class="pills"><i class="pill ${cls}">${icon(ic)}${txt}</i>${e.overlap ? `<i class="pill bad">${icon('i-alert')}חפיפה בזמנים</i>` : ''}</span></span></a>`;
     }).join('');
     more.hidden = m.length <= shown.length;
     more.innerHTML = `לכל ${m.length} ${S.p === 'up' ? 'האירועים הקרובים' : 'האירועים הקודמים'}${icon('i-chev', 'chev')}`;
@@ -671,6 +673,9 @@ dialog.sheet::backdrop{background:rgb(0 0 0 / .26)}
     const below = r.bottom + 8 + h <= innerHeight - 8;
     d.style.left = left + 'px'; d.style.top = (below ? r.bottom + 8 : Math.max(8, r.top - 8 - h)) + 'px';
     box.style.setProperty('--ox', r.left + r.width / 2 - left + 'px'); box.style.setProperty('--oy', below ? '0px' : '100%');
+    /* start on the chosen year, else the first row, never on the panel itself */
+    const first = box.querySelector('[aria-current=true]') || box.querySelector('a[href], button:not(.close-sr)');
+    if (first) first.focus({ preventScroll: true });
     d.getBoundingClientRect(); d.classList.add('in');
   }
   $$('[data-menu]').forEach(b => b.addEventListener('click', () => openMenu($('#' + b.dataset.menu), b)));
