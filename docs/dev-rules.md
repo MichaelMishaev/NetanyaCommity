@@ -79,8 +79,8 @@ TypeScript is approved for the first slice (D-009).
   negative cases. Synthetic data only.
 - **Run what changed.** While developing and at push: smallest relevant tests, lint on touched files,
   typecheck of the affected package.
-- **Full CI** (lint, typecheck, all tests) runs when promoting `develop` to `main`, and must pass before
-  `main` moves. Otherwise only when the user asks.
+- **Full CI** (lint, typecheck, all tests) runs before every push that changes code, and must pass. There is
+  one branch, `main`, and a push can be a production deploy (D-013). Otherwise only when the user asks.
 - **Design for unit tests.** Business logic is pure functions/services that receive time, randomness, IO
   and DB as inputs. Controllers, handlers and UI stay thin. If a rule can't be tested with plain objects,
   move the logic; don't mock the framework.
@@ -128,8 +128,8 @@ baseline, which leaves before/after metadata to each project.
 ## Git
 
 - **Conventional commits** with scope: `feat` `fix` `refactor` `style` `docs` `chore` `i18n` `test`.
-- Short-lived feature branches, one logical change each. Branch model: [`devops.md`](devops.md).
-- **Green before merge** [auto]: lint, typecheck and tests for what changed. No green by skipping.
+- One logical change per commit, on `main`; no other branches (D-013). Branch model: [`devops.md`](devops.md).
+- **Green before push** [auto]: lint, typecheck and tests for what changed. No green by skipping.
 - **Migrations run on an empty database before tests** [auto]. Schema drift fails.
 - Keep the API contract (OpenAPI where applicable) updated with the implementation (PRD §7.4).
 

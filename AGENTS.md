@@ -26,4 +26,4 @@ Add regression tests for bugs. Cover domain rules, database constraints, authori
 
 ## Commits and Pull Requests
 
-Use short-lived feature branches and scoped Conventional Commits such as `docs(guidelines): add contributor guide`. In pull requests, summarize the change, link the relevant PRD feature or issue, report verification, and include mobile screenshots for visible UI changes. Follow the release rules for QA verification and explicit production approval.
+Commit on `main`, the only branch (D-013); do not create other branches. Use scoped Conventional Commits such as `docs(guidelines): add contributor guide`. The repository is public: never commit secrets or real personal data. Push only when the owner says so, because a push to `main` can deploy production; follow [`docs/devops.md`](docs/devops.md).

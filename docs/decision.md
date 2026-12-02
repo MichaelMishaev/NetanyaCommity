@@ -2,6 +2,17 @@
 
 Newest first. A decision here overrides conflicting proposals in `PRD.md` and `tech-stack.md`.
 
+## D-013 — One branch, `main`; public GitHub repository (2026-12-02)
+
+**Decided by the owner:** "new public repo" and "we must have single branch - main".
+
+- Remote `origin`: https://github.com/MichaelMishaev/NetanyaCommity, **public**. Everything committed,
+  history included, is public; `devops.md` lists what must never be committed.
+- `main` is the only branch, locally and on GitHub. `develop` and feature branches are dropped. This
+  overrides the branch model of `~/Desktop/devRules` (D-011) and of the global `devops` skill.
+- There is no QA environment. Once Railway deploys from `main`, every push is a production deploy, so a push
+  needs the owner's word and full CI first (`devops.md`, `dev-rules.md`).
+
 ## D-012 — One design kept: `design-c-ios27.html` (2026-12-02)
 
 **Decided by the owner:** "we chose design-c-ios27.html … sharp this design, delete others". The owner chose
