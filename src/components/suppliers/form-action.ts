@@ -1,6 +1,7 @@
 'use server';
 
 import { saveSupplierAction } from '@/server/suppliers/actions';
+import { createSupplierRevisionProof, verifySupplierRevisionProof } from '@/server/suppliers/revision-proof';
 import { mergeConflictState, type VendorFormState } from './conflict-merge';
 import { loadRevisionFields } from './data';
 
@@ -17,5 +18,15 @@ function text(formData: FormData, name: string): string {
  */
 export async function saveSupplierFormAction(prev: VendorFormState, formData: FormData): Promise<VendorFormState> {
   const state = await saveSupplierAction(prev, formData);
-  return mergeConflictState(state, { id: text(formData, 'id'), version: text(formData, 'version') }, loadRevisionFields);
+  const id = text(formData, 'id');
+  const version = text(formData, 'version');
+  const proof = text(formData, 'revisionProof');
+  const verified = proof !== '' && verifySupplierRevisionProof(id, Number(version), proof);
+
+  if (state.status !== 'conflict') return verified ? { ...state, revisionProof: proof } : state;
+
+  const merged = verified
+    ? await mergeConflictState(state, { id, version }, loadRevisionFields)
+    : { ...state, merged: false };
+  return { ...merged, revisionProof: createSupplierRevisionProof(state.current.id, state.current.version) };
 }

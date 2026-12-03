@@ -3,6 +3,7 @@ import { Button, LinkButton } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
 import { PageShell } from '@/components/common/PageShell';
 import { admin as t } from '@/locales/he/admin';
+import { suppliers } from '@/locales/he/suppliers';
 import { signOutAction } from '@/server/admin/actions';
 import { requireAdmin } from '@/server/admin/guard';
 
@@ -21,6 +22,9 @@ export default async function AdminPage() {
           </LinkButton>
           <LinkButton href="/admin/schools" variant="primary">
             {t.schools.title}
+          </LinkButton>
+          <LinkButton href="/admin/suppliers" variant="primary">
+            {suppliers.admin.title}
           </LinkButton>
           <p className="text-body">{t.home.note}</p>
           <form action={signOutAction} className="grid">

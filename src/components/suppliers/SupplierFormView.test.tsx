@@ -40,10 +40,10 @@ describe('SupplierFormView: labels, hints and buttons', () => {
     }
   });
 
-  it('says the visitor’s name is public, linked to its field', () => {
+  it('says that only admins can see the visitor’s name and links the hint to its field', () => {
     const view = within(renderForm({ status: 'idle' }, 'new').container);
     expect(descriptions(view.getByLabelText('השם שלך (לא חובה)'))).toEqual([
-      'יוצג לכולם בהיסטוריית השינויים. אפשר להשאיר ריק או לכתוב שם פרטי בלבד.',
+      'יוצג למנהלים בלבד בהיסטוריית השינויים. אפשר להשאיר ריק או לכתוב שם פרטי בלבד.',
     ]);
   });
 

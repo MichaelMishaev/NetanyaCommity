@@ -20,7 +20,7 @@ export async function writeAudit(
   entry: {
     municipalityId: string;
     action: string;
-    targetType: 'membership' | 'school';
+    targetType: 'membership' | 'school' | 'supplier';
     targetId: string;
     before: AuditValues | null;
     after: AuditValues;

@@ -6,6 +6,7 @@ import { loadSupplier } from '@/components/suppliers/data';
 import { SupplierForm } from '@/components/suppliers/SupplierForm';
 import { SupplierLoadError } from '@/components/suppliers/SupplierLoadError';
 import { suppliers as t } from '@/locales/he/suppliers';
+import { createSupplierRevisionProof } from '@/server/suppliers/revision-proof';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -37,7 +38,11 @@ export default async function EditSupplierPage({ params }: Props) {
       </div>
       <SupplierForm
         initial={{ name: supplier.name, address: supplier.address ?? '', phone: supplier.phone ?? '', editorName: '' }}
-        editing={{ id: supplier.id, version: supplier.version }}
+        editing={{
+          id: supplier.id,
+          version: supplier.version,
+          revisionProof: createSupplierRevisionProof(supplier.id, supplier.version),
+        }}
         cancelHref={`/suppliers/${supplier.id}`}
       />
     </PageShell>

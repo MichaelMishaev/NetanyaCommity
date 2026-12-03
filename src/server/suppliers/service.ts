@@ -1,6 +1,7 @@
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, notExists, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import type { Db } from '@/db/client';
-import { supplier, supplierRevision } from '@/db/schema';
+import { auditLog, supplier, supplierRevision } from '@/db/schema';
 import { nameKey } from '@/lib/name-key';
 import type {
   SaveResult,
@@ -36,11 +37,11 @@ function isUuid(value: string): boolean {
 /** Maps a name_key unique violation to `duplicate`; rethrows if the holder of the key cannot be found. */
 async function duplicateResult(db: Db, municipalityId: string, key: string, error: unknown): Promise<SaveResult> {
   const [existing] = await db
-    .select({ id: supplier.id })
+    .select({ id: supplier.id, status: supplier.status })
     .from(supplier)
     .where(and(eq(supplier.municipalityId, municipalityId), eq(supplier.nameKey, key)));
   if (!existing) throw error;
-  return { ok: false, reason: 'duplicate', existingId: existing.id };
+  return { ok: false, reason: 'duplicate', existingId: existing.status === 'active' ? existing.id : null };
 }
 
 function sameFields(a: SupplierFields, b: SupplierFields): boolean {
@@ -112,6 +113,43 @@ export async function listSupplierRevisions(
     .innerJoin(supplier, eq(supplier.id, supplierRevision.supplierId))
     .where(and(eq(supplierRevision.supplierId, supplierId), eq(supplier.municipalityId, municipalityId)))
     .orderBy(desc(supplierRevision.revision));
+}
+
+/** The merge can use only an active vendor's eligible snapshot, without editor metadata. */
+export async function getConflictBase(
+  db: Db,
+  municipalityId: string,
+  id: string,
+  version: number,
+): Promise<SupplierFields | null> {
+  if (!isUuid(id) || !isStorableVersion(version)) return null;
+  const hidden = alias(supplierRevision, 'hidden_supplier_revision');
+  const hiddenSnapshot = db.select({ id: auditLog.id }).from(auditLog)
+    .innerJoin(hidden, and(
+      eq(hidden.supplierId, auditLog.targetId),
+      sql`${hidden.revision} = (${auditLog.after}->>'hiddenRevision')::integer`,
+    ))
+    .where(and(
+      eq(auditLog.municipalityId, municipalityId),
+      eq(auditLog.targetType, 'supplier'),
+      eq(auditLog.action, 'hide'),
+      eq(auditLog.targetId, id),
+      eq(hidden.name, supplierRevision.name),
+      sql`${hidden.address} IS NOT DISTINCT FROM ${supplierRevision.address}`,
+      sql`${hidden.phone} IS NOT DISTINCT FROM ${supplierRevision.phone}`,
+    ));
+  const [row] = await db.select({
+    name: supplierRevision.name, address: supplierRevision.address, phone: supplierRevision.phone,
+  }).from(supplierRevision)
+    .innerJoin(supplier, eq(supplier.id, supplierRevision.supplierId))
+    .where(and(
+      eq(supplier.id, id),
+      eq(supplier.municipalityId, municipalityId),
+      eq(supplier.status, 'active'),
+      eq(supplierRevision.revision, version),
+      notExists(hiddenSnapshot),
+    ));
+  return row ?? null;
 }
 
 export async function createSupplier(db: Db, municipalityId: string, input: SupplierInput): Promise<SaveResult> {

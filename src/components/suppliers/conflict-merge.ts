@@ -10,7 +10,8 @@ type ConflictState = Extract<SupplierFormState, { status: 'conflict' }>;
  * The vendor form's state: the save's `SupplierFormState`, where a conflict also says whether the FR-I1 merge
  * was done (`merged`), so the form never claims the untouched fields were updated when it fell back.
  */
-export type VendorFormState = Exclude<SupplierFormState, ConflictState> | (ConflictState & { merged: boolean });
+export type VendorFormState =
+  (Exclude<SupplierFormState, ConflictState> | (ConflictState & { merged: boolean })) & { revisionProof?: string };
 
 /** A stored value as the form shows it: a missing one is empty. */
 export function asFormValue(value: string | null): string {

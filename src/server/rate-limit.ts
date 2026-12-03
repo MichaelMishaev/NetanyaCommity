@@ -5,21 +5,27 @@ const PRUNE_EVERY_MS = 60 * 1000;
 /** Hard cap on tracked keys; past it the oldest-inserted key is dropped. Bounds memory under a flood of addresses. */
 const MAX_KEYS = 10_000;
 
-/** Allowed-call times per key, inside the window. In memory: one instance (spec §7). */
-const hits = new Map<string, number[]>();
-let lastPruneMs = Number.NEGATIVE_INFINITY;
+type RateLimitState = { hits: Map<string, number[]>; lastPruneMs: number };
+
+function createState(): RateLimitState {
+  return { hits: new Map(), lastPruneMs: Number.NEGATIVE_INFINITY };
+}
+
+/** Independent stores keep public vendor traffic from evicting admin login counters. */
+const vendorWrites = createState();
+const adminLogins = createState();
 
 function maxWrites(): number {
   const configured = Number(process.env.RATE_LIMIT_MAX_WRITES ?? DEFAULT_MAX_WRITES);
   return Number.isInteger(configured) && configured > 0 ? configured : DEFAULT_MAX_WRITES;
 }
 
-function pruneQuietKeys(nowMs: number): void {
-  if (nowMs - lastPruneMs < PRUNE_EVERY_MS) return;
-  lastPruneMs = nowMs;
+function pruneQuietKeys(state: RateLimitState, nowMs: number): void {
+  if (nowMs - state.lastPruneMs < PRUNE_EVERY_MS) return;
+  state.lastPruneMs = nowMs;
   const windowStart = nowMs - WINDOW_MS;
-  for (const [key, times] of hits) {
-    if (times.every((time) => time <= windowStart)) hits.delete(key);
+  for (const [key, times] of state.hits) {
+    if (times.every((time) => time <= windowStart)) state.hits.delete(key);
   }
 }
 
@@ -29,7 +35,16 @@ function pruneQuietKeys(nowMs: number): void {
  * Returns true when the write is allowed (and counts it); a denied call is not counted.
  */
 export function rateLimit(key: string, nowMs: number, max: number = maxWrites()): boolean {
-  pruneQuietKeys(nowMs);
+  return allow(vendorWrites, key, nowMs, max);
+}
+
+export function rateLimitLogin(key: string, nowMs: number, max: number): boolean {
+  return allow(adminLogins, key, nowMs, max);
+}
+
+function allow(state: RateLimitState, key: string, nowMs: number, max: number): boolean {
+  pruneQuietKeys(state, nowMs);
+  const { hits } = state;
   const windowStart = nowMs - WINDOW_MS;
   const recent = (hits.get(key) ?? []).filter((time) => time > windowStart);
   if (recent.length >= max) {
@@ -47,13 +62,15 @@ export function rateLimit(key: string, nowMs: number, max: number = maxWrites())
 
 /** How many keys are tracked (for tests). */
 export function trackedKeys(): number {
-  return hits.size;
+  return vendorWrites.hits.size;
 }
 
 /** Forgets every key (for tests). */
 export function resetRateLimit(): void {
-  hits.clear();
-  lastPruneMs = Number.NEGATIVE_INFINITY;
+  for (const state of [vendorWrites, adminLogins]) {
+    state.hits.clear();
+    state.lastPruneMs = Number.NEGATIVE_INFINITY;
+  }
 }
 
 const HEX_GROUP = /^[0-9a-f]{1,4}$/i;

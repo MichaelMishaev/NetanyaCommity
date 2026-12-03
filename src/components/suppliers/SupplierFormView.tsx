@@ -29,7 +29,7 @@ export type SupplierFormViewProps = {
   /** What the fields start with: empty to add, the saved values to edit. */
   initial: SupplierInput;
   /** Set when editing: the vendor's id and the version the form was opened on. */
-  editing?: { id: string; version: number } | undefined;
+  editing?: { id: string; version: number; revisionProof?: string } | undefined;
   /** Where "ביטול" goes. */
   cancelHref: string;
 };
@@ -93,6 +93,7 @@ export function SupplierFormView({ state, pending, action, initial, editing, can
   // conflict. Never re-read from the database on a re-render, or a save could overwrite someone's edit.
   const stateVersion = state.status === 'idle' || state.status === 'conflict' ? null : state.version;
   const version = conflict ? conflict.current.version : (stateVersion ?? editing?.version);
+  const proof = state.revisionProof ?? (version === editing?.version ? editing?.revisionProof : undefined);
   const differing: readonly SupplierField[] = conflict ? fieldsDifferingFromCurrent(conflict.values, conflict.current) : [];
 
   useEffect(() => {
@@ -111,10 +112,15 @@ export function SupplierFormView({ state, pending, action, initial, editing, can
   const nameError: ReactNode =
     state.status === 'duplicate' ? (
       <>
-        {t.form.duplicate}{' '}
-        <Link href={`/suppliers/${state.existingId}`} className="font-semibold underline">
-          {t.form.duplicateLink}
-        </Link>
+        {t.form.duplicate}
+        {state.existingId !== null && (
+          <>
+            {' '}
+            <Link href={`/suppliers/${state.existingId}`} className="font-semibold underline">
+              {t.form.duplicateLink}
+            </Link>
+          </>
+        )}
       </>
     ) : errors.name ? (
       errorMessage('name', errors.name)
@@ -157,6 +163,7 @@ export function SupplierFormView({ state, pending, action, initial, editing, can
       <Card className="grid gap-4 p-4">
         {editing && <input type="hidden" name="id" value={editing.id} />}
         {version !== undefined && <input type="hidden" name="version" value={version} />}
+        {proof && <input type="hidden" name="revisionProof" value={proof} />}
 
         <TextField
           name="name"

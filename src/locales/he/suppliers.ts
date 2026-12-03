@@ -30,8 +30,6 @@ export const suppliers = {
     added: 'הספק נוסף',
     saved: 'השינוי נשמר',
     unchanged: 'לא שונה דבר',
-    /** Under the contact card, linking to the history: `{lastUpdated}{date, time}{separator}{editor}`. */
-    lastUpdated: 'עודכן לאחרונה ',
     errorTitle: 'לא הצלחנו לטעון את פרטי הספק',
   },
   notFound: {
@@ -43,9 +41,28 @@ export const suppliers = {
     title: 'משהו השתבש',
     text: 'הפעולה לא הושלמה. נסו שוב.',
   },
+  admin: {
+    title: 'ניהול ספקים',
+    intro: 'בחירת ספק לצפייה בהיסטוריית השינויים שלו.',
+    archived: 'בארכיון',
+    hidden: 'גרסה מוסתרת',
+    actions: { archive: 'העברה לארכיון', revert: 'שחזור גרסה', hide: 'הסתרת גרסה' },
+    confirm: { archive: 'אישור העברה לארכיון', revert: 'אישור שחזור', hide: 'אישור הסתרה' },
+    reason: 'סיבה לפעולה',
+    replacement: 'מה יוצג במקום הגרסה הנוכחית?',
+    choose: 'בחירת פעולה',
+    archiveInstead: 'העברה לארכיון והסתרה',
+    revisionLabel: (revision: number) => `גרסה ${revision}`,
+    saved: 'הפעולה נשמרה.',
+    conflict: 'הספק השתנה מאז פתיחת הטופס. יש לרענן את הדף.',
+    duplicate: 'השם של הגרסה הזו כבר שייך לספק אחר.',
+    invalid: 'לא ניתן לבצע את הפעולה. יש לבדוק את הגרסה ואת הסיבה.',
+    failed: 'הפעולה לא נשמרה. אפשר לנסות שוב.',
+  },
   history: {
     title: 'היסטוריית שינויים',
     anonymous: 'ללא שם',
+    noFieldChanges: 'פעולת ניהול ללא שינוי בפרטי הספק',
     created: 'נוסף לרשימה',
     missing: '—',
     /** A change line reads `{field}{fieldSeparator}{before}{arrow}{after}`; a creation line `{field}{fieldSeparator}{value}`. */
@@ -61,7 +78,7 @@ export const suppliers = {
     labels: { name: 'שם הספק', address: 'כתובת (לא חובה)', phone: 'טלפון (לא חובה)', editorName: 'השם שלך (לא חובה)' },
     /** `{lead} {landline} {or} {mobile}`; sample numbers that belong to no listed vendor. */
     phoneHint: { lead: 'לדוגמה', or: 'או', landline: '09-1234567', mobile: '053-1234567' },
-    editorNameHint: 'יוצג לכולם בהיסטוריית השינויים. אפשר להשאיר ריק או לכתוב שם פרטי בלבד.',
+    editorNameHint: 'יוצג למנהלים בלבד בהיסטוריית השינויים. אפשר להשאיר ריק או לכתוב שם פרטי בלבד.',
     liveNote: 'השינוי יופיע מיד באתר ויישמר בהיסטוריה.',
     honeypot: 'אל תמלאו את השדה הזה',
     submitNew: 'הוספת הספק',

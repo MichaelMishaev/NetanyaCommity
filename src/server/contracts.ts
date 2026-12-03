@@ -17,7 +17,7 @@ export type FieldErrors = Partial<Record<SupplierField | 'editorName', FieldErro
 export type SaveResult =
   | { ok: true; id: string; changed: boolean }
   | { ok: false; reason: 'invalid'; errors: FieldErrors }
-  | { ok: false; reason: 'duplicate'; existingId: string }
+  | { ok: false; reason: 'duplicate'; existingId: string | null }
   | { ok: false; reason: 'conflict'; current: Supplier }
   | { ok: false; reason: 'not_found' };
 

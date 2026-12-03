@@ -264,8 +264,16 @@ editable by anyone who want. but must have update history in db".
   vendor can exist without a school-linked recommendation. Whether recommendations, reviews, categories and
   prices (F04, F05) become part of the open list is still open.
 
-**Open, to confirm with the owner:** who may remove or archive a vendor, and how vandalism is undone.
-Proposal: only the admin archives or reverts; anyone can add and edit.
+**Launch policy approved by the owner (2026-12-03):**
+
+- Anyone can add or edit an active vendor. Only a signed-in admin can archive an entry, revert it to a
+  safe revision, or hide a harmful revision.
+- Vendor history, including editor names and hidden revisions, is accessible only to admins. Public
+  pages show the current fields of active vendors.
+- Retain private history until the owner explicitly approves deletion. There is no automatic purge
+  or permanent-delete action in the launch scope.
+- The [vendor moderation specification](superpowers/specs/2026-12-02-first-slice-home-and-vendors-design.md#vendor-moderation-for-launch-f04)
+  defines how these actions behave and how to verify them.
 
 ## D-015 — First slice uses PostgreSQL + Drizzle and real data (2026-12-02)
 

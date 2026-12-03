@@ -12,7 +12,7 @@ import { logSaveFailure, saveSupplier, type SaveOutcome, type SupplierForm } fro
 export type SupplierFormState =
   | { status: 'idle' }
   | { status: 'invalid'; errors: FieldErrors; values: SupplierInput; version: number | null }
-  | { status: 'duplicate'; existingId: string; values: SupplierInput; version: number | null }
+  | { status: 'duplicate'; existingId: string | null; values: SupplierInput; version: number | null }
   | { status: 'conflict'; current: Supplier; values: SupplierInput }
   | { status: 'rate_limited'; values: SupplierInput; version: number | null }
   | { status: 'failed'; values: SupplierInput; version: number | null };

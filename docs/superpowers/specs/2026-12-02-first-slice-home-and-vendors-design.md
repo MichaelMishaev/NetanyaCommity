@@ -135,10 +135,10 @@ states (an error boundary for that section with "טעינה מחדש"), as desig
   The phone is a `tel:` link on the vendor page.
 - `/suppliers/new` and `/suppliers/[id]/edit`: fields שם (required), כתובת, טלפון, "השם שלך (לא חובה)";
   a hidden honeypot field. Server validation with Zod; Hebrew messages beside each field; the form keeps
-  what was typed on error. Duplicate name → message linking to the existing vendor.
-- `/suppliers/[id]`: details, "עריכה", and the history: newest first, each revision with date and time
-  (Asia/Jerusalem), editor name or "ללא שם", and what changed (before → after).
-- Nobody can delete or archive from the site (my call, open in D-016): the admin will archive and revert.
+  what was typed on error. A duplicate links to the existing vendor when that vendor is active.
+- `/suppliers/[id]`: current public details and "עריכה" for active vendors.
+- The [vendor moderation flow](#vendor-moderation-for-launch-f04) shows admins the history by most recent
+  revision, with its local date and time, editor name when provided, and the changed fields.
 - **Saving unchanged values** writes no revision and says "לא שונה דבר" (my call).
 - **On a conflict** (someone saved first): the form keeps what the visitor typed, shows the values now saved
   beside it, and offers "שמירה בכל זאת", which saves against the new version and so records both edits in
@@ -189,3 +189,37 @@ Codex (`CODEX_HOME=~/.codex-cli codex exec …`, as in dev-rules), inside this p
 
 Component internals, exact skeleton shapes, file names inside the folders above, the rate-limit helper, and
 how the Playwright run gets a database (a dedicated test database, migrated and seeded with synthetic data).
+
+## Vendor moderation for launch (F04)
+
+Approved 2026-12-03 in [D-016](../../decision.md#d-016--the-vendors-list-is-open-anyone-may-add-and-edit-with-history-in-the-database-2026-12-02).
+Public contributors can add and edit active vendors. The admin can remove harmful public content while
+preserving the record of changes. Public pages show only the current fields of active vendors. Vendor
+history, editor names and moderation reasons are admin-only. Keep private history until the owner
+explicitly approves deletion. Permanent deletion is outside this release.
+
+The admin opens Vendors from the admin home and selects a vendor. The vendor screen shows the current
+record and its revisions, with archived and hidden states identified. The admin chooses Archive, Revert,
+or Hide and confirms with a reason. Archive removes the vendor from public results. Revert copies a safe
+prior snapshot to the current record and appends a revision. Hide marks an unsafe revision as unavailable
+for reversion while keeping its snapshot in private history. If the unsafe revision supplies the current
+public data, hiding requires a safe replacement or archival in the same transaction. A conflict shows a
+reload message and preserves the newer change. Use the existing Hebrew, RTL, mobile-first admin controls
+with keyboard access and visible labels for status, confirmation and errors.
+
+### Acceptance criteria
+
+| ID | Check | Verification |
+| --- | --- | --- |
+| F04-M01 | A visitor can still add and edit an active vendor. Public detail and list responses expose current fields only, including when fetched without JavaScript. They omit history, editor names and moderation reasons. | Public route and browser tests |
+| F04-M02 | Signed-out, expired-session and wrong-municipality requests cannot read moderation history or write moderation changes, including direct action calls. The database remains unchanged after denied requests. | Action and database integration tests |
+| F04-M03 | Archive makes the vendor unavailable through public list, detail and edit routes. The admin still sees the vendor and revisions. Duplicate-name feedback does not link to an unavailable public page. | Integration and browser tests |
+| F04-M04 | Revert restores name, address and phone from a safe revision of the same vendor and municipality. It increments the version and appends history and audit without overwriting the selected snapshot. A hidden or unrelated revision is refused. | Database integration tests |
+| F04-M05 | Hiding a prior revision stores its moderation status and audit event. Hiding the current revision requires a safe replacement or archive in the same transaction. Subsequent requests cannot restore the hidden content through the revert action. | Database integration tests |
+| F04-M06 | Repeated submission after success and a stale submission after a concurrent edit do not write a duplicate action or overwrite a newer version. Failure to write the revision or audit rolls back the associated change. | Concurrency and transaction tests |
+| F04-M07 | The admin can review, cancel and confirm an action using keyboard controls at mobile width. A refresh shows the persisted outcome. | Hebrew RTL browser test |
+
+Local verification on 2026-12-03 passed the authorization, transaction, and supplier browser checks.
+The Chromium 320px keyboard journey verified cancellation and archival after reload. Public conflict
+resolution uses a signed proof issued for a previously displayed edit version. Hidden or archived
+snapshots are excluded from automatic merging. Live verification is pending.

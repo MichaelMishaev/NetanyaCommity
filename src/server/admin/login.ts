@@ -1,4 +1,4 @@
-import { rateLimit } from '../rate-limit';
+import { rateLimitLogin } from '../rate-limit';
 import type { AdminConfig } from './config';
 import { verifyPassword } from './password';
 import { createSessionToken, SESSION_MS } from './session';
@@ -46,9 +46,9 @@ export async function attemptLogin(input: {
   const { password, clientKey, nowMs, config } = input;
   if (!config) return { kind: 'unconfigured' };
   // Room first, so an attempt that is never checked does not count against the address. Then count it. Both
-  // before any await, so attempts sent at once cannot all pass. Its own key: not the vendor writes'.
+  // before any await, so attempts sent at once cannot all pass.
   if (queueIsFull()) return { kind: 'rate_limited' };
-  if (!rateLimit(`login:${clientKey}`, nowMs, LOGIN_MAX_ATTEMPTS)) return { kind: 'rate_limited' };
+  if (!rateLimitLogin(clientKey, nowMs, LOGIN_MAX_ATTEMPTS)) return { kind: 'rate_limited' };
   if (!(await inSlot(() => verifyPassword(password, config.passwordHash)))) return { kind: 'wrong' };
   return { kind: 'ok', token: createSessionToken(config, nowMs), expiresAtMs: nowMs + SESSION_MS };
 }

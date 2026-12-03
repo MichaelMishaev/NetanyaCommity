@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { formatDateTimeIL } from '@/lib/datetime';
 import { summarizeRevision, type FieldChange } from '@/lib/revision-diff';
 import { suppliers as t } from '@/locales/he/suppliers';
@@ -12,7 +13,13 @@ const hairline =
  * creation, "נוסף לרשימה" with its values. The date, time and editor follow as a footnote (UX-S6).
  * `role="list"` keeps the list semantics Safari drops from an unstyled list.
  */
-export function SupplierHistory({ revisions }: { revisions: SupplierRevision[] }) {
+export function SupplierHistory({
+  revisions,
+  controls,
+}: {
+  revisions: SupplierRevision[];
+  controls?: (revision: SupplierRevision) => ReactNode;
+}) {
   return (
     <ol role="list" className="list-none">
       {revisions.map((revision, index) => {
@@ -34,18 +41,21 @@ export function SupplierHistory({ revisions }: { revisions: SupplierRevision[] }
                   ))}
                 </ul>
               </>
-            ) : (
+            ) : summary.changes.length ? (
               <ul role="list" className="list-none">
                 {summary.changes.map((change) => (
                   <ChangeLine key={change.field} change={change} />
                 ))}
               </ul>
+            ) : (
+              <p className="text-body">{t.history.noFieldChanges}</p>
             )}
             <p className="text-footnote text-label-3">
               {formatDateTimeIL(revision.createdAt)}
               {t.history.metaSeparator}
               <bdi>{revision.editorName ?? t.history.anonymous}</bdi>
             </p>
+            {controls?.(revision)}
           </li>
         );
       })}

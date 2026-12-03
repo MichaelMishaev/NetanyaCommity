@@ -1,4 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
+import { asc, eq } from 'drizzle-orm';
+import { createDb } from '@/db/client';
+import { supplierRevision } from '@/db/schema';
+import { assertE2eDatabaseUrl, e2eDatabaseUrl } from './env';
 import { FULL_VENDOR, LONG_VENDOR_NAME } from './fixtures/seed-data';
 import { expectNoHorizontalOverflow, uniqueVendorName, vendorIdFromUrl } from './helpers';
 
@@ -36,8 +40,25 @@ async function openEdit(page: Page, id: string, name: string): Promise<void> {
   await expect(page.locator('main').getByText(name, { exact: true })).toBeVisible();
 }
 
-/** The entries of the change history on the vendor page, newest first (one per version). */
-const historyEntries = (page: Page) => page.locator('#history ol > li');
+/** Public saves retain revisions in the isolated test database, ordered from creation to the latest edit. */
+async function readRevisions(id: string) {
+  const url = e2eDatabaseUrl();
+  assertE2eDatabaseUrl(url);
+  const { db, close } = createDb(url);
+  try {
+    return await db.select({
+      revision: supplierRevision.revision,
+      action: supplierRevision.action,
+      address: supplierRevision.address,
+      phone: supplierRevision.phone,
+      editorName: supplierRevision.editorName,
+    }).from(supplierRevision)
+      .where(eq(supplierRevision.supplierId, id))
+      .orderBy(asc(supplierRevision.revision));
+  } finally {
+    await close();
+  }
+}
 
 /** The vendor page's contact details (the address and the phone link). */
 const contactDetails = (page: Page) => page.locator('main dl');
@@ -63,7 +84,7 @@ test.describe('vendors: long names and missing values (Review Focus 5)', () => {
     await page.goto('/suppliers');
     await page.getByRole('link').filter({ hasText: LONG_VENDOR_NAME }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText(LONG_VENDOR_NAME);
-    await expect(page.getByRole('heading', { level: 2, name: 'היסטוריית שינויים' })).toBeVisible();
+    await expect(page.locator('#history')).toHaveCount(0);
     await expectNoHorizontalOverflow(page);
 
     await page.getByRole('link', { name: 'עריכה', exact: true }).click();
@@ -74,9 +95,9 @@ test.describe('vendors: long names and missing values (Review Focus 5)', () => {
 });
 
 test.describe('vendors: add', () => {
-  test('adds a vendor and shows the formatted phone, "הספק נוסף" and the creation in the history', async ({ page }, testInfo) => {
+  test('adds a vendor, shows the formatted phone and confirmation, and records a private creation revision', async ({ page }, testInfo) => {
     const name = uniqueVendorName(testInfo, 'ספק חדש');
-    await createVendor(page, { name, phone: '0533202289' });
+    const id = await createVendor(page, { name, phone: '0533202289' });
 
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
     await expect(page.locator('[dir="ltr"]').filter({ hasText: '053-3202289' }).first()).toBeVisible();
@@ -84,13 +105,10 @@ test.describe('vendors: add', () => {
     await expect(notice).toBeVisible();
     // Focus moves to the notice, so a screen reader reads it (UX-P3).
     await expect(notice).toBeFocused();
-    await expect(page.getByRole('heading', { level: 2, name: 'היסטוריית שינויים' })).toBeVisible();
-    await expect(historyEntries(page)).toHaveCount(1);
-    await expect(historyEntries(page).first()).toContainText('נוסף לרשימה');
-    await expect(historyEntries(page).first()).not.toContainText('←');
-    // When it last changed, under the contact card, linking to the history (UX-S7).
-    const lastUpdated = page.getByRole('link', { name: /^עודכן לאחרונה \d{2}\.\d{2}\.\d{4}, \d{2}:\d{2} · ללא שם$/ });
-    await expect(lastUpdated).toHaveAttribute('href', '#history');
+    await expect(page.locator('#history')).toHaveCount(0);
+    expect(await readRevisions(id)).toEqual([
+      { revision: 1, action: 'create', address: null, phone: '053-3202289', editorName: null },
+    ]);
     await expectNoHorizontalOverflow(page);
   });
 
@@ -123,13 +141,13 @@ test.describe('vendors: add', () => {
 });
 
 test.describe('vendors: the form says what is public and optional (UX-M2, UX-S3)', () => {
-  test('labels the vendor’s fields apart from the visitor’s name, and says the name is public', async ({ page }) => {
+  test('labels the vendor’s fields apart from the visitor’s name, and explains who can see the name', async ({ page }) => {
     await page.goto('/suppliers/new');
     for (const label of [...Object.values(LABELS), 'השם שלך (לא חובה)']) {
       await expect(page.getByLabel(label, { exact: true })).toBeVisible();
     }
     await expect(page.getByLabel('השם שלך (לא חובה)', { exact: true })).toHaveAccessibleDescription(
-      'יוצג לכולם בהיסטוריית השינויים. אפשר להשאיר ריק או לכתוב שם פרטי בלבד.',
+      'יוצג למנהלים בלבד בהיסטוריית השינויים. אפשר להשאיר ריק או לכתוב שם פרטי בלבד.',
     );
     await expect(page.getByText('השינוי יופיע מיד באתר ויישמר בהיסטוריה.')).toBeVisible();
   });
@@ -157,20 +175,43 @@ test.describe('vendors: a way back at the top of the sub-pages (UX-S8)', () => {
 });
 
 test.describe('vendors: edit', () => {
-  test('editing the address adds a second history entry with the before and after', async ({ page }, testInfo) => {
+  test('editing preserves the private revision and serves current details in public HTML', async ({ page, request }, testInfo) => {
     const name = uniqueVendorName(testInfo, 'ספק עריכה');
     const oldAddress = 'רחוב הישן 1';
     const newAddress = 'רחוב החדש 2';
     const id = await createVendor(page, { name, address: oldAddress });
 
     await openEdit(page, id, name);
+    const editorName = 'עורך בדיקה פרטי';
     await fillVendorForm(page, { address: newAddress });
+    await page.getByLabel('השם שלך (לא חובה)', { exact: true }).fill(editorName);
     await submitEdit(page);
 
     await page.waitForURL(/\?saved=1/);
     await expect(page.getByRole('status').filter({ hasText: 'השינוי נשמר' })).toBeVisible();
-    await expect(historyEntries(page)).toHaveCount(2);
-    await expect(historyEntries(page).first()).toContainText(`כתובת: ${oldAddress} ← ${newAddress}`);
+    await expect(contactDetails(page)).toContainText(newAddress);
+    await expect(page.getByRole('link', { name: 'עריכה', exact: true })).toHaveAttribute('href', `/suppliers/${id}/edit`);
+    expect(await readRevisions(id)).toEqual([
+      { revision: 1, action: 'create', address: oldAddress, phone: null, editorName: null },
+      { revision: 2, action: 'update', address: newAddress, phone: null, editorName },
+    ]);
+
+    for (const path of ['/suppliers', `/suppliers/${id}`]) {
+      const response = await request.get(path);
+      expect(response.status()).toBe(200);
+      const markup = await response.text();
+      expect(markup).toContain(newAddress);
+      expect.soft(markup.includes(oldAddress), `past address in ${path}`).toBe(false);
+      expect.soft(markup.includes(editorName), `editor name in ${path}`).toBe(false);
+    }
+
+    const adminPage = await request.get(`/admin/suppliers/${id}`, { maxRedirects: 0 });
+    expect(adminPage.status()).toBe(307);
+    const redirect = adminPage.headers().location;
+    expect(new URL(redirect ?? '', adminPage.url()).pathname).toBe('/admin/login');
+    const deniedMarkup = await adminPage.text();
+    expect(deniedMarkup).not.toContain(oldAddress);
+    expect(deniedMarkup).not.toContain(editorName);
   });
 
   test('saving without a change says so and adds no history entry', async ({ page }, testInfo) => {
@@ -182,8 +223,125 @@ test.describe('vendors: edit', () => {
 
     await page.waitForURL(/\?unchanged=1/);
     await expect(page.getByRole('status').filter({ hasText: 'לא שונה דבר' })).toBeVisible();
-    await expect(historyEntries(page)).toHaveCount(1);
+    expect(await readRevisions(id)).toHaveLength(1);
   });
+});
+
+test('the admin can review private history and replace a hidden current revision', async ({ page, browserName, request }, testInfo) => {
+  test.skip(browserName === 'webkit', 'WebKit refuses a Secure cookie on http://localhost');
+
+  const name = uniqueVendorName(testInfo, 'ספק היסטוריה פרטית');
+  const previousAddress = 'כתובת קודמת 47';
+  const currentAddress = 'כתובת עדכנית 48';
+  const editorName = 'עורך פרטי לבדיקת מנהל';
+  const id = await createVendor(page, { name, address: previousAddress });
+
+  await openEdit(page, id, name);
+  await fillVendorForm(page, { address: currentAddress });
+  await page.getByLabel('השם שלך (לא חובה)', { exact: true }).fill(editorName);
+  await submitEdit(page);
+  await page.waitForURL(/\?saved=1/);
+
+  await page.goto('/admin/login');
+  await page.getByLabel('סיסמה', { exact: true }).fill('e2e-synthetic-password-1');
+  await page.getByRole('button', { name: 'כניסה', exact: true }).click();
+  await page.waitForURL(/\/admin$/);
+
+  await page.goto(`/admin/suppliers/${id}`);
+  const history = page.getByRole('region', { name: 'היסטוריית שינויים' });
+  await expect(history).toContainText(previousAddress);
+  await expect(history).toContainText(currentAddress);
+  await expect(history).toContainText(editorName);
+
+  // Only the current revision must be replaced or archived when it is hidden.
+  const currentRevisionControls = history.locator('details').filter({
+    has: page.locator('select[name="replacement"]'),
+  });
+  await currentRevisionControls.getByText('הסתרת גרסה', { exact: true }).click();
+  await currentRevisionControls.getByLabel('מה יוצג במקום הגרסה הנוכחית?').selectOption({ label: 'גרסה 1' });
+  await currentRevisionControls.getByLabel('סיבה לפעולה').fill('תיקון כתובת שהוזנה בטעות');
+  await currentRevisionControls.getByRole('button', { name: 'אישור הסתרה', exact: true }).click();
+
+  await expect(page.getByRole('status')).toHaveText('הפעולה נשמרה.');
+  await expect(history.getByText('גרסה מוסתרת', { exact: true })).toBeVisible();
+  await expect(history).toContainText(currentAddress);
+  expect((await readRevisions(id)).map(({ revision, address }) => [revision, address])).toEqual([
+    [1, previousAddress],
+    [2, currentAddress],
+    [3, previousAddress],
+  ]);
+
+  for (const path of ['/suppliers', `/suppliers/${id}`]) {
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    const publicMarkup = await response.text();
+    expect(publicMarkup).toContain(previousAddress);
+    expect(publicMarkup).not.toContain(currentAddress);
+    expect(publicMarkup).not.toContain(editorName);
+  }
+});
+
+test('keyboard archive confirmation persists and takes the vendor off public routes', async ({ browser, browserName, page, request }, testInfo) => {
+  test.skip(browserName === 'webkit', 'WebKit refuses a Secure cookie on http://localhost');
+
+  const name = uniqueVendorName(testInfo, 'ספק לבדיקת ארכיון');
+  const address = 'כתובת לבדיקת ארכיון 62';
+  const id = await createVendor(page, { name, address });
+
+  await page.goto('/admin/login');
+  await page.getByLabel('סיסמה', { exact: true }).fill('e2e-synthetic-password-1');
+  await page.getByRole('button', { name: 'כניסה', exact: true }).click();
+  await page.waitForURL(/\/admin$/);
+
+  await page.goto(`/admin/suppliers/${id}`);
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expectNoHorizontalOverflow(page);
+  const archive = page.locator('details').filter({ has: page.locator('summary').filter({ hasText: /^העברה לארכיון$/ }) });
+  const review = archive.locator('summary');
+  const reason = archive.getByLabel('סיבה לפעולה');
+  const confirm = archive.getByRole('button', { name: 'אישור העברה לארכיון', exact: true });
+
+  await review.press('Enter');
+  await expect(reason).toBeVisible();
+  await expect(confirm).toBeVisible();
+  await reason.focus();
+  await page.keyboard.insertText('סיבת בדיקה שלא תישמר');
+  await review.press('Enter');
+  await expect(reason).toBeHidden();
+  expect(await readRevisions(id)).toHaveLength(1);
+  const stillPublic = await request.get(`/suppliers/${id}`);
+  expect(stillPublic.status()).toBe(200);
+  expect(await stillPublic.text()).toContain(address);
+
+  await review.press('Enter');
+  await reason.fill('הספק הפסיק לתת שירות');
+  await confirm.press('Enter');
+  await expect(page.getByRole('status')).toHaveText('הפעולה נשמרה.');
+  await page.reload();
+  await expect(page.locator('main').getByText('בארכיון', { exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'היסטוריית שינויים' })).toContainText(address);
+  expect(await readRevisions(id)).toHaveLength(2);
+
+  const publicList = await request.get('/suppliers');
+  expect(publicList.status()).toBe(200);
+  expect(await publicList.text()).not.toContain(name);
+  for (const path of [`/suppliers/${id}`, `/suppliers/${id}/edit`]) {
+    const response = await request.get(path);
+    expect(response.status()).toBe(404);
+    expect(await response.text()).not.toContain(address);
+  }
+
+  const visitor = await browser.newContext({ baseURL: testInfo.project.use.baseURL ?? 'http://localhost:3100' });
+  try {
+    const duplicate = await visitor.newPage();
+    await duplicate.goto('/suppliers/new');
+    await fillVendorForm(duplicate, { name });
+    await submitNew(duplicate);
+    await expect(duplicate.getByText('ספק בשם הזה כבר קיים', { exact: true })).toBeVisible();
+    await expect(duplicate.getByRole('link', { name: 'לספק הקיים', exact: true })).toHaveCount(0);
+  } finally {
+    await visitor.close();
+  }
 });
 
 test.describe('vendors: two visitors editing at once (Review Focus 3)', () => {
@@ -199,7 +357,7 @@ test.describe('vendors: two visitors editing at once (Review Focus 3)', () => {
     await fillVendorForm(first, { address: 'רחוב הראשון 2' });
     await submitEdit(first);
     await first.waitForURL(/\/suppliers\/[^/]+\?saved=1/);
-    await expect(historyEntries(first)).toHaveCount(2);
+    expect(await readRevisions(id)).toHaveLength(2);
 
     await fillVendorForm(second, { address: 'רחוב השני 3' });
     await submitEdit(second);
@@ -216,11 +374,10 @@ test.describe('vendors: two visitors editing at once (Review Focus 3)', () => {
     await second.waitForURL(/\/suppliers\/[^/]+\?saved=1/);
     expect(vendorIdFromUrl(second.url())).toBe(id);
 
-    await expect(historyEntries(second)).toHaveCount(3);
     await expect(contactDetails(second)).toContainText('רחוב השני 3');
-    const main = second.locator('main');
-    await expect(main).toContainText('רחוב המקור 1 ← רחוב הראשון 2');
-    await expect(main).toContainText('רחוב הראשון 2 ← רחוב השני 3');
+    expect((await readRevisions(id)).map(({ address }) => address)).toEqual([
+      'רחוב המקור 1', 'רחוב הראשון 2', 'רחוב השני 3',
+    ]);
     await second.close();
   });
 });
@@ -258,10 +415,11 @@ test.describe('vendors: "שמירה בכל זאת" keeps what the other visitor 
     const details = contactDetails(b);
     await expect(details).toContainText('רחוב של ב 5');
     await expect(details.getByRole('link', { name: '053-1234567' })).toBeVisible();
-    await expect(historyEntries(b)).toHaveCount(3);
-    // B's save changed only the address: A's phone was not reverted.
-    await expect(historyEntries(b).first()).toContainText('כתובת: רחוב המקור 1 ← רחוב של ב 5');
-    await expect(historyEntries(b).first()).not.toContainText('טלפון');
+    expect((await readRevisions(id)).map(({ address, phone }) => [address, phone])).toEqual([
+      ['רחוב המקור 1', '09-1234567'],
+      ['רחוב המקור 1', '053-1234567'],
+      ['רחוב של ב 5', '053-1234567'],
+    ]);
     await b.close();
   });
 
@@ -324,8 +482,9 @@ test.describe('vendors: the version a visitor started from survives a rejected s
     await fillVendorForm(second, { phone: '09-1234567' });
     await submitEdit(second);
     await second.waitForURL(/\/suppliers\/[^/]+\?saved=1/);
-    await expect(historyEntries(second)).toHaveCount(3);
-    await expect(second.locator('main')).toContainText('רחוב הראשון 2 ← רחוב השני 3');
+    expect((await readRevisions(id)).map(({ address }) => address)).toEqual([
+      'רחוב המקור 1', 'רחוב הראשון 2', 'רחוב השני 3',
+    ]);
     await second.close();
   });
 
