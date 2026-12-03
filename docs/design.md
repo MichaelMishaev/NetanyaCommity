@@ -4,7 +4,10 @@ The specification of the platform's interface. The look was approved by the owne
 (`decision.md` D-006).
 
 - **Reference build:** [`uiux/mockups/design-c-ios27.html`](uiux/mockups/design-c-ios27.html). If a value here
-  disagrees with the mock, the mock is what was approved: fix this file.
+  disagrees with the mock, the mock is what was approved: fix this file. The mock was redrawn on 2026-12-03 for D-019 and
+  D-020 (masthead, leadership card, "מהכיתה ועד העיר", bylaws card, vendors card, motion); those parts wait for the
+  owner's approval, the rest is as approved in D-006. The bylaws page (`/bylaws`) has no mock: the app is its
+  reference.
 - **Source of the look:** iOS 27, after the
   [MacStories iOS and iPadOS 27 review](https://www.macstories.net/stories/ios-and-ipados-27-review/2/).
   It is a web approximation, not Apple's material.
@@ -19,7 +22,9 @@ The specification of the platform's interface. The look was approved by the owne
 2. **Phone first, Hebrew first.** Design at 320px in RTL, then add wider breakpoints.
 3. **Nothing hidden or sideways.** No horizontal scrolling; no action that needs a swipe, drag or hover.
 4. **Say the state.** Loading, empty, error and past-year views are designed. Missing data says it is missing.
-5. **One action colour.** Teal means "you can act here". Other colours mark categories and status.
+5. **One action colour.** Blue (`tint`, the deep version of the logo's blue figure, D-023) on a control means "you can act here". Other colours mark categories and status.
+   The home's colour comes from the logo's palette, as decoration and soft fills (D-022); the vendors card is the
+   page's one solid surface, in the action colour.
 
 ## 2. Colour
 
@@ -35,9 +40,9 @@ Components use token names, never raw values (D-004). Light mode only.
 | `separator` | `rgb(60 60 67 / .2)` | hairlines | |
 | `fill` | `rgb(118 118 128 / .12)` | gray buttons, chips, segmented track | |
 | `fill-2` | `rgb(118 118 128 / .08)` | date tile | |
-| `tint` | `#027a78` | primary button, progress, current step | 5.2 / 4.6 |
-| `tint-ink` | `#016462` | links, text buttons, selected tab | 7.0 / 6.3 |
-| `tint-soft` | `#e0f0ef` | highlighted row | |
+| `tint` | `#0a6f96` | primary button, progress, current step | 5.6 / 5.1 |
+| `tint-ink` | `#084f6d` | links, text buttons, selected tab | 8.9 / 8.0 |
+| `tint-soft` | `#dff0f8` | highlighted row | |
 
 **Status.** Always words, with an icon where space allows; never colour alone.
 
@@ -53,13 +58,38 @@ Components use token names, never raw values (D-004). Light mode only.
 
 | Category | List icon square | Topic circle: background / icon |
 | --- | --- | --- |
-| Schools | `#027a78` | `#d7eeed` / `#016462` |
+| Schools | `#0a6f96` | `#d6ecf6` / `#084f6d` |
 | Events | `#c4000b` | `#fff0b8` / `#6b4c00` |
 | Purchases | `#a14a00` | `#fde0e2` / `#a4000a` |
 | Documents | `#3d6300` | `#e3f2cf` / `#3d6300` |
 | Suppliers | | `#fbe6d2` / `#8a3f00` |
 
-Avatars are initials in white on `#027a78`, `#a14a00`, `#047a1a` or `#c4000b`. No photos of people.
+Avatars are monograms on the logo's colours (D-022): the ink of a hue on its soft fill with a rim, taking the
+six hues in turn down a list; the colour only tells neighbours apart. The first member of a committee is white on
+`tint` inside a white ring and the logo's yellow ring. No photos of people.
+
+**The logo's palette (D-022).** The owner asked for "colors similar to logo" in place of D-019's deep teal, then found green dominating (D-023): the action colour moved from teal to blue,
+the title went black, and green and lime stay only in small accents. The
+bright colour is decoration only (arcs, ribbon, rims); text goes on the soft fill, in the ink of the same hue or in
+`label`.
+
+| Hue | Bright | Soft / ink | Ink on soft | From the logo |
+| --- | --- | --- | --- | --- |
+| `sky` | `#14b1cc` | `#dcf3f8` / `#06586a` | 7.0 | first figure |
+| `leaf` | `#12a52b` | `#ddf3e1` / `#0a5c18` | 7.0 | second figure |
+| `lime` | `#b4d512` | `#eff7cf` / `#445200` | 7.7 | third figure |
+| `sun` | `#fdd30a` | `#fff4bf` / `#6b4c00` | 7.1 | fourth figure and the ring |
+| `amber` | `#f6860f` | `#fde8d2` / `#8a3f00` | 6.3 | fifth figure |
+| `coral` | `#ee1c25` | `#fde2e3` / `#a4000a` | 6.7 | the waves and "נתניה" |
+
+- **Masthead:** white. In its end corner, the five bright hues as concentric arcs, centred on the corner, over a
+  faint `hero-glow` (`rgb(253 206 3 / .30)`); the same five as a 60×4px ribbon. No text reaches the arcs: 84px
+  radius on phones, 140px from 768px. Title in `label` (D-023); in the organisation line the organisation is
+  `tint-ink` and the city is `events` red (6.3).
+- **Where the hues go:** topic shortcuts (sky, sun, amber), the four number tiles (sky, sun, amber, coral), and, as
+  small accents, the monograms and the five ladder nodes in the logo's order. No large surface is green or lime (D-023).
+- **Vendors card:** `tint` to `tint-deep`, with `ring-dark` (`rgb(3 40 60 / .30)`) rings, darker than the surface so
+  text over a ring gains contrast. White 5.6 to 7.1; `on-tint-2` (`#e3f2fa`) 4.9 or better.
 
 **Top wash.** Three soft radial gradients behind the first 460px of the page, full width:
 teal `rgb(1 164 174 / .28)`, yellow `rgb(253 206 3 / .30)`, green `rgb(5 168 34 / .10)`.
@@ -84,6 +114,7 @@ Check wrapping and widths with both: the two fonts differ most on digits and Lat
 
 | Style | Size, weight | Use |
 | --- | --- | --- |
+| Display | 44px, 700, line 1.1 | the home's title from 768px |
 | Large title | 34px, 700, line 1.15 | page title |
 | Section title | 22px, 700 | above each list; sheet title |
 | Headline | 20px, 700 | item name inside a card |
@@ -99,15 +130,20 @@ Sizes are in `rem` so the reader's text size applies. Line height 1.45; Hebrew p
 
 - Page gutter 16px (24px from 1024px). 22px between sections.
 - Column width: 440px on phones, 720px from 768px, 1040px from 1024px.
-- From 1024px, two columns that still read in page order: page head and "needs attention" span both; schools,
-  purchase and bylaws in the first column; events and the suppliers button in the second.
-  **While sections have no data (D-018):** the page head spans both; the leadership is the first column; the
-  suppliers button and the "בקרוב באתר" card are the second. Each column is its own flex stack, so neither leaves
-  a hole.
-- **Radii:** card 26; buttons, chips and capsules fully round; tab bar 34; menu 34; search sheet 38; date tile
-  14; icon square 9.
+- From 1024px, two columns that still read in page order: page head spans both; leadership, events (D-028),
+  "מהכיתה ועד העיר" and schools in the first column; the purchase, bylaws and suppliers button in the second.
+  **While sections have no data (D-018, D-020):** the page head spans both; the leadership and "מהכיתה ועד העיר"
+  are the first column (the people); the bylaws, the suppliers button and the "בקרוב באתר" card are the second
+  (the documents). Each column is its own flex stack, so neither leaves a hole.
+- **Bylaws page:** one reading column, 720px at most from 1024px, so a line of legal text stays readable.
+- **Radii:** card 26; masthead 34; topic shortcut 20; buttons, chips and capsules fully round; tab bar 34;
+  menu 34; search sheet 38; date tile 14; icon square 9.
+- **Masthead (D-019):** up to 440px wide it runs edge to edge and slides under the top bar (64px plus the safe
+  area), with only its lower corners rounded; wider, it is a card below the top bar. With large text on a narrow
+  screen it stays below the bar. The shortcuts hang 28px below its lower edge.
 - **Sizes:** touch targets at least 44px; list row at least 60px; primary button 50px; icon square 32px;
-  avatar 40px; topic circle 52px; date tile 52px wide. Purchase step bar 4px high, quantity bar 10px, so the two
+  avatar 40px (56px for a committee's first member); topic shortcut 56px or taller; ladder node 36px; number tile
+  radius 14; date tile 52px wide. Purchase step bar 4px high, quantity bar 10px, so the two
   never read as the same thing.
 - Top bar and tab bar are sticky. Reserve scroll padding (76px plus safe area at the top, 104px at the bottom)
   so a focused control is never hidden.
@@ -132,6 +168,7 @@ Sizes are in `rem` so the reader's text size applies. Line height 1.45; Hebrew p
 | Top bar controls, year button, tab bar | `--glass-a` .66 (user range .54 to .94) | 40px |
 | Menus | .84 | 40px |
 | Search sheet | .86 | 44px |
+| Install sheet (D-021) | .86 (`--glass-sheet-a`) | 40px |
 | Fade under the top bar once scrolled | page colour .94 to 0 | 14px |
 
 - Glass is used on the surfaces above and nowhere else.
@@ -142,11 +179,30 @@ Sizes are in `rem` so the reader's text size applies. Line height 1.45; Hebrew p
 
 ## 6. Motion
 
-- Spring `cubic-bezier(.34, 1.28, .64, 1)`; sheet `cubic-bezier(.32, .72, 0, 1)`.
+- Spring `cubic-bezier(.34, 1.28, .64, 1)`; sheet `cubic-bezier(.32, .72, 0, 1)`; swell `cubic-bezier(.77, 0, .175, 1)`.
 - Press: scale .93 (.975 for large buttons) in 80ms, release over .4s. List rows tint instead.
 - Selected-tab pill .5s; segmented thumb .45s; menu .38s growing from .45 with a .18s fade; sheet .46s; row
   highlight .35s.
-- Animate only `transform` and `opacity` (D-004).
+- Animate only `transform` (including `translate` and `scale`) and `opacity` (D-004).
+- **Home (D-019), all in CSS:**
+  - *On load, once:* the masthead's ribbon, organisation line, title, lead and shortcuts rise 16px and fade in,
+    70ms apart, .72s each; the arcs open ring by ring from .72 over 1.2s, innermost first, 90ms apart. The cards
+    below follow in the same order. The vendors card only fades: a layout test measures where it sits.
+  - *Always (D-024):* every 6s a swell runs outward through the masthead's arcs: each ring grows to 1.06 and settles
+    (swell curve, .72s up, 1.08s back), 140ms after the ring inside it. The first starts 1.4s after load. At 1.06 a
+    ring still stops short of the next, and the arcs and the logo mark are the only things on the page that keep moving.
+  - *The logo mark (D-026), every page:* on load its figures and waves unfold in turn. Then, on the arcs' 6s beat,
+    each figure leans out to 1.12 from where they meet, in its arc's order, and the waves sway. It stops under a
+    pointer or focus. With the arcs, it is the only thing that keeps moving.
+  - *While scrolling:* each list row rises as it enters, finishing 140px above the screen's bottom edge, clear of
+    the tab bar; the bylaws' number tiles do the same. The line of "מהכיתה ועד העיר" draws downward rung by rung.
+    The masthead's rings drift up as it leaves; the vendors card's rings grow as it crosses.
+  - Keyframes name the hidden state only, so the resting state is the finished one. With reduced motion, in print,
+    without scroll timelines (Firefox) or without JavaScript, everything is simply there.
+  - **No scroll-linked light behind text.** A band tied to scrolling can stop behind a line and lowers its
+    contrast for as long as it rests (measured: 3.97:1 on the vendors card). Scroll-linked decoration must be
+    darker than the surface.
+  - A view timeline is inset by the page's `scroll-padding` unless told otherwise; the home sets `0px`.
 - A popup leaves the way it came.
 - Reduced motion: no animation or transition, no moving highlight, no pause button.
 - Anything that moves on its own can be paused, and stops on hover, focus and a hidden tab.
@@ -155,27 +211,30 @@ Sizes are in `rem` so the reader's text size applies. Line height 1.45; Hebrew p
 
 | Component | Anatomy | Behaviour |
 | --- | --- | --- |
-| Top bar | Logo in a round glass button at the start; one glass capsule at the end with notifications (number badge) and "⋯" | Clear at the top. After the large title scrolls away: fade, compact title and school year in the middle |
-| Page head | Large title, organisation line, year button (glass, up-down chevrons), short lead, topic shortcuts (circle icon and one or two words) | Shortcuts jump to their section and wrap |
+| Top bar | The logo's mark (figures and waves, no name: `public/logo-mark-layers.webp`) filling a 52px round glass button at the start (D-025), lightly moving (D-026); one glass capsule at the end with the download (install) icon and "⋯"; no notifications bell (D-026). In the app, on the home, the install capsule (D-021) sits at the end: drawn 32px tall with a 44px touch area (D-025), install icon in `tint-ink` and "התקנה" in 13px `label` | Clear at the top. After the large title scrolls away: fade, compact title and school year in the middle; the install capsule shrinks to a round icon. It shows only where the device can install the site and not inside the installed app |
+| Page head (masthead, D-019, D-022) | On a white surface with the logo's arcs in its end corner: the logo's ribbon, organisation line (organisation · city · school year, plain text; organisation blue, city red), large black title, short lead. On its lower edge, the topic shortcuts: soft logo-coloured controls with a white icon circle and one word (הנהגה, תקנון, ספקים) | Shortcuts jump to their section; three share a phone's width with the icon above the word, beside it from 768px, and stacked with large text on a narrow screen. The year button (glass, up-down chevrons) returns when the year is a menu |
+| Leadership (D-019) | Section title and count; one card. First member in the admin's order: 56px monogram, white on `tint` inside the logo's yellow ring, name as a headline, position in `tint-ink`, on a `tint-soft` band. Then the other members as tiles, two to a row, with hairlines between them: name, then position, no monogram, so the name has the tile's whole width. A long name or position wraps; it is never cut or truncated. When the count leaves the last tile alone, it takes the whole row | Rows are not links. Tiles keep the section short (about a quarter shorter than one row per member) while every full name stays visible. The order is the admin's; the page does not name a chairperson beyond the position text |
 | Section | Title on the grey page, optional count, optional "all" link at the end; white card below | |
 | List row | Icon square or avatar, title, detail, chevron | The whole row is the link. Hairline between rows, inset past the icon |
-| Needs attention | List rows, nearest date first; red count | Not shown until events or purchases exist (D-018) |
 | Schools and chairpersons | Initials avatar, school, "יו״ר הוועד: …"; footer with pause and "all schools" | A soft highlight moves down the list every 3.2s. Placeholder until the real animation is designed (D-008) |
 | Events | Segmented "קרובים / קודמים"; type chips with counts; result line; date header; event rows | Chips wrap. A chosen type offers its own calendar (F07). Home shows up to 3 |
 | Event row | Date tile (month in red, day), type, title, one line with time and place (`19:00 · place`), status pills | |
 | Open purchase | Stage pill ("שלב 2 מתוך 6"), name, deadline, six-part step bar and next step, quantity bar, schools joined, price rows, primary button, one-line note | Estimated and negotiated prices are separate rows |
-| Bylaws | One row with the publisher named | |
-| Suppliers button | Full-width teal capsule with icon, name and one line | |
+| "מהכיתה ועד העיר" (D-020) | Section title; one card: a line saying it is a summary, then an ordered ladder of the five institutions. Each rung: a 36px numbered node, the name, a chip for where it sits (בכיתה, בבית הספר, בעיר), one line. The nodes take the logo's five colours in its order, and the last has the monogram's yellow ring. Under a hairline, links to the two chapters it summarises | The joining line draws as the reader scrolls. The numbers are decoration: the list is an `ol` |
+| Bylaws on the home (D-020) | Section title with "התקנון המלא" at its end; one card: documents square, the document's name and whose it is; "התקנון במספרים", four tiles in the logo's colours (large figure, one line) and the chapters they come from; "פרקי התקנון", a 60px row per chapter (numbered square, title, number of clauses, chevron); under a hairline, where the copy came from and the link to the original PDF | A chapter row opens `/bylaws` at that chapter. The link to the original leaves the site: new tab, external icon, announced |
+| Bylaws page (D-020) | Back button to the home; the document's name as the title and whose it is; a wrapping row of gray chips, one per chapter; a section and card per chapter with its clauses (teal marker column, 17px text, line 1.6, sub-clauses nested); a note that this is a copy, then the original PDF (gray button) and the source page | Chips jump to their chapter. Markers follow the page's direction. No tab is marked current |
+| Suppliers button (D-019) | Full-width card (radius 26) in the action colour, with darker rings in its end corner: icon in a white circle, name as a headline, one line, round chevron | The chevron nudges forward on hover |
 | "בקרוב באתר" card (D-018) | Section title, one card, a 60px row per topic without data: icon square in the topic's colour, title, one line, no chevron | Keeps the topic's id (`schools`, `events`, `bylaws`, purchase) so old links land; a row becomes its real section once data exists |
-| Back button (sub-pages) | Round glass button at the top bar's start, same size as the logo button, chevron toward the start | Named by its destination ("ספקים"); on vendor sub-pages only |
+| Back button (sub-pages) | 44px round glass button at the top bar's start, chevron toward the start | Named by its destination ("ספקים" on vendor sub-pages, "בית" on the bylaws page) |
 | Tab bar | Floating glass capsule: בית, בתי ספר, אירועים, ספקים, חיפוש. Filled 24px icons, 12px labels | A pill sits behind the section being read and slides between tabs (`aria-current`) |
 | Menu | 272px glass panel; "⋯" has three quick actions (ועדים ובחירות, מסמכים, לוח בקרה) then רכישות קבוצתיות and כניסת מנהלים; the year menu has a checkmark. As in iOS 27, rows of one group have no hairline between them; a hairline only separates groups | Grows from the control that opened it, stays on screen, flips above if needed. Focus starts on the chosen year or the first row, never on the panel |
 | Search sheet | Grabber, title, close, search field with a 44px clear button, result count, result rows | Drag down to close, with button, outside tap and Esc as alternatives. Choosing a result moves focus to its section |
-| Buttons | Primary: teal capsule. Gray: `fill` with `tint-ink` text. Plain: `tint-ink` text | The label says what happens |
+| Install sheet (D-021, iPhone and iPad) | Glass sheet, 440px at most, over a `scrim`: grabber, title and round close, the app icon (the logo, rounded as iOS draws it) beside one line, a white card with three numbered steps (32px `tint-soft` number, text, the iOS symbol each step names), a footnote for links opened inside another app | Drag down, close button, outside tap and Esc close it; focus returns to the capsule. No motion with reduced motion |
+| Buttons | Primary: capsule in the action colour. Gray: `fill` with `tint-ink` text. Plain: `tint-ink` text | The label says what happens |
 
 ## 8. States and behaviour
 
-Every section that loads data (needs attention, schools, events, purchase) has all of these. A count shows only
+Every section that loads data (schools, events, purchase) has all of these. A count shows only
 while its list shows.
 
 | State | Shows |
@@ -203,6 +262,8 @@ while its list shows.
 - Search treats `'` and `׳`, and `"` and `״`, as the same.
 - The home shows representatives' names and positions only; contact details stay restricted (PRD §2). The home
   also shows the citywide leadership (names and positions) right after the intro (D-015).
+- The bylaws are shown as copied, straight quotes included; only the interface's own text uses `״` and `׳`
+  (D-020). A summary of the bylaws says it is a summary and links to the chapter.
 
 ## 10. Accessibility requirements
 
@@ -223,7 +284,7 @@ Not yet approved; confirm when the project is scaffolded.
 @theme {
   --color-page: #f2f2f7;      --color-card: #fff;
   --color-label: #1c1c1e;     --color-label-2: #48484a;   --color-label-3: #636366;
-  --color-tint: #027a78;      --color-tint-ink: #016462;  --color-tint-soft: #e0f0ef;
+  --color-tint: #0a6f96;      --color-tint-ink: #084f6d;  --color-tint-soft: #dff0f8;
   --color-separator: rgb(60 60 67 / .2);
   --color-fill: rgb(118 118 128 / .12);                   --color-fill-2: rgb(118 118 128 / .08);
   --color-ok: #17692a;        --color-ok-bg: #e1f5e6;     --color-warn: #6b4c00;   --color-warn-bg: #fff0b8;
@@ -264,6 +325,8 @@ const heebo = Heebo({ subsets: ['hebrew', 'latin'], variable: '--font-heebo', pr
 
 **Not verified**
 
+- The D-019 motion was seen in Chromium and in Playwright's WebKit with an iPhone profile, not in Safari on a real
+  iPhone. The home's entrance has not been measured for its effect on loading metrics.
 - Never tried on a real iPhone. Fonts were checked with a Safari-engine test browser and Chrome on one Mac.
   Blur was seen only in Chrome's engine. VoiceOver, the keyboard over the search
   sheet, scrolling smoothness and battery cost are untested.

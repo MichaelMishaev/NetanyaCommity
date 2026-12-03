@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Heebo } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { ServiceWorkerRegistration } from '@/components/common/ServiceWorkerRegistration';
 import { siteUrl } from '@/lib/site-url';
 import { common } from '@/locales/he/common';
 import './globals.css';
@@ -37,7 +38,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // data-scroll-behavior: in-page anchors scroll smoothly; route changes jump to the top at once.
     <html lang="he" dir="rtl" className={heebo.variable} data-scroll-behavior="smooth">
-      <body>{children}</body>
+      <body>
+        {children}
+        <ServiceWorkerRegistration />
+      </body>
     </html>
   );
 }

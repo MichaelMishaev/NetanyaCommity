@@ -16,3 +16,11 @@ export function formatDateTimeIL(date: Date): string {
   const parts = Object.fromEntries(FORMATTER.formatToParts(date).map((part) => [part.type, part.value]));
   return `${parts.day}.${parts.month}.${parts.year}, ${parts.hour}:${parts.minute}`;
 }
+
+// en-CA writes a date as YYYY-MM-DD.
+const ISO_DAY_IN_ISRAEL = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' });
+
+/** The date in Israel at this instant, `YYYY-MM-DD`. */
+export function todayInIsrael(now: Date): string {
+  return ISO_DAY_IN_ISRAEL.format(now);
+}

@@ -20,6 +20,7 @@
     "db:up": "docker compose up -d --wait",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env.local src/db/migrate-cli.ts",
+    "admin:hash": "tsx src/server/admin/hash-cli.ts",
     "db:seed": "tsx --env-file-if-exists=.env.local src/db/seed/run.ts",
     "ci": "eslint && tsc --noEmit && vitest run && next build"
   },

@@ -47,6 +47,7 @@ vendor-downloads/
 
 # Local tools
 .od/
+.playwright-mcp/
 .claude/settings.local.json
 
 # Next.js, TypeScript and agent scratch

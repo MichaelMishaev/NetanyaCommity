@@ -56,7 +56,7 @@ not yet committed. Earlier rows were committed on branch `docs/home-design` unle
 | Leadership section (citywide committee) | Built (first slice), real data from the database | `src/components/home/`, seed `src/db/seed/data.ts` (D-015) |
 | Step 1: schools and representatives, animated | Not started; shown as a row of the "בקרוב באתר" card (D-018) | `uiux/mockups/design-c-ios27.html` |
 | Step 2: events section | Not built; a row of the "בקרוב באתר" card (D-018) | `uiux/mockups/page-layers.html` |
-| Step 3: municipal committee bylaws | Not started; a row of the "בקרוב באתר" card (D-018) | none |
+| Step 3: municipal committee bylaws | Built 2026-12-03 (D-020): copied from beeri.online, shown on the home (`#bylaws`) and in full on `/bylaws`; with it, the summary section "מהכיתה ועד העיר" | `src/content/bylaws.ts`, `src/components/home/BylawsView.tsx`, `src/app/bylaws/` |
 | Step 4: vendors button | Built: button plus an open vendors list with history (D-016) | `src/app/suppliers/`, `src/server/suppliers/` |
 
 ## 4. To do, with when
@@ -66,7 +66,7 @@ Written down on the owner's instruction. None of these has been done.
 | When | To do |
 |---|---|
 | When building step 1 (schools and representatives) | Call Fable to design the animated schools and representatives feature: well designed, eye-catching (D-008). Give it the brief below. |
-| When creating step 3 (municipal committee bylaws) | Fetch the data from https://beeri.online/he/municipal-bylaws. |
+| ~~When creating step 3 (municipal committee bylaws)~~ | ~~Fetch the data from https://beeri.online/he/municipal-bylaws.~~ Done 2026-12-03 (D-020). |
 
 **Brief for Fable (step 1).** It replaces the placeholder highlight in `uiux/mockups/design-c-ios27.html`.
 
@@ -81,23 +81,24 @@ Written down on the owner's instruction. None of these has been done.
 
 ## 5. Decided
 
-- **Live data on the information home: yes** (owner, 2026-12-01; logged as D-003 in `decision.md`). Needs
-  attention, upcoming events and open purchases appear on the information home, as in layers 2, 3 and 4 of
-  `page-layers.html`.
+- **Live data on the information home: yes** (owner, 2026-12-01; logged as D-003 in `decision.md`). Upcoming
+  events and open purchases appear on the information home, as in layers 3 and 4 of `page-layers.html`. Its
+  layer 2, "needs attention", is dropped (owner, 2026-12-03; D-027).
 
 ## 6. Pending
 
 - `PRD.md` §4, F08 and §9 now describe this flow and D-003 (updated 2026-12-01), and `uiux/README.md` has the
   matching acceptance line. Nothing is implemented as code, so there is nothing else to add yet.
-- Placement of "needs attention" and "open purchases" relative to the four flow sections is not decided.
+- Placement of "open purchases" relative to the four flow sections is not decided.
   `page-layers.html` puts them before the topics.
 - ~~Representative names on the home (step 1) are visible to whoever can open the site while D-002 stands.
   Contact details stay restricted (PRD §2). Confirm that names alone may be shown.~~ Answered by D-014: names
   and positions are public information. Contact details stay restricted.
-- Bylaws (step 3): copy the data from beeri.online or keep it as a link, and who is named as publisher.
+- ~~Bylaws (step 3): copy the data from beeri.online or keep it as a link, and who is named as publisher.~~
+  Copied (D-020). The publisher wording shown is a proposal, still to confirm.
 - Reconcile `page-layers.html` with the flow above. The mock's order (intro, needs attention, events,
   purchases, topics, references, previous years, admin) differs from this flow (schools, events, bylaws,
-  vendors). Layers 2 to 4 stay, per the decision above.
+  vendors). Layers 3 and 4 stay, per the decision above; layer 2 is dropped (D-027).
 - Live data on the home is visible to whoever can open the site while D-002 (no user login) stands. The
   open questions in D-002 about who can read the site still need answers.
 
@@ -109,6 +110,18 @@ may be public.
 (section "הנהגת ההורים העירונית", right after the intro) and an open vendors list that anyone may edit, with
 history in the database. Sections without data yet show their designed empty states. The bylaws section shows
 an empty state until the beeri.online data is fetched (step 3).
+
+**Update 2026-12-03 (D-028).** Events now come right after the leadership, before the schools, and the admin
+enters them. Moved in the mock; not built in the app.
+
+**Update 2026-12-03 (D-029, D-030).** Built, not committed: the admin sign-in (`/admin`, no editing screens yet) and
+the retro design of `/bylaws`. Next: leadership and schools editing, events, protocols, then upload with Cloudflare
+and GPT.
+
+**Update 2026-12-03.** The admin can edit the citywide leadership (`/admin/leadership`). Built, not committed.
+
+**Update 2026-12-03 (step 1).** Schools and chairpersons are built: admin editing at `/admin/schools` and the animated
+home section (designed by Fable, D-008). Rows are not links yet. Not committed.
 
 ## 7. Format
 

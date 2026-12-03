@@ -38,4 +38,27 @@ export const common = {
   },
   /** Read before a section's count, so a screen reader hears "סה״כ 6". */
   countPrefix: 'סה״כ ',
+  /**
+   * Installing the site as an app (D-021). iPhone has no install dialog, so its steps describe the menu
+   * items instead of quoting them: their wording differs between iOS versions.
+   */
+  install: {
+    button: 'התקנה',
+    sheetTitle: 'התקנת האפליקציה',
+    sheetLead: 'מוסיפים את האתר למסך הבית, והוא נפתח כמו אפליקציה, עם הלוגו.',
+    steps: [
+      'לחצו על כפתור השיתוף. אם הוא לא מופיע, הוא בתפריט ⋯.',
+      'בחרו בהוספה למסך הבית. אם צריך, גללו מעט למטה.',
+      'אשרו את ההוספה.',
+    ],
+    inAppNote: 'הקישור נפתח בתוך אפליקציה אחרת? פתחו אותו קודם בספארי.',
+    close: 'סגירה',
+  },
+  /** The page the installed app shows when there is no connection (D-021). */
+  offline: {
+    pageTitle: 'אין חיבור · ועד ההורים',
+    title: 'אין חיבור לאינטרנט',
+    text: 'האתר מציג מידע עדכני, ולכן צריך חיבור. כשהחיבור יחזור, הדף ייטען מעצמו.',
+    logoAlt: 'ועד ההורים העירוני נתניה',
+  },
 } as const;

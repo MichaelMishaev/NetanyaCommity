@@ -30,7 +30,7 @@ function isField(value: unknown): value is (typeof FIELDS)[number] {
  */
 const CONTROL = /(?![\t\n\r])\p{Cc}/gu;
 
-function clean(value: string): string {
+export function clean(value: string): string {
   return removeInvisible(value).replace(CONTROL, '');
 }
 

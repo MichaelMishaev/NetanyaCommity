@@ -9,7 +9,10 @@ export default function manifest(): MetadataRoute.Manifest {
     description: common.site.description,
     lang: 'he',
     dir: 'rtl',
+    // `id` names the app apart from its address, so a later change of start_url keeps installs as one app.
+    id: '/',
     start_url: '/',
+    scope: '/',
     display: 'standalone',
     // The logo's own white, so the splash screen shows no box around it.
     background_color: '#ffffff',

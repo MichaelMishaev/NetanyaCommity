@@ -18,13 +18,19 @@ evidence (a command and its output, or a link to the deploy).
   right-most entry is the visitor. If Railway appends an internal hop, every visitor shares one rate-limit bucket;
   if it passes the visitor's header through unchanged, the limit can be forged. Make the trusted-proxy count
   configurable if needed.
+  **This also guards the admin sign-in** (5 attempts per address): in a shared bucket, one stranger's five wrong
+  passwords every 10 minutes keep the admin out; with an address that changes per request, the limit does nothing.
+  Reports on Railway's header differ, so measure it, and check `X-Real-IP` too.
+- [ ] **Admin secrets.** Make fresh values with `pnpm admin:hash` on your own machine (the password is the owner's
+  choice, 6 characters or more, D-031; a long one is much harder to guess), and set `ADMIN_PASSWORD_HASH` and `ADMIN_SESSION_SECRET` in Railway. Never copy the values in
+  `playwright.config.ts`: they are public.
 - [ ] **Site address.** Set `SITE_URL` (or rely on `RAILWAY_PUBLIC_DOMAIN`) so link previews do not point at
   `localhost`.
 - [ ] **Backups.** Railway PostgreSQL backups on, and one restore tried (`devops.md` "Backup and restore procedure").
 
 ## Open-edit safety (D-016)
 
-- [ ] **Who removes or reverts a bad vendor entry**, and how, until the admin area exists. Write the procedure (SQL
+- [ ] **Who removes or reverts a bad vendor entry**, and how, until the admin area has editing screens. Write the procedure (SQL
   against production needs the owner's word and a verified backup each time).
 - [ ] **One check on a real iPhone** (Safari, VoiceOver) of the home and the add/edit forms.
 

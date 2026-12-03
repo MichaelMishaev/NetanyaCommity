@@ -2,6 +2,231 @@
 
 Newest first. A decision here overrides conflicting proposals in `PRD.md` and `tech-stack.md`.
 
+## D-031 — The admin password may be as short as 6 characters (2026-12-03)
+
+**Decided by the owner** ("set this password, update rules"), after being told the chosen password is easy to guess.
+
+- The minimum drops from 12 to 6 characters. Replaces the 12 in D-030's build.
+- The owner chooses the password, and no longer has to use a long generated one in production. The password itself
+  is never written in this repository (D-002, D-013).
+- **The risk, as told to the owner:** the sign-in is on a public site, and a short common password can be guessed
+  within the 5 attempts per 10 minutes allowed to each address, more so from several addresses.
+
+## D-030 — Claude settles the open points of the admin design (2026-12-03)
+
+**Delegated by the owner** ("you have the permission to decide"). **Everything below is Claude's decision and can be
+overturned.** It settles `admin.md` §5; it does not cover commits, pushes, deploys or spending.
+
+- The retro bylaws mock is the design to build; it keeps its own colours and fonts, apart from `design.md`.
+- Protocols: typed text with an optional file; hidden by default; a hidden protocol's meeting still shows in the
+  events list; citywide committee only; election protocols are not included.
+- Bylaws upload: Cloudflare R2; GPT returns structured data; the admin previews and publishes; the original may be
+  downloaded; GPT is used for the bylaws only.
+- Admin sign-in: one password kept as a scrypt hash, a signed session cookie that lasts 12 hours, 5 attempts per
+  10 minutes per address. Changing the password ends every session. Signing out clears the cookie on that device.
+- Build order: admin sign-in and the retro page first; then leadership and schools, events, protocols, upload.
+
+## D-029 — What the admin updates; document upload, Cloudflare storage, GPT; a retro bylaws page (2026-12-03)
+
+**Decided by the owner** ("admin can update: #leadership, [events], [schools card] ... make it retro style designed
+page when user click it. (when admin sends new file, must update the html, use ai API of gpt: i will provide one),
+altho if document were uploaded, must save it, we will use claudflair service").
+
+- The admin updates the leadership, the events and the schools card.
+- Clicking the bylaws opens a page designed in a retro style.
+- When the admin uploads a new file, the page's content is updated from it, using OpenAI's GPT API. The owner
+  supplies the key. This replaces "copy them again from the source" (D-020) once built.
+- Every uploaded document is saved, in a Cloudflare service.
+
+*Claude's reading and proposals, not the owner's words:* "the documents data" means the bylaws; the Cloudflare
+service is R2; the safeguards and the rest of the design are in `admin.md`. The retro page is a mock
+(`uiux/mockups/bylaws-retro.html`), waiting for the owner's look.
+
+## D-028 — The admin adds events; events follow the leadership on the home (2026-12-03)
+
+**Decided by the owner** ("admin altho insert [the mock's events list] events, this should be after #leadership").
+
+- The admin enters the events shown in the home's events section.
+- The events section comes right after the leadership section, ahead of "מהכיתה ועד העיר" and the schools.
+  Replaces the order in PRD §4 (schools, then events).
+- Done in the mock. The app has no events section yet (only a row in the "בקרוב באתר" card, D-018).
+
+## D-027 — No "needs attention" section; pages show what the admin entered (2026-12-03)
+
+**Decided by the owner** ("the section #attn not relevent, cos we have no schedular that running, pages purpose to
+show data that admin insert").
+
+- The home has no "דורש תשומת לב" section, now or later. It is removed from the mock. The app never showed it
+  (D-018).
+- Pages show data the admin entered (and the open vendors list, D-016). No scheduled job runs.
+- Amends D-003: the home's live data is upcoming events and open group purchases.
+- Not settled by this: PRD F07 still asks the calendars to mark events with no confirmed citywide representative
+  and to flag time overlaps.
+
+## D-026 — No notifications bell; a download icon in its place (2026-12-03)
+
+**Decided by the owner** ("no nee for bell notification, get download icon").
+
+- The top bar has no notifications bell and no unread badge. In the mock, a download icon takes the bell's place,
+  beside "⋯". The app never had a bell; its home already shows the install control with the same icon (D-021).
+- This settles the top bar only. Whether the site sends or lists notifications anywhere else stays open.
+
+## D-026 — The logo mark is lightly animated (2026-12-03)
+
+**Asked for by the owner** ("make the logo animated too, light animated"). **The motion itself is Claude's, built in
+the app and the mock and waiting for the owner's look.** Amends D-024, where the arcs were the one continuous motion.
+
+- **Motion:** the mark's five figures and its waves are separate layers (`public/logo-mark-layers.webp`, one file).
+  On load they unfold in turn; then every 6s each figure leans out a couple of pixels, in step with its arc in the
+  masthead, and the waves sway. `transform` only, CSS only.
+- **Stops** under a pointer or focus, in a hidden tab, and entirely with reduced motion.
+- **Open:** like the arcs, it has no pause button for touch screens. WCAG 2.2.2 asks for one on motion that runs
+  past five seconds.
+
+## D-025 — The top bar shows the logo's mark; a smaller install button (2026-12-03)
+
+**Asked for by the owner** ("the logo not seen, solve this ux problem, install button make smaller"). **The solution
+and the sizes are Claude's, built in the app and the mock and waiting for the owner's look.** Amends D-021's control.
+
+- **Mark in place of the full logo.** The whole logo in 36px left its name a few pixels high. The top bar now shows
+  the figures and waves alone (cut from `logo.png` without redrawing), filling a 52px circle;
+  the shapes are about twice as wide as before. The name stays in live text: the masthead's organisation line and the
+  button's accessible name. The full logo is unchanged everywhere else (app icons, link image, offline page).
+- **Install control:** 32px tall with 13px text, and an unseen margin that keeps the touch target 44px.
+- The bar stays 64px high.
+
+## D-024 — The masthead's arcs keep moving (2026-12-03)
+
+**Asked for by the owner** ("the picture must be animated, use code to animate it"), about the arcs in the masthead's
+corner, which until now only opened once on load. **The motion itself is Fable's, built in the app and the mock and
+waiting for the owner's look.** Amends D-019 ("one entrance on load"); the rest of it stands.
+
+- **On load:** the five rings open one after another, innermost first, instead of all at once.
+- **Always:** every 6s a swell runs outward through the rings, each growing to 1.06 and settling. It is the page's one
+  continuous motion, kept to the corner where no text sits, and moves only `transform`.
+- **Unchanged:** the rings drift up as the masthead scrolls away; with reduced motion nothing moves. Values:
+  `design.md` §6.
+
+## D-023 — The action colour is the logo's blue, not teal (2026-12-03)
+
+**Decided by the owner**, who said "i dont like the dominating green color now" after D-022 and chose "Logo blue" from
+four proposals (blue; orange and red; black and white; teal but less of it). **The exact blues are Fable's.** Amends
+D-004 and D-006, where the one action colour was teal, and D-022.
+
+- **Site-wide:** `tint` `#0a6f96`, `tint-deep` `#095f82`, `tint-ink` `#084f6d`, `tint-soft` `#dff0f8`, `on-tint-2`
+  `#e3f2fa`. So links, buttons, the selected tab, the vendors card and highlights are blue on every page, the vendors
+  pages included. White on `tint` is 5.6:1; `tint-ink` on white is 8.9:1. The schools category takes the same blue.
+- **Home:** the title is black. The shortcuts are sky, sun and amber, and the number tiles sky, sun, amber and
+  coral: no large green or lime surface. Green and lime stay as small accents (monograms, ladder nodes, the arcs).
+- **Unchanged:** the green that means "confirmed" (`ok`) and the documents category's green.
+- The offline page (D-021) hardcodes its button colour, so that value was changed with the token.
+- The mock and artboard E were recoloured to match.
+
+## D-022 — Home colours come from the logo (2026-12-03)
+
+**Asked for by the owner** ("i dont like the colors, use colors similar to logo"), about D-019's deep teal masthead.
+**The palette and where it is used are Fable's, built in the app and waiting for the owner's look.** Amends D-019 and
+D-020; nothing else in them changes.
+
+- **Six hues taken from the logo:** its five figures (`sky`, `leaf`, `lime`, `sun`, `amber`) and its red (`coral`).
+  Each has a bright colour, for decoration only, and a soft fill with an ink for text (6.3:1 or better). Values:
+  `design.md` §2.
+- **Masthead:** white instead of deep teal. The five colours as arcs in its corner and as the ribbon; the title in
+  the logo's teal; in the organisation line the organisation is teal and "נתניה" red, as the logo writes them. The
+  band of light is gone (it does not show on white).
+- **Carried through:** the three shortcuts (sky, lime, amber), the monograms (the six hues in turn; D-019 had made
+  them one teal family), the five ladder nodes in the logo's order, the four number tiles.
+- **Vendors card:** stays the page's one solid colour, in the action colour (`tint`) instead of the masthead's deep
+  teal. *(The action colour itself became blue in D-023.)*
+- **Principle 5 again:** teal on a control still means "you can act here". The logo's colours decorate and tell
+  neighbours apart; they carry no meaning, and nothing is told by colour alone.
+- The mock and artboard E were redrawn again to match.
+
+## D-021 — The site installs as an app, with the logo; an install control on the home (2026-12-03)
+
+**Asked for by the owner** ("make pwa, must be able to install as app, use logo when share and when install").
+The owner chose the top-bar control and the offline page from two proposals; **the wording, the look and the
+service worker's rules are Fable's, built in the app and waiting for the owner's look.**
+
+- **Already in place, kept:** the manifest (`src/app/manifest.ts`) with the logo as 192px, 512px and maskable
+  512px icons, the iPhone home-screen icon, and the 1200×630 logo image every page sends when its link is shared
+  (`src/app/opengraph-image.jpg`). The manifest gains `id` and `scope`.
+- **Install control.** On the home only, a glass capsule "התקנה" at the end of the top bar. Where the browser hands
+  over its install dialog (Chrome, Edge, Samsung Internet on Android and desktop) it opens that dialog. On iPhone and
+  iPad, which have none, it opens a sheet with three steps. It is absent inside the installed app and in browsers
+  that offer neither (Firefox, Safari on a Mac). Once the page's title scrolls away it shrinks to a round icon, so
+  the compact title keeps its room.
+- **The iPhone steps describe the menu items instead of quoting them** ("בחרו בהוספה למסך הבית"): Apple's Hebrew
+  wording could not be confirmed and differs between iOS versions. To confirm on a real iPhone.
+- **Offline page.** A service worker (`/sw.js`, built by `src/pwa/service-worker.ts`) leaves every request to the
+  network. Only when a page cannot load for lack of a connection does it show a Hebrew page with the logo,
+  "טעינה מחדש", and a reload when the connection returns. **It never shows a saved copy of a page**, since the site
+  shows live data (D-003). It keeps one file, the logo. The page is written into the script, so changing it
+  installs a new worker without a version to bump.
+- **No new dependency.** The worker is about 70 lines, written here; Serwist, which the Next.js guide mentions, was
+  not needed for one offline page.
+- **Not verified:** installing on a real iPhone or Android phone (checked in Playwright's Chromium and WebKit only,
+  where neither installs); the glass blur of the sheet in Safari (Playwright's WebKit draws no blur).
+- **Not done:** iPhone launch screens (`apple-touch-startup-image`), so the installed app opens on a plain screen
+  for a moment; app screenshots in the manifest, which Chrome would show in a larger install dialog.
+
+## D-020 — The bylaws are copied from beeri.online; the home gains them and "מהכיתה ועד העיר" (2026-12-03)
+
+**Asked for by the owner** ("the page too short and boring, the תקנון ועד עירוני take from
+https://beeri.online/he/municipal-bylaws"). Answers the PRD §9 question "copied or kept as a link": **copied**.
+**The choices below are Fable's, built in the app and waiting for the owner's look.**
+
+- **The text.** `src/content/bylaws.ts` is a copy of "תקנון ועד הורים עירוני נתניה ומוסדותיה", made by a script and
+  checked against the live page on 2026-12-03: 8 chapters and 145 points, every sentence found on the page. Nothing
+  was retyped or corrected, including the source's straight quotes (`יו"ר`). To update it, copy it again.
+- **Where it shows.** A new page, `/bylaws`, holds the full text with a chip per chapter. On the home, the section
+  `#bylaws` names the document, shows four of its numbers and lists its chapters as links into that page. The bylaws
+  row left the "בקרוב באתר" card, as D-018 said a row would once its data exists.
+- **"מהכיתה ועד העיר".** A new home section: the five institutions of the bylaws, from the class committee to the
+  citywide committee, **in the home's own words**. It says it is a summary. Each line, and each of the four numbers,
+  names the clause it rests on in `src/content/bylaws-digest.ts`, and a test fails if the clause stops saying it.
+- **Publisher (PRD §4).** Shown as "התקנון של מועצת ההורים העירונית בנתניה" (the source page's own line), with
+  "מתוך אתר בית ספר בארי נתניה" and a link to the original PDF. *The wording is a proposal.*
+- **The original PDF is linked, not copied.** It stays on beeri.online: this repository is public (D-013) and the PDF
+  holds signature forms. If that address changes, the link breaks.
+- **Page order.** Masthead, leadership, "מהכיתה ועד העיר", bylaws, vendors card, "בקרוב באתר": the owner's flow
+  order (bylaws, then the vendors button). From 1024px: leadership and the structure in the first column; bylaws,
+  vendors card and "בקרוב באתר" in the second. This replaces the column split in `design.md` §4.
+- **Limits.** The text is a file in the repository, so the admin cannot edit it and it is Netanya's only (D-015
+  expects admin-editable data). It moves to the database when documents (F08) are built.
+- **To confirm with the owner:** the summary lines and the choice of the four numbers; the publisher wording; whether
+  the PDF should be hosted here.
+- **Tests changed with the requirement:** "בקרוב באתר" has three rows; three topic shortcuts; the home's section
+  list, reading order and 1024px column check. New: the content and digest tests, three component tests and
+  `tests/e2e/bylaws.spec.ts`.
+
+## D-019 — Home: a teal masthead, a lead member, and motion (2026-12-02)
+
+**Asked for by the owner** ("better ux, more formal, more animated, more 'catch the eye'", more representative,
+"specially top elements", using elements of the Queue and Fixtured iOS apps on Mobbin). **The specifics below are
+Fable's reading of that request, built in the app and waiting for the owner's look.** Amends D-006 for three
+components of the home; the rest of `design.md` stands.
+
+- **Masthead.** The page head sits on a deep teal surface (`hero` to `hero-deep`) with tone-on-tone rings, the logo's
+  five colours as a short ribbon, white title and lead. Up to 440px it runs edge to edge under the top bar; wider, it
+  is a card. The topic shortcuts are white controls resting on its lower edge. *From Fixtured: a saturated surface
+  with a ring texture that owns the top of the screen. From Queue: calm large type and white floating controls.*
+- **Leadership.** The first member in the admin's order is drawn larger (56px monogram with a halo, name as a
+  headline). Monograms are one teal family; the four rotating avatar colours are gone. *Assumption: the admin puts
+  the chairperson first. The data has no "chair" field, so the page does not claim one; it only follows the order.*
+- **Vendors button.** A card on the same teal surface instead of a capsule.
+- **Motion.** One entrance on load, list rows that rise as they scroll into view, rings that drift. All of it is CSS
+  (no JavaScript), moves only opacity and transform, and is off with reduced motion. The page reads the same without
+  it.
+- **Principle 5 ("one action colour") is narrowed:** teal on a *control* still means "you can act here"; the masthead
+  uses a deeper teal as the organisation's surface.
+- **The mock was redrawn on 2026-12-03** (`uiux/mockups/design-c-ios27.html`, and artboard E on the design canvas) to
+  match this decision and D-020. It keeps its sample sections (needs attention, schools, events, purchase) and gains
+  the leadership card and the ladder. With all topics live it has six shortcuts, in two rows, where the app has three.
+  The redrawn parts are not approved yet: D-006 approved the mock as it was before.
+- No content, data, link or anchor changed; the existing unit and browser tests pass unchanged except `Avatar`'s,
+  which lost the `index` prop.
+
 ## D-018 — Sections without data: one compact "בקרוב באתר" card (2026-12-02)
 
 **Decided by the owner**, choosing the UI/UX critic's proposal over keeping five full-size empty cards (they took 51% of

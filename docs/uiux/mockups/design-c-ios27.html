@@ -16,14 +16,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Design C in the iOS 27 style: solid grouped content, glass only on the controls that float above it.
-   Reference: MacStories iOS 27 review, "Design". Mobile-first; breakpoints only add. */
+   Reference: MacStories iOS 27 review, "Design". Mobile-first; breakpoints only add.
+   2026-12-03: redrawn to match the app after D-019 (masthead, lead member, vendors card, motion),
+   D-020 (the bylaws card and "מהכיתה ועד העיר") and D-022 (the logo's colours in place of the deep teal)
+   and D-023 (the action colour is the logo's blue, not teal; no large green surface) and D-024 (the arcs keep moving:
+   a swell runs outward through them every 6s). The leadership names and the bylaws are real; the rest is sample data. */
 :root{
   --bg:#f2f2f7;--card:#fff;--label:#1c1c1e;--label-2:#48484a;--label-3:#636366;
   --sep:rgb(60 60 67 / .2);--fill:rgb(118 118 128 / .12);--fill-2:rgb(118 118 128 / .08);
-  --tint:#027a78;--tint-ink:#016462;--tint-soft:#e0f0ef;
+  --tint:#0a6f96;--tint-ink:#084f6d;--tint-soft:#dff0f8;
   --ok:#17692a;--ok-bg:#e1f5e6;--warn:#6b4c00;--warn-bg:#fff0b8;--info:#4a37a8;--info-bg:#ebe7fb;--bad:#a4000a;--bad-bg:#fde5e7;
   --glass-a:.66;--menu-a:.84;
-  --spring:cubic-bezier(.34,1.28,.64,1);--ios:cubic-bezier(.32,.72,0,1);
+  /* D-019, D-022: the vendors card's rings are darker than its surface, so text over them gains contrast. */
+  --ring-dark:rgb(3 40 60 / .3);--hero-glow:rgb(253 206 3 / .3);--on-tint:#e3f2fa;
+  --crest:0 0 0 3px #fff,0 0 0 6px #fdd30a,0 6px 14px rgb(0 0 0 / .16);
+  --spring:cubic-bezier(.34,1.28,.64,1);--ios:cubic-bezier(.32,.72,0,1);--swell:cubic-bezier(.77,0,.175,1);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scroll-padding-block-start:calc(76px + env(safe-area-inset-top));scroll-padding-block-end:104px}
@@ -58,18 +65,18 @@ body::before{content:"";position:absolute;inset:0 0 auto;height:460px;z-index:-1
   mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
 
 /* top toolbar: floating glass items, scroll-edge fade, large title that collapses into it */
-.top{position:sticky;inset-block-start:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.top{position:sticky;inset-block-start:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 16px 6px}
 .top::before{content:"";position:absolute;inset:0 0 -18px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .25s;
   background:linear-gradient(rgb(242 242 247 / .94) 62%,rgb(242 242 247 / 0));
   -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
   -webkit-mask-image:linear-gradient(#000 68%,transparent);mask-image:linear-gradient(#000 68%,transparent)}
 .app.scrolled .top::before{opacity:1}
-.logo-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
-.logo{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#fff}
+.logo-btn{width:52px;height:52px;border-radius:50%;display:grid;place-items:center}
+.logo{display:block;position:relative;width:52px;height:52px;border-radius:50%;background:#fff}
+.logo i{position:absolute;inset:0;background:url("../../../public/logo-mark-layers.webp") calc(var(--layer)*20%) 0/600% 100% no-repeat;transform-origin:48% 52%}
 .gcap{display:flex;border-radius:999px;padding:0 2px}
 .gcap-i{position:relative;width:46px;height:44px;display:grid;place-items:center;border-radius:999px}
 .gcap svg{width:22px;height:22px}
-.badge{position:absolute;inset-block-start:0;inset-inline-start:2px;min-width:1.25rem;height:1.25rem;padding:0 .3rem;border-radius:999px;background:var(--bad);color:#fff;font-size:.75rem;font-weight:700;line-height:1.25rem;font-style:normal;text-align:center}
 .ctitle{position:absolute;inset-inline:104px;inset-block-end:10px;height:44px;display:grid;align-content:center;justify-items:center;text-align:center;line-height:1.2;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .4s var(--ios);pointer-events:none}
 .ctitle b{font-size:1.0625rem;font-weight:600}.ctitle span{font-size:.75rem;color:var(--label-2)}
 .app.scrolled .ctitle{opacity:1;transform:none}
@@ -79,23 +86,45 @@ body::before{content:"";position:absolute;inset:0 0 auto;height:460px;z-index:-1
 .yearbar button{min-height:44px;padding:0 16px;border-radius:999px;background:#fff;color:var(--label);font-weight:600;font-size:.9375rem}
 
 main{display:flex;flex-direction:column;gap:22px;padding:0 16px}
-.title{font-size:2.125rem;font-weight:700;line-height:1.15;letter-spacing:-.01em}
-.subtitle{font-size:.9375rem;font-weight:600;color:var(--label-2);margin-top:2px}
+.cols,.col{display:flex;flex-direction:column;gap:22px;min-width:0}
+/* Masthead (D-019): up to 440px it runs edge to edge and slides under the top bar (64px); wider, it is a card.
+   The shortcuts hang 28px below its lower edge. --hero times the rings' drift. */
+.hero{position:relative;margin:calc(-64px - env(safe-area-inset-top)) -16px 28px;padding:calc(70px + env(safe-area-inset-top)) 20px 0;border-radius:0 0 34px 34px;view-timeline-name:--hero;view-timeline-inset:0px}
+.hero-bg{position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:#fff;box-shadow:0 0 0 .5px rgb(0 0 0 / .05),0 18px 40px -22px rgb(0 0 0 / .28)}
+.rings{position:absolute;border-radius:50%;pointer-events:none;
+  background:repeating-radial-gradient(circle,transparent 0,transparent 33px,var(--ring-dark) 34px,var(--ring-dark) 35.5px,transparent 36.5px,transparent 37px);
+  -webkit-mask-image:radial-gradient(circle closest-side,#000 30%,transparent 72%);mask-image:radial-gradient(circle closest-side,#000 30%,transparent 72%)}
+/* both are centred on the corner, so only quarter arcs show */
+/* D-022: the logo's palette. A hue class sets a soft fill (--hs), its ink (--hi) and the bright colour (--hb, decoration only). */
+.h0{--hs:#dcf3f8;--hi:#06586a;--hb:#14b1cc}.h1{--hs:#ddf3e1;--hi:#0a5c18;--hb:#12a52b}.h2{--hs:#eff7cf;--hi:#445200;--hb:#b4d512}.h3{--hs:#fff4bf;--hi:#6b4c00;--hb:#fdd30a}.h4{--hs:#fde8d2;--hi:#8a3f00;--hb:#f6860f}.h5{--hs:#fde2e3;--hi:#a4000a;--hb:#ee1c25}
+/* the logo's five colours as arcs, centred on the corner; no text reaches them. One ring per colour (D-024), so
+   each can move: --n is its place (0 innermost), --c its colour; the stops are shares of the radius. */
+.arcs{position:absolute;inset-block-start:-84px;inset-inline-end:-84px;width:168px;height:168px;pointer-events:none}
+.arcs i{--r:calc(34% + var(--n)*13%);position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle closest-side,transparent calc(var(--r) - 1%),var(--c) var(--r) calc(var(--r) + 8%),transparent calc(var(--r) + 9%))}
+.arcs i:nth-child(1){--n:0;--c:#14b1cc}.arcs i:nth-child(2){--n:1;--c:#12a52b}.arcs i:nth-child(3){--n:2;--c:#b4d512}.arcs i:nth-child(4){--n:3;--c:#fdd30a}.arcs i:nth-child(5){--n:4;--c:#f6860f}
+.org{color:var(--tint-ink)}.city{color:#c4000b}
+.glow{position:absolute;inset-block-start:-128px;inset-inline-end:-128px;width:256px;height:256px;border-radius:50%;pointer-events:none;background:radial-gradient(circle closest-side,var(--hero-glow),transparent)}
+.hero-in{position:relative}
+.ribbon{display:block;width:60px;height:4px;border-radius:2px;background:linear-gradient(to left,#14b1cc 0 20%,#12a52b 20% 40%,#b4d512 40% 60%,#fdd30a 60% 80%,#f6860f 80%)}
+.title{font-size:2.125rem;font-weight:700;line-height:1.15;letter-spacing:-.01em;margin-top:4px}
+.subtitle{font-size:.9375rem;font-weight:600;color:var(--label-2);margin-top:12px}
 .herorow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
 .year{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;font-size:1rem;font-weight:600;color:var(--tint-ink)}
 .year svg{width:16px;height:16px}
 .sample{font-size:.75rem;font-weight:600;color:var(--label-2);border:1px dashed var(--label-3);border-radius:999px;padding:2px 10px}
-.lead{margin-top:12px;font-size:.9375rem;line-height:1.55;color:var(--label-2);max-width:62ch}
-.shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(3.25rem,1fr));gap:12px 4px;margin-top:18px}
-.shortcuts a{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;text-align:center;font-size:.75rem;font-weight:500;line-height:1.25}
-.sc{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--t);color:var(--g)}
-.sc svg{width:26px;height:26px}
+.lead{margin-top:10px;font-size:.9375rem;line-height:1.55;color:var(--label-2);max-width:62ch}
+/* white controls on the masthead; three share a phone's width, so the icon sits above the word */
+.shortcuts{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 -28px;color:var(--label)}
+.shortcuts a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:10px 8px;border-radius:20px;background:var(--hs);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hb) 45%,transparent),0 6px 18px rgb(0 0 0 / .08);text-align:center;font-size:.9375rem;font-weight:600;line-height:1.25}
+.sc{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:#fff;color:var(--hi)}
+.sc svg{width:20px;height:20px}
+/* a past year shows its banner above the masthead, so the masthead does not slide under the bar */
+.app[data-year=past] .hero{margin-block-start:0;padding-block-start:24px;border-radius:34px}
 
 /* grouped content: header on the grey page, solid white container below */
 .gh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 8px;min-height:44px;padding:0 4px;margin-bottom:4px}
 .gh h2{display:flex;align-items:center;gap:8px;font-size:1.375rem;font-weight:700;line-height:1.2}
 .count{display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:999px;background:var(--fill);font-size:.8125rem;font-weight:700;font-style:normal;color:var(--label-2)}
-.count.alert{background:var(--bad);color:#fff}
 .all{display:inline-flex;align-items:center;gap:2px;min-height:44px;font-size:1rem;color:var(--tint-ink)}
 .card{background:var(--card);border-radius:26px}
 .pad{padding:14px}
@@ -130,7 +159,54 @@ main{display:flex;flex-direction:column;gap:22px;padding:0 16px}
 .sl li::after{content:"";position:absolute;inset:4px 6px;border-radius:20px;background:var(--tint-soft);opacity:0;z-index:-1;transition:opacity .35s ease;pointer-events:none}
 .sl li.spot::after{opacity:1}
 .sl li+li::before{inset-inline:68px 0}
-.av{width:40px;height:40px;border-radius:50%;background:var(--h);color:var(--hc,#fff);display:grid;place-items:center;font-size:.875rem;font-weight:700;flex:none;transition:transform .35s var(--spring)}
+/* monograms in one teal family (D-019); the first member of a committee is larger, white on teal with a halo */
+.av{width:40px;height:40px;border-radius:50%;background:var(--hs,var(--tint-soft));color:var(--hi,var(--tint-ink));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hb,#0a6f96) 45%,transparent);display:grid;place-items:center;font-size:.875rem;font-weight:700;flex:none;white-space:nowrap;transition:transform .35s var(--spring)}
+.av.lg{width:56px;height:56px;font-size:1.25rem;background:linear-gradient(#0a6f96,#095f82);color:#fff;box-shadow:var(--crest)}
+.ll{display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border-radius:26px}
+.ll li+li::before{content:none}
+.ll .mt{min-width:0;padding:12px 16px;border-top:.5px solid var(--sep)}
+.ll .mt:nth-child(even):not(:last-child){border-inline-end:.5px solid var(--sep)}
+.ll .mt:nth-child(even):last-child{grid-column:span 2}
+.ll .mt b{display:block;font-size:1.0625rem;font-weight:600;line-height:1.3;text-wrap:balance;overflow-wrap:break-word}
+.ll .mt small{display:block;font-size:.9375rem;color:var(--label-3);line-height:1.35;text-wrap:balance}
+.lead-row{grid-column:span 2;display:flex;align-items:center;gap:14px;padding:16px 16px 14px;background:linear-gradient(var(--tint-soft),#fff)}
+.lead-row .t{flex:1;min-width:0}
+.lead-row b{display:block;font-size:1.25rem;font-weight:700;line-height:1.25}
+.lead-row small{display:block;font-size:.9375rem;font-weight:600;color:var(--tint-ink);line-height:1.45}
+
+/* "מהכיתה ועד העיר" (D-020): a ladder of five rungs; the line between nodes draws as the reader scrolls */
+.ladder{padding:16px 16px 6px}
+.lad-intro{font-size:.9375rem;line-height:1.55;color:var(--label-2);max-width:62ch}
+.ladder ol{margin-top:18px}
+.ladder li{position:relative;display:flex;gap:12px;padding-bottom:20px}
+.ladder li:last-child{padding-bottom:12px}
+.ln{position:absolute;inset-inline-start:17px;inset-block:36px 0;width:2px;border-radius:2px;background:rgb(142 142 147 / .35);transform-origin:top}
+.nd{position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:.9375rem;font-weight:700;font-variant-numeric:tabular-nums;background:var(--hs);color:var(--hi);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--hb) 45%,transparent)}
+.ladder li:last-child .nd{box-shadow:var(--crest)}
+.lt{flex:1;min-width:0;padding-top:4px}
+.lh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.lh b{font-size:1.0625rem;font-weight:600;line-height:1.3}
+.lv{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:999px;background:var(--fill);font-size:.75rem;font-weight:600;color:var(--label-2)}
+.lx{margin-top:2px;font-size:.9375rem;line-height:1.45;color:var(--label-3)}
+.lad-foot{border-block-start:.5px solid var(--sep);padding-top:12px}
+.lad-foot p{font-size:.8125rem;color:var(--label-3)}
+.lad-foot div{display:flex;flex-wrap:wrap;gap:0 8px;margin-inline-start:-6px}
+
+/* bylaws on the home (D-020): the document, four numbers, the chapters, the source */
+.dochead{display:flex;align-items:center;gap:12px;padding:16px 16px 0}
+.dochead .t{flex:1;min-width:0}
+.dochead b{display:block;font-size:1.0625rem;font-weight:600;line-height:1.3}
+.dochead small{display:block;font-size:.9375rem;color:var(--label-3);line-height:1.35}
+.sub{padding:18px 16px 6px;font-size:.8125rem;font-weight:600;color:var(--label-3)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px}
+/* the label comes first for a screen reader; the figure is drawn above it */
+.facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:2px;border-radius:14px;background:var(--hs);padding:8px 12px 10px}
+.facts dt{font-size:.8125rem;line-height:1.35;color:var(--label-2)}
+.facts dd{font-size:2.125rem;font-weight:700;line-height:1.15;color:var(--hi);font-variant-numeric:tabular-nums}
+.factsrc{padding:8px 16px 0;font-size:.75rem;line-height:1.4;color:var(--label-3)}
+.num{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--fill);color:var(--tint-ink);font-size:.9375rem;font-weight:700;font-variant-numeric:tabular-nums}
+.srcfoot{justify-content:flex-start;gap:0 8px;padding:6px 16px;font-size:.8125rem;color:var(--label-3)}
+.srcfoot .plain{margin-inline-start:-6px}
 .sl li.spot .av{transform:scale(1.1)}
 .cardfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 8px;padding:6px 10px;border-block-start:.5px solid var(--sep)}
 .plain{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;border-radius:999px;font-size:.9375rem;font-weight:600;color:var(--tint-ink)}
@@ -165,7 +241,7 @@ main{display:flex;flex-direction:column;gap:22px;padding:0 16px}
 /* purchase */
 .buy-t{font-size:1.25rem;font-weight:700;line-height:1.25;margin-top:10px}.sub2{font-size:.9375rem;color:var(--label-2)}
 .steps{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:14px 0 6px}
-.steps li{height:4px;border-radius:2px;background:#d1d1d6}.steps li.d{background:#7fc0bf}.steps li[aria-current=step]{background:var(--tint)}
+.steps li{height:4px;border-radius:2px;background:#d1d1d6}.steps li.d{background:#86bcd6}.steps li[aria-current=step]{background:var(--tint)}
 .next{font-size:.8125rem;color:var(--label-3);margin-bottom:12px}
 .bar{height:10px;border-radius:5px;background:#e5e5ea;overflow:hidden}.bar i{display:block;height:100%;width:76%;border-radius:5px;background:var(--tint)}
 .barl{font-size:.9375rem;color:var(--label-2);margin-top:6px}
@@ -174,12 +250,15 @@ main{display:flex;flex-direction:column;gap:22px;padding:0 16px}
 .kv div+div{border-block-start:.5px solid var(--sep)}
 .kv dt{font-size:1.0625rem}.kv dd{font-size:1.0625rem;color:var(--label-3)}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:999px;font-size:1.0625rem;font-weight:600;text-align:center}
-.btn.primary,.vendors{background:#027a78 linear-gradient(180deg,#027a78,#02696a);color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255 / .38),inset 0 0 0 .5px rgb(255 255 255 / .22),0 4px 14px rgb(2 122 120 / .22)}
+.btn.primary{background:#0a6f96 linear-gradient(180deg,#0a6f96,#095f82);color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255 / .38),inset 0 0 0 .5px rgb(255 255 255 / .22),0 4px 14px rgb(10 111 150 / .22)}
 .note{font-size:.8125rem;color:var(--label-3);text-align:center;margin-top:8px}
-.vendors{display:flex;align-items:center;gap:12px;min-height:72px;padding:10px 20px 10px 14px;border-radius:999px}
-.vendors .t{flex:1;min-width:0}.vendors b{display:block;font-size:1.0625rem;font-weight:600}.vendors small{display:block;font-size:.875rem;color:#e3f4f3}
-.vendors .vic{width:48px;height:48px;border-radius:50%;background:#fff;color:#027a78;display:grid;place-items:center;flex:none}
-.vendors .chev{color:#e3f4f3}
+/* vendors card (D-019): the masthead's surface, with rings in its end corner; --card times their growth */
+.vendors{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:14px;min-height:80px;padding-block:14px;padding-inline:16px 14px;border-radius:26px;color:#fff;background:#0a6f96 linear-gradient(180deg,#0a6f96,#095f82);box-shadow:inset 0 1px 0 rgb(255 255 255 / .38),inset 0 0 0 .5px rgb(255 255 255 / .22),0 4px 14px rgb(10 111 150 / .22);view-timeline-name:--card}
+.vendors .rings{inset-block-end:-180px;inset-inline-end:-180px;width:360px;height:360px;z-index:-1}
+.vendors .t{flex:1;min-width:0}.vendors b{display:block;font-size:1.25rem;font-weight:700;line-height:1.25}.vendors small{display:block;font-size:.9375rem;line-height:1.35;color:var(--on-tint)}
+.vendors .vic{width:48px;height:48px;border-radius:50%;background:#fff;color:#0a6f96;display:grid;place-items:center;flex:none}
+.vendors .go{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:rgb(255 255 255 / .15)}
+.vendors .go svg{width:16px;height:16px}
 
 /* mock-only review tools */
 .tools{margin:22px 16px 0;border:1px dashed var(--label-3);border-radius:22px}
@@ -247,31 +326,76 @@ dialog.sheet::backdrop{background:rgb(0 0 0 / .26)}
 .sres{font-size:.9375rem;color:var(--label-2);margin:12px 4px 8px}
 #results{background:#fff;border-radius:26px}#results:empty{display:none}
 
+/* Motion of the home (D-019, D-020): only opacity and the transform properties. Every keyframe names the hidden
+   state alone, so the resting state is the finished one: with reduced motion, in print, or without scroll
+   timelines, nothing stays hidden. */
+@keyframes rise-in{from{opacity:0;translate:0 16px}}
+@keyframes ring-in{from{opacity:0;scale:.72}}
+/* D-024: one ring swells and settles; staggered, the swell runs outward through the arcs. It moves `transform`,
+   ring-in moves `scale`: the two compose instead of overriding each other. */
+@keyframes arc-swell{0%,30%,100%{transform:none}12%{transform:scale(1.06)}}
+@keyframes logo-lean{0%,30%,100%{scale:1}12%{scale:1.12}}
+@keyframes logo-sway{0%,36%,100%{translate:0 0}12%{translate:3% 0}24%{translate:-2% 0}}
+@keyframes drift-up{to{translate:0 -56px}}
+@keyframes ring-grow{from{scale:.78}to{scale:1.18}}
+@keyframes grow-y{from{scale:1 0}}
+@media (prefers-reduced-motion:no-preference){
+  /* once, on load, in the order of --i */
+  .enter{animation:rise-in .72s var(--ios) both;animation-delay:calc(var(--i,0)*70ms + 60ms)}
+  /* the arcs open ring by ring, innermost first; then every 6s a swell runs outward through them */
+  .arcs i{animation:ring-in 1.2s var(--ios) calc(var(--n)*90ms) both,arc-swell 6s var(--swell) calc(1.4s + var(--n)*140ms) infinite}
+  .logo i{animation:ring-in 1.2s var(--ios) calc(var(--layer)*90ms) both,logo-lean 6s var(--swell) calc(1.4s + var(--layer)*140ms) infinite}
+  .logo i:last-child{animation-name:ring-in,logo-sway}
+  .logo-btn:is(:hover,:focus-visible) .logo i{animation-play-state:running,paused}
+}
+@supports (animation-timeline:view()){
+  @media screen and (prefers-reduced-motion:no-preference){
+    /* a view timeline is inset by the page's scroll-padding unless told otherwise: 0px. A row is finished 140px
+       above the screen's bottom edge, clear of the tab bar. */
+    .rise-rows li,.rise{animation:rise-in linear both;animation-timeline:view(0px);animation-range:cover 56px cover 140px}
+    .ln{animation:grow-y linear both;animation-timeline:view(0px);animation-range:cover 80px cover 200px}
+    .arcs{animation:drift-up linear both;animation-timeline:--hero;animation-range:exit 0% exit 100%}
+    .vendors .rings{animation:ring-grow linear both;animation-timeline:--card}
+  }
+}
+
 /* press feedback on touch-down */
 .logo-btn,.gcap-i,.year,.shortcuts a,.chip,.gray,.plain,.btn,.vendors,.x,.dock a,.dock button,.seg button,.row,.ev{transition:transform .4s var(--spring)}
 .logo-btn:active,.gcap-i:active,.year:active,.shortcuts a:active,.chip:active,.gray:active,.plain:active,.x:active,.dock a:active,.dock button:active,.seg button:active{transform:scale(.93);transition-duration:.08s}
 .btn:active,.vendors:active{transform:scale(.975);transition-duration:.08s}
 .row:active,.ev:active{background:var(--fill)}
 
+@media (min-width:441px){
+  .hero{margin:0 0 28px;padding:28px 24px 0;border-radius:34px}
+}
 @media (min-width:768px){
   .app{max-width:720px}
+  .title{font-size:2.75rem;line-height:1.1;letter-spacing:-.015em}
+  .arcs{inset-block-start:-140px;inset-inline-end:-140px;width:280px;height:280px}
+  .shortcuts{max-width:34rem;gap:10px}
+  .shortcuts a{flex-direction:row;justify-content:flex-start;gap:10px;padding-inline:12px;font-size:1.0625rem}
   dialog.sheet{margin:auto;transform:translateY(24px) scale(.96);opacity:0;transition:transform .36s var(--ios),opacity .24s}
   dialog.sheet.in{transform:none;opacity:1}
   .drag{cursor:auto}.grab{visibility:hidden}
 }
 @media (min-width:1024px){
   .app{max-width:1040px}
-  /* two columns that still read in page order, row by row */
-  main{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr auto;gap:22px 24px;align-items:start;padding:0 24px}
-  .hero,#attn{grid-column:1/-1}
-  #events{grid-column:2;grid-row:3/5}
-  .shortcuts{max-width:440px}
+  /* the masthead spans the page; then two columns that each flow on their own:
+     the people (leadership, events, structure, schools), then the purchase, the bylaws and the vendors card */
+  main{padding:0 24px}
+  .hero{padding:36px 36px 0}
+  .cols{flex-direction:row;align-items:flex-start;gap:24px}
+  .col{flex:1}
   .top{padding-inline:24px}.tools,.yearbar{margin-inline:24px}
 }
 /* large text on a narrow screen: nothing floats over content */
 @media (max-width:19rem){
   .top,.dock,.dock.glass{position:static}.ctitle{display:none}
   html{scroll-padding-block:12px}
+  /* the top bar is not sticky here, so the masthead stays below it; the shortcuts stack */
+  .hero{margin-block-start:0;padding-block-start:20px;border-radius:34px}
+  .shortcuts,.facts{grid-template-columns:1fr}
+  .shortcuts a{flex-direction:row;justify-content:flex-start;gap:10px;padding-inline:12px}
 }
 /* no blur available, or the reader asks for less transparency or more contrast: solid surfaces */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
@@ -279,7 +403,7 @@ dialog.sheet::backdrop{background:rgb(0 0 0 / .26)}
 }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
   :root{--glass-a:1!important;--menu-a:1}
-  body::before,.glass::after{display:none}
+  body::before,.glass::after,.glow{display:none}
   .glass,.top::before,dialog.sheet{-webkit-backdrop-filter:none;backdrop-filter:none}
   .top::before{background:var(--bg);-webkit-mask-image:none;mask-image:none}
   dialog.sheet{background:#fff}
@@ -292,7 +416,7 @@ dialog.sheet::backdrop{background:rgb(0 0 0 / .26)}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-install" viewBox="0 0 24 24"><path d="M12 3.5v11.5m-4.5-4.5 4.5 4.5 4.5-4.5M5 20.5h14"/></symbol>
 <symbol id="i-dots" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></symbol>
 <symbol id="i-updown" viewBox="0 0 24 24"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
@@ -309,6 +433,7 @@ dialog.sheet::backdrop{background:rgb(0 0 0 / .26)}
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
 <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></symbol>
@@ -320,10 +445,10 @@ dialog.sheet::backdrop{background:rgb(0 0 0 / .26)}
 
 <div class="app" id="top" data-year="cur">
   <header class="top">
-    <a class="logo-btn glass" href="#top" aria-label="ועד ההורים העירוני נתניה, תחילת הדף"><img class="logo" src="../logos/3d-layered-acrylic.png" alt="" width="36" height="36"></a>
+    <a class="logo-btn glass" href="#top" aria-label="ועד ההורים העירוני נתניה, תחילת הדף"><span class="logo" aria-hidden="true"><i style="--layer:0"></i><i style="--layer:1"></i><i style="--layer:2"></i><i style="--layer:3"></i><i style="--layer:4"></i><i style="--layer:5"></i></span></a>
     <div class="ctitle" aria-hidden="true"><b>הנהגת ההורים</b><span>שנת <span id="cTxt">תשפ״ז</span></span></div>
     <div class="gcap glass">
-      <a class="gcap-i" href="#" aria-label="התראות, 3 חדשות"><svg aria-hidden="true"><use href="#i-bell"/></svg><i class="badge" aria-hidden="true">3</i></a>
+      <button class="gcap-i" type="button" aria-label="התקנה"><svg aria-hidden="true"><use href="#i-install"/></svg></button>
       <button class="gcap-i" type="button" data-menu="moreMenu" aria-haspopup="dialog" aria-label="עוד באתר"><svg aria-hidden="true"><use href="#i-dots"/></svg></button>
     </div>
   </header>
@@ -335,60 +460,47 @@ dialog.sheet::backdrop{background:rgb(0 0 0 / .26)}
   <p class="sr" id="announce" role="status" aria-live="polite"></p>
 
   <main id="main" tabindex="-1">
+    <!-- masthead (D-019) -->
     <section class="hero" aria-labelledby="h1">
-      <h1 class="title" id="h1">הנהגת ההורים</h1>
-      <p class="subtitle">ועד ההורים העירוני · נתניה</p>
-      <div class="herorow">
-        <button class="year glass" type="button" data-menu="yearMenu" aria-haspopup="dialog">שנת <span id="yTxt">תשפ״ז</span><svg aria-hidden="true"><use href="#i-updown"/></svg><span class="sr">, שינוי שנת לימודים</span></button>
-        <span class="sample">נתוני דוגמה</span>
+      <div class="hero-bg" aria-hidden="true"><span class="glow"></span><span class="arcs"><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="hero-in">
+        <span class="ribbon enter" aria-hidden="true"></span>
+        <p class="subtitle enter" style="--i:1"><span class="org">ועד ההורים העירוני</span> · <span class="city">נתניה</span></p>
+        <h1 class="title enter" id="h1" style="--i:2">הנהגת ההורים</h1>
+        <p class="lead enter" style="--i:3">המרחב של הנהגת ההורים העירונית ושל ועדי ההורים בבתי הספר בנתניה. כאן נשמר הידע משנה לשנה: מי נבחר, אילו ספקים מומלצים, מה נרכש יחד ומתי האירועים.</p>
+        <div class="herorow enter" style="--i:4">
+          <button class="year glass" type="button" data-menu="yearMenu" aria-haspopup="dialog">שנת <span id="yTxt">תשפ״ז</span><svg aria-hidden="true"><use href="#i-updown"/></svg><span class="sr">, שינוי שנת לימודים</span></button>
+          <span class="sample">נתוני דוגמה</span>
+        </div>
       </div>
-      <p class="lead">המרחב של הנהגת ההורים העירונית ושל ועדי ההורים בבתי הספר בנתניה. כאן נשמר הידע משנה לשנה: מי נבחר, אילו ספקים מומלצים, מה נרכש יחד ומתי האירועים.</p>
-      <nav class="shortcuts" aria-label="קפיצה לנושא">
-        <a href="#schools" style="--t:#d7eeed;--g:#016462"><span class="sc"><svg class="fill" aria-hidden="true"><use href="#i-school"/></svg></span>בתי ספר</a>
-        <a href="#events" style="--t:#fff0b8;--g:#6b4c00"><span class="sc"><svg class="fill" aria-hidden="true"><use href="#i-cal"/></svg></span>אירועים</a>
-        <a href="#buy" style="--t:#fde0e2;--g:#a4000a"><span class="sc"><svg class="fill" aria-hidden="true"><use href="#i-people"/></svg></span>רכישות</a>
-        <a href="#bylaws" style="--t:#e3f2cf;--g:#3d6300"><span class="sc"><svg class="fill" aria-hidden="true"><use href="#i-doc"/></svg></span>מסמכים</a>
-        <a href="#vendors" style="--t:#fbe6d2;--g:#8a3f00"><span class="sc"><svg class="fill" aria-hidden="true"><use href="#i-bag"/></svg></span>ספקים</a>
+      <nav class="shortcuts enter" style="--i:5" aria-label="קפיצה לנושא">
+        <a class="h0" href="#leadership"><span class="sc"><svg class="fill" aria-hidden="true"><use href="#i-people"/></svg></span>הנהגה</a>
+        <a class="h5" href="#events"><span class="sc"><svg class="fill" aria-hidden="true"><use href="#i-cal"/></svg></span>אירועים</a>
+        <a class="h4" href="#schools"><span class="sc"><svg class="fill" aria-hidden="true"><use href="#i-school"/></svg></span>בתי ספר</a>
+        <a class="h0" href="#buy"><span class="sc"><svg class="fill" aria-hidden="true"><use href="#i-people"/></svg></span>רכישות</a>
+        <a class="h3" href="#bylaws"><span class="sc"><svg class="fill" aria-hidden="true"><use href="#i-doc"/></svg></span>תקנון</a>
+        <a class="h4" href="#vendors"><span class="sc"><svg class="fill" aria-hidden="true"><use href="#i-bag"/></svg></span>ספקים</a>
       </nav>
     </section>
 
-    <!-- 1. needs attention (live) -->
-    <section class="live live-cur" id="attn" data-state="ok" aria-labelledby="h-attn">
-      <div class="gh"><h2 id="h-attn">דורש תשומת לב<em class="count alert"><span class="sr">פריטים: </span>3</em></h2></div>
-      <div class="card">
-        <div class="s s-ok">
-          <ul class="list">
-            <li><a class="row" href="#"><span class="sq" style="--c:#a14a00"><svg class="fill" aria-hidden="true"><use href="#i-bag"/></svg></span><span class="t"><b>רכישה קבוצתית נסגרת ב־06.12</b><small>חולצות אחידות (דוגמה) · חסרות 120 יחידות עד המינימום</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
-            <li><a class="row" href="#"><span class="sq" style="--c:#c4000b"><svg class="fill" aria-hidden="true"><use href="#i-cal"/></svg></span><span class="t"><b>ליום הפתוח בבית ספר ב׳ אין נציג עירוני מאושר</b><small>ראשון, 10.01.2027 · 08:30</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
-            <li><a class="row" href="#"><span class="sq" style="--c:#027a78"><svg class="fill" aria-hidden="true"><use href="#i-school"/></svg></span><span class="t"><b>הרכב הוועד לא עודכן לשנה הנוכחית</b><small>2 בתי ספר</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
-          </ul>
-        </div>
-        <div class="s s-load" role="status"><span class="sr">טוענים את הפריטים שדורשים תשומת לב…</span><div class="skels"><div class="sk" style="height:48px"></div><div class="sk" style="height:48px"></div><div class="sk" style="height:48px"></div></div></div>
-        <div class="s s-empty"><div class="msg"><span class="mic"><svg aria-hidden="true"><use href="#i-check"/></svg></span><b>אין כרגע פריטים שדורשים תשומת לב</b><p>כל האירועים הקרובים משובצים, ואין רכישה שנסגרת בקרוב. נעדכן כאן כשיהיה משהו.</p></div></div>
-        <div class="s s-err"><div class="msg err" role="alert"><span class="mic"><svg aria-hidden="true"><use href="#i-alert"/></svg></span><b>לא הצלחנו לטעון את הפריטים שדורשים תשומת לב</b><p>בדקו את החיבור ונסו שוב. אין שינוי בנתונים.</p><div class="acts"><button class="gray" type="button" data-retry><svg aria-hidden="true"><use href="#i-retry"/></svg>טעינה מחדש</button></div></div></div>
-        <div class="s s-arch"><div class="msg"><span class="mic"><svg aria-hidden="true"><use href="#i-inbox"/></svg></span><b>שנה שהסתיימה</b><p>פריטים שדורשים תשומת לב מוצגים רק לשנה הנוכחית.</p></div></div>
+    <div class="cols">
+    <div class="col">
+    <!-- the citywide leadership (D-015, D-019): public names and positions; the first member in the admin's order is larger, the rest are tiles two to a row so full names show in less height -->
+    <section id="leadership" aria-labelledby="h-lead">
+      <div class="gh"><h2 id="h-lead">הנהגת ההורים העירונית<em class="count"><span class="sr">סה״כ </span>6</em></h2></div>
+      <div class="card rise-rows">
+        <ul class="list ll">
+          <li class="lead-row"><span class="av lg" aria-hidden="true">א״א</span><span class="t"><b>אודי ארביב</b><small>יו״ר הנהגת הורים העירוני</small></span></li>
+          <li class="mt"><b>ענבל ירושלמי</b><small>מזכירת ועד עירוני</small></li>
+          <li class="mt"><b>לילך רובין</b><small>סגנית חינוך מיוחד</small></li>
+          <li class="mt"><b>לירון פריג</b><small>סגנית ממלכתי דתי</small></li>
+          <li class="mt"><b>טלי לוי</b><small>סגנית על יסודי</small></li>
+          <li class="mt"><b>עטרה רפאל</b><small>סגנית יסודי</small></li>
+        </ul>
       </div>
     </section>
 
-    <!-- 2. schools and chosen representatives -->
-    <section class="live live-cur" id="schools" data-state="ok" aria-labelledby="h-sch">
-      <div class="gh"><h2 id="h-sch">בתי ספר ונציגים<em class="count"><span class="sr">סה״כ </span>34</em></h2></div>
-      <div class="card">
-        <div class="s s-ok">
-          <ul class="list sl" id="sl"></ul>
-          <div class="cardfoot">
-            <button class="plain" type="button" id="pause"><svg class="fill" aria-hidden="true"><use href="#i-pause"/></svg><span>השהיית ההדגשה</span></button>
-            <a class="plain" href="#">לכל 34 בתי הספר<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
-          </div>
-        </div>
-        <div class="s s-load" role="status"><span class="sr">טוענים את בתי הספר…</span><div class="skels"><div class="sk" style="height:52px"></div><div class="sk" style="height:52px"></div><div class="sk" style="height:52px"></div></div></div>
-        <div class="s s-empty"><div class="msg"><span class="mic"><svg class="fill" aria-hidden="true"><use href="#i-school"/></svg></span><b>עדיין לא הוזנו ועדים לשנה הזו</b><p>אחרי הבחירות יופיעו כאן בתי הספר ויושבי הראש שנבחרו.</p><div class="acts"><a class="gray" href="#">לרשימת בתי הספר</a></div></div></div>
-        <div class="s s-err"><div class="msg err" role="alert"><span class="mic"><svg aria-hidden="true"><use href="#i-alert"/></svg></span><b>לא הצלחנו לטעון את בתי הספר</b><p>בדקו את החיבור ונסו שוב.</p><div class="acts"><button class="gray" type="button" data-retry><svg aria-hidden="true"><use href="#i-retry"/></svg>טעינה מחדש</button></div></div></div>
-        <div class="s s-arch"><div class="msg"><span class="mic"><svg aria-hidden="true"><use href="#i-inbox"/></svg></span><b>ועדי <span class="yn"></span></b><p>הרכבי הוועדים של שנה שהסתיימה נשמרים, ומוצגים לקריאה בלבד.</p><div class="acts"><a class="gray" href="#">להרכבים של <span class="yn"></span></a></div></div></div>
-      </div>
-    </section>
-
-    <!-- 3. events -->
+    <!-- 2. events: right after the leadership (D-028) -->
     <section class="live live-cur" id="events" data-state="ok" aria-labelledby="h-ev">
       <div class="gh"><h2 id="h-ev">אירועים</h2><a class="all" href="#">לכל הלוחות<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></div>
       <div class="card">
@@ -417,6 +529,42 @@ dialog.sheet::backdrop{background:rgb(0 0 0 / .26)}
       </div>
     </section>
 
+    <!-- "מהכיתה ועד העיר" (D-020): the home's summary of the bylaws' five institutions -->
+    <section id="structure" aria-labelledby="h-str">
+      <div class="gh"><h2 id="h-str">מהכיתה ועד העיר</h2></div>
+      <div class="card ladder rise-rows">
+        <p class="lad-intro">כך בנויה נציגות ההורים בנתניה, לפי התקנון. זהו תקציר: הנוסח המלא נמצא בתקנון עצמו.</p>
+        <ol>
+          <li class="h0"><span class="ln" aria-hidden="true"></span><span class="nd" aria-hidden="true">1</span><div class="lt"><p class="lh"><b>ועד הורים כיתתי</b><span class="lv">בכיתה</span></p><p class="lx">ועד ההורים של כיתה אחת. נבחר פעם בשנה, ברוב קולות ההורים הנוכחים.</p></div></li>
+          <li class="h1"><span class="ln" aria-hidden="true"></span><span class="nd" aria-hidden="true">2</span><div class="lt"><p class="lh"><b>מועצת הורים מוסדית</b><span class="lv">בבית הספר</span></p><p class="lx">כלל נציגי ועדי הכיתות בבית הספר: הורה אחד מכל ועד כיתתי. מכהנת שנה אחת.</p></div></li>
+          <li class="h2"><span class="ln" aria-hidden="true"></span><span class="nd" aria-hidden="true">3</span><div class="lt"><p class="lh"><b>ועד הורים מוסדי</b><span class="lv">בבית הספר</span></p><p class="lx">נבחר אחת לשנה על ידי מועצת ההורים המוסדית. ככלל מונה 11 עד 15 הורים, כולל היו״ר.</p></div></li>
+          <li class="h3"><span class="ln" aria-hidden="true"></span><span class="nd" aria-hidden="true">4</span><div class="lt"><p class="lh"><b>מועצת ההורים העירונית</b><span class="lv">בעיר</span></p><p class="lx">נציג אחד מכל בית ספר בעיר: יו״ר ועד ההורים המוסדי או מי מטעמו.</p></div></li>
+          <li class="h4"><span class="nd" aria-hidden="true">5</span><div class="lt"><p class="lh"><b>ועד ההורים העירוני</b><span class="lv">בעיר</span></p><p class="lx">נבחר על ידי מועצת ההורים העירונית ומכהן שנתיים. מונה 15 חברים.</p></div></li>
+        </ol>
+        <div class="lad-foot"><p>הפרקים בתקנון:</p><div><a class="plain" href="#">מוסדות המועצה בתוך בית הספר</a><a class="plain" href="#">מועצת ההורים העירונית</a></div></div>
+      </div>
+    </section>
+
+    <!-- 3. schools and chosen representatives -->
+    <section class="live live-cur" id="schools" data-state="ok" aria-labelledby="h-sch">
+      <div class="gh"><h2 id="h-sch">בתי ספר ונציגים<em class="count"><span class="sr">סה״כ </span>34</em></h2></div>
+      <div class="card">
+        <div class="s s-ok">
+          <ul class="list sl" id="sl"></ul>
+          <div class="cardfoot">
+            <button class="plain" type="button" id="pause"><svg class="fill" aria-hidden="true"><use href="#i-pause"/></svg><span>השהיית ההדגשה</span></button>
+            <a class="plain" href="#">לכל 34 בתי הספר<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+          </div>
+        </div>
+        <div class="s s-load" role="status"><span class="sr">טוענים את בתי הספר…</span><div class="skels"><div class="sk" style="height:52px"></div><div class="sk" style="height:52px"></div><div class="sk" style="height:52px"></div></div></div>
+        <div class="s s-empty"><div class="msg"><span class="mic"><svg class="fill" aria-hidden="true"><use href="#i-school"/></svg></span><b>עדיין לא הוזנו ועדים לשנה הזו</b><p>אחרי הבחירות יופיעו כאן בתי הספר ויושבי הראש שנבחרו.</p><div class="acts"><a class="gray" href="#">לרשימת בתי הספר</a></div></div></div>
+        <div class="s s-err"><div class="msg err" role="alert"><span class="mic"><svg aria-hidden="true"><use href="#i-alert"/></svg></span><b>לא הצלחנו לטעון את בתי הספר</b><p>בדקו את החיבור ונסו שוב.</p><div class="acts"><button class="gray" type="button" data-retry><svg aria-hidden="true"><use href="#i-retry"/></svg>טעינה מחדש</button></div></div></div>
+        <div class="s s-arch"><div class="msg"><span class="mic"><svg aria-hidden="true"><use href="#i-inbox"/></svg></span><b>ועדי <span class="yn"></span></b><p>הרכבי הוועדים של שנה שהסתיימה נשמרים, ומוצגים לקריאה בלבד.</p><div class="acts"><a class="gray" href="#">להרכבים של <span class="yn"></span></a></div></div></div>
+      </div>
+    </section>
+
+    </div>
+    <div class="col">
     <!-- 4. open group purchase -->
     <section class="live live-cur" id="buy" data-state="ok" aria-labelledby="h-buy">
       <div class="gh"><h2 id="h-buy">רכישה קבוצתית פתוחה</h2></div>
@@ -449,23 +597,43 @@ dialog.sheet::backdrop{background:rgb(0 0 0 / .26)}
     </section>
 
     <!-- 5. municipal committee bylaws -->
+    <!-- the real document (D-020): its name, four numbers, its chapters, and where the copy came from -->
     <section id="bylaws" aria-labelledby="h-by">
-      <div class="gh"><h2 id="h-by">תקנון ועד עירוני</h2></div>
+      <div class="gh"><h2 id="h-by">תקנון ועד עירוני</h2><a class="all" href="bylaws-retro.html">התקנון המלא<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></div>
       <div class="card">
-        <a class="row" href="#">
-          <span class="sq" style="--c:#3d6300"><svg class="fill" aria-hidden="true"><use href="#i-doc"/></svg></span>
-          <span class="t"><b>התקנון של הנהגת ההורים העירונית</b><small>מפרסם: הנהגת ההורים העירונית, נתניה (דוגמה)</small></span>
-          <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
-        </a>
+        <a class="dochead" href="bylaws-retro.html"><span class="sq" style="--c:#3d6300"><svg class="fill" aria-hidden="true"><use href="#i-doc"/></svg></span><p class="t"><b>תקנון ועד הורים עירוני נתניה ומוסדותיה</b><small>התקנון של מועצת ההורים העירונית בנתניה</small></p></a>
+        <h3 class="sub">התקנון במספרים</h3>
+        <dl class="facts">
+          <div class="rise h0"><dt>חברים בוועד ההורים העירוני</dt><dd>15</dd></div>
+          <div class="rise h3"><dt>שנות כהונה לוועד העירוני</dt><dd>2</dd></div>
+          <div class="rise h4"><dt>נציג מכל בית ספר במועצת ההורים העירונית</dt><dd>1</dd></div>
+          <div class="rise h5"><dt>חודשים מתחילת שנת הלימודים לסיום הבחירות העירוניות</dt><dd>3</dd></div>
+        </dl>
+        <p class="factsrc">מתוך הפרקים ״מועצת ההורים העירונית״ ו״בחירות״ בתקנון.</p>
+        <h3 class="sub">פרקי התקנון</h3>
+        <ul class="list rise-rows">
+          <li><a class="row" href="bylaws-retro.html#council-institutions"><span class="num" aria-hidden="true">1</span><span class="t"><b>מוסדות מועצת ההורים העירונית</b><small>18 סעיפים</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+          <li><a class="row" href="bylaws-retro.html#school-institutions"><span class="num" aria-hidden="true">2</span><span class="t"><b>מוסדות המועצה בתוך בית הספר</b><small>11 סעיפים</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+          <li><a class="row" href="bylaws-retro.html#city-council"><span class="num" aria-hidden="true">3</span><span class="t"><b>מועצת ההורים העירונית</b><small>27 סעיפים</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+          <li><a class="row" href="bylaws-retro.html#elections"><span class="num" aria-hidden="true">4</span><span class="t"><b>בחירות</b><small>12 סעיפים</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+          <li><a class="row" href="bylaws-retro.html#election-day"><span class="num" aria-hidden="true">5</span><span class="t"><b>יום הבחירות</b><small>17 סעיפים</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+          <li><a class="row" href="bylaws-retro.html#general"><span class="num" aria-hidden="true">6</span><span class="t"><b>כללי</b><small>3 סעיפים</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+          <li><a class="row" href="bylaws-retro.html#confidentiality"><span class="num" aria-hidden="true">7</span><span class="t"><b>הצהרה לשמירת סודיות</b><small>4 סעיפים</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+          <li><a class="row" href="bylaws-retro.html#conflict-of-interest"><span class="num" aria-hidden="true">8</span><span class="t"><b>הצהרה בדבר העדר ניגוד עניינים</b><small>3 סעיפים</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+        </ul>
+        <div class="cardfoot srcfoot"><span>העתק נוח לקריאה, מתוך אתר בית ספר בארי נתניה.</span><a class="plain" href="https://beeri.online/documents/netanya-municipal-parent-committee-bylaws.pdf" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-ext"/></svg><span>המסמך המקורי (PDF)<span class="sr"> (נפתח בלשונית חדשה)</span></span></a></div>
       </div>
     </section>
 
-    <!-- 6. vendors button -->
+    <!-- 6. vendors card (D-019) -->
     <a class="vendors" id="vendors" href="#">
+      <span class="rings" aria-hidden="true"></span>
       <span class="vic"><svg class="fill" aria-hidden="true"><use href="#i-bag"/></svg></span>
       <span class="t"><b>ספקים מומלצים</b><small>ביקורות ומחירי עבר להשוואה</small></span>
-      <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
+      <span class="go"><svg aria-hidden="true"><use href="#i-chev"/></svg></span>
     </a>
+    </div>
+    </div>
   </main>
 
   <details class="tools">
@@ -491,8 +659,8 @@ dialog.sheet::backdrop{background:rgb(0 0 0 / .26)}
   <nav class="dock glass" aria-label="ניווט ראשי">
     <span class="lens" aria-hidden="true"></span>
     <a href="#top" aria-current="location"><svg class="fill" aria-hidden="true"><use href="#i-home"/></svg><span>בית</span></a>
-    <a href="#schools"><svg class="fill" aria-hidden="true"><use href="#i-school"/></svg><span>בתי ספר</span></a>
     <a href="#events"><svg class="fill" aria-hidden="true"><use href="#i-cal"/></svg><span>אירועים</span></a>
+    <a href="#schools"><svg class="fill" aria-hidden="true"><use href="#i-school"/></svg><span>בתי ספר</span></a>
     <a href="#vendors"><svg class="fill" aria-hidden="true"><use href="#i-bag"/></svg><span>ספקים</span></a>
     <button type="button" id="searchTab" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-search"/></svg><span>חיפוש</span></button>
   </nav>
@@ -560,13 +728,13 @@ dialog.sheet::backdrop{background:rgb(0 0 0 / .26)}
   ];
   const REP = { ok: ['ok', 'i-check', 'נציג מאושר'], miss: ['warn', 'i-alert', 'חסר נציג'], assigned: ['info', 'i-clock', 'נציג משובץ, טרם אושר'], done: ['neutral', 'i-check', 'התקיים'] };
   const SCH = [
-    ['בית ספר א׳', 'רונית לוי', 'ר״ל', '#027a78', '#fff'], ['בית ספר ב׳', 'אבי מזרחי', 'א״מ', '#a14a00', '#fff'],
-    ['בית ספר ג׳', 'דנה כהן', 'ד״כ', '#047a1a', '#fff'], ['בית ספר ד׳', 'יעל פרידמן', 'י״פ', '#c4000b', '#fff']
+    ['בית ספר א׳', 'רונית לוי', 'ר״ל'], ['בית ספר ב׳', 'אבי מזרחי', 'א״מ'],
+    ['בית ספר ג׳', 'דנה כהן', 'ד״כ'], ['בית ספר ד׳', 'יעל פרידמן', 'י״פ']
   ];
   const SCH_LONG = [
-    ['בית ספר יסודי ממלכתי־דתי על שם הרב אברהם יצחק הכהן קוק', 'שרה־לאה בן־אברהם־כהן', 'ש״ב', '#027a78', '#fff'],
-    ['בית ספר ממלכתי לחינוך מיוחד ולשילוב תלמידים', 'אבי מזרחי', 'א״מ', '#a14a00', '#fff'],
-    ['בית ספר ג׳', 'דנה כהן', 'ד״כ', '#047a1a', '#fff'], ['בית ספר ד׳', 'יעל פרידמן', 'י״פ', '#c4000b', '#fff']
+    ['בית ספר יסודי ממלכתי־דתי על שם הרב אברהם יצחק הכהן קוק', 'שרה־לאה בן־אברהם־כהן', 'ש״ב'],
+    ['בית ספר ממלכתי לחינוך מיוחד ולשילוב תלמידים', 'אבי מזרחי', 'א״מ'],
+    ['בית ספר ג׳', 'דנה כהן', 'ד״כ'], ['בית ספר ד׳', 'יעל פרידמן', 'י״פ']
   ];
   const YEARS = { cur: 'תשפ״ז', past1: 'תשפ״ו', past2: 'תשפ״ה' };
   const icon = (n, cls = '') => `<svg class="${cls}" aria-hidden="true"><use href="#${n}"/></svg>`;
@@ -584,8 +752,8 @@ dialog.sheet::backdrop{background:rgb(0 0 0 / .26)}
   /* schools: the highlight moves unless paused, hovered, focused, hidden or reduced motion */
   const sl = $('#sl'); let idx = 0, timer = null, userPaused = false, hold = false;
   function renderSchools() {
-    sl.innerHTML = (S.long ? SCH_LONG : SCH).map(([n, c, i, bg, fg]) =>
-      `<li><a class="row" href="#"><span class="av" style="--h:${bg};--hc:${fg}" aria-hidden="true">${i}</span><span class="t"><b>${n}</b><small>יו״ר הוועד: ${c}</small></span>${icon('i-chev', 'chev')}</a></li>`).join('');
+    sl.innerHTML = (S.long ? SCH_LONG : SCH).map(([n, c, i], k) =>
+      `<li><a class="row" href="#"><span class="av h${k % 6}" aria-hidden="true">${i}</span><span class="t"><b>${n}</b><small>יו״ר הוועד: ${c}</small></span>${icon('i-chev', 'chev')}</a></li>`).join('');
     spot();
   }
   const spot = () => $$('li', sl).forEach((li, i) => li.classList.toggle('spot', !reduce.matches && i === idx));
@@ -692,9 +860,9 @@ dialog.sheet::backdrop{background:rgb(0 0 0 / .26)}
   const sheet = $('#searchSheet'), input = $('#q'), results = $('#results'), sres = $('#sres');
   const norm = s => s.replace(/[׳’`]/g, "'").replace(/[״“”]/g, '"').toLowerCase().trim();
   const index = () => [
-    ...(S.long ? SCH_LONG : SCH).map(([n, c]) => ({ title: n, sub: 'יו״ר הוועד: ' + c, to: '#schools', ic: 'i-school', c: '#027a78' })),
+    ...(S.long ? SCH_LONG : SCH).map(([n, c]) => ({ title: n, sub: 'יו״ר הוועד: ' + c, to: '#schools', ic: 'i-school', c: '#0a6f96' })),
     ...[...UP, ...PAST].map(e => ({ title: e.title, sub: `${TYPES[e.t]} · ${F.short.format(new Date(e.at))}`, to: '#events', ic: 'i-cal', c: '#c4000b' })),
-    { title: 'התקנון של הנהגת ההורים העירונית', sub: 'מסמך · תקנון ועד עירוני', to: '#bylaws', ic: 'i-doc', c: '#3d6300' },
+    { title: 'תקנון ועד הורים עירוני נתניה ומוסדותיה', sub: 'מסמך · תקנון ועד עירוני', to: '#bylaws', ic: 'i-doc', c: '#3d6300' },
     { title: 'חולצות אחידות (דוגמה)', sub: 'רכישה קבוצתית פתוחה', to: '#buy', ic: 'i-bag', c: '#a14a00' }
   ];
   function search() {

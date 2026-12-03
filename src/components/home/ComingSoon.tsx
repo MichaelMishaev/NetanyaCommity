@@ -10,24 +10,26 @@ const t = home.soon;
 type Topic = { id: string; icon: IconName; color: IconSquareColor; copy: { title: string; text: string } };
 
 // The sections that have no data yet (D-018). Each row keeps its section's old anchor, so links to
-// /#schools, /#events, /#purchase and /#bylaws still land here.
+// /#schools, /#events and /#purchase still land here. The bylaws left this card when their text was
+// added (D-020): `#bylaws` is now their own section.
 const TOPICS: readonly Topic[] = [
   { id: 'schools', icon: 'school', color: 'schools', copy: t.schools },
   { id: 'events', icon: 'calendar', color: 'events', copy: t.events },
   { id: 'purchase', icon: 'bag', color: 'purchases', copy: t.purchase },
-  { id: 'bylaws', icon: 'doc', color: 'documents', copy: t.bylaws },
 ];
 
 /**
  * "בקרוב באתר": one compact card for the sections without data, a short row each with no chevron and
  * no check mark, since nothing is finished or clear there yet. It replaces their empty cards (D-018).
  */
-export function ComingSoon() {
+export function ComingSoon({ hasSchools = false }: { hasSchools?: boolean }) {
+  // A row leaves once its section has data (D-018).
+  const topics = TOPICS.filter(({ id }) => !(id === 'schools' && hasSchools));
   return (
     <Section id="soon" title={t.title}>
-      <Card>
+      <Card className="enter rise-rows [--enter-i:7]">
         <List>
-          {TOPICS.map(({ id, icon, color, copy }) => (
+          {topics.map(({ id, icon, color, copy }) => (
             <ListRow
               key={id}
               id={id}

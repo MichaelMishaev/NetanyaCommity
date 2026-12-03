@@ -8,6 +8,20 @@
       "when": 1796216343171,
       "tag": "0000_lethal_flatman",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796291131693,
+      "tag": "0001_legal_bloodstrike",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796292304714,
+      "tag": "0002_amused_hedge_knight",
+      "breakpoints": true
     }
   ]
 }

@@ -5,15 +5,6 @@ type IconDef = { filled: boolean; body: ReactNode };
 
 /** The symbols of the approved mock (docs/uiux/mockups/design-c-ios27.html), 24×24. */
 const ICONS = {
-  bell: {
-    filled: false,
-    body: (
-      <>
-        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-      </>
-    ),
-  },
   dots: {
     filled: true,
     body: (
@@ -122,7 +113,34 @@ const ICONS = {
     ),
   },
   check: { filled: false, body: <path d="M20 6 9 17l-5-5" /> },
+  /** A link that leaves the site (added for the bylaws' original document, D-020). */
+  external: {
+    filled: false,
+    body: <path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" />,
+  },
   x: { filled: false, body: <path d="M18 6 6 18M6 6l12 12" /> },
+  /** Installing the site as an app (D-021): an arrow down onto a line. */
+  install: { filled: false, body: <path d="M12 3.5v11.5m-4.5-4.5 4.5 4.5 4.5-4.5M5 20.5h14" /> },
+  /** iOS's share button: a box open at the top with an arrow up out of it (D-021). */
+  share: {
+    filled: false,
+    body: (
+      <>
+        <path d="M8.5 9H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1.5" />
+        <path d="M12 2.5v11M8.5 6 12 2.5 15.5 6" />
+      </>
+    ),
+  },
+  /** iOS's "add to home screen": a plus in a rounded square (D-021). */
+  addSquare: {
+    filled: false,
+    body: (
+      <>
+        <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
+        <path d="M12 8v8M8 12h8" />
+      </>
+    ),
+  },
   pause: {
     filled: true,
     body: (

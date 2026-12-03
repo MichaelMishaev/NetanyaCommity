@@ -1,22 +1,29 @@
 import { connection } from 'next/server';
 import { PageShell } from '@/components/common/PageShell';
 import { SectionBoundary } from '@/components/common/SectionBoundary';
+import { BylawsView } from '@/components/home/BylawsView';
 import { ComingSoon } from '@/components/home/ComingSoon';
 import { loadHomeState } from '@/components/home/home-state';
 import { LEADERSHIP_ID, LeadershipView } from '@/components/home/LeadershipView';
+import { loadSchools } from '@/components/home/load-schools';
 import { PageHead } from '@/components/home/PageHead';
+import { SchoolsView } from '@/components/home/SchoolsView';
+import { StructureView } from '@/components/home/StructureView';
 import { VendorsButton } from '@/components/home/VendorsButton';
 import { getDb } from '@/db/client';
 import { home } from '@/locales/he/home';
 import { getCitywideLeadership } from '@/server/leadership';
 import { resolveMunicipality } from '@/server/municipality';
+import { listPublicSchools } from '@/server/schools';
 
 /**
- * The information home (spec §6, D-015, D-018): page head, the citywide leadership, the vendors button,
- * and one "בקרוב באתר" card for the sections without data. Read per request and rendered fully on the
- * server, with no streaming, so the leaders, the city and the year are in the HTML even without
- * JavaScript. A failed read shows the leadership's error state with "טעינה מחדש"; the rest still renders.
- * From 1024px, two columns that each flow on their own: the leadership, then the vendors and the rest.
+ * The information home (spec §6, D-015, D-018, D-020): the masthead; who leads (the citywide leadership)
+ * and how representation is built ("מהכיתה ועד העיר"); then the bylaws, the vendors card, and one
+ * "בקרוב באתר" card for the sections without data; the schools and their chairpersons once the admin has entered
+ * any. Read per request and rendered fully on the server,
+ * with no streaming, so the leaders, the city and the year are in the HTML even without JavaScript. A
+ * failed read shows the leadership's error state with "טעינה מחדש"; the rest, which reads no data, still
+ * renders. From 1024px, two columns that each flow on their own: the people, then the documents.
  */
 export default async function HomePage() {
   await connection();
@@ -25,6 +32,11 @@ export default async function HomePage() {
     const municipality = await resolveMunicipality(db);
     const leadership = await getCitywideLeadership(db, municipality.id);
     return { municipalityName: municipality.name, leadership };
+  });
+  // Apart from the leadership: a failed read here leaves the page as it is with no schools.
+  const schools = await loadSchools(async () => {
+    const db = getDb();
+    return listPublicSchools(db, (await resolveMunicipality(db)).id);
   });
 
   return (
@@ -38,10 +50,13 @@ export default async function HomePage() {
           >
             <LeadershipView state={state.leadership} />
           </SectionBoundary>
+          <StructureView />
+          <SchoolsView schools={schools} />
         </div>
         <div className="flex min-w-0 flex-col gap-5.5 lg:flex-1">
+          <BylawsView />
           <VendorsButton />
-          <ComingSoon />
+          <ComingSoon hasSchools={schools.length > 0} />
         </div>
       </div>
     </PageShell>

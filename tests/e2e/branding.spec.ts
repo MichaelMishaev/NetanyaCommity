@@ -32,7 +32,7 @@ for (const path of ['/', '/suppliers']) {
       const response = await page.request.get(await attribute(page, 'link[rel="manifest"]', 'href'));
       expect(response.status()).toBe(200);
       const manifest = await response.json();
-      expect(manifest).toMatchObject({ start_url: '/', display: 'standalone', lang: 'he', dir: 'rtl' });
+      expect(manifest).toMatchObject({ id: '/', start_url: '/', scope: '/', display: 'standalone', lang: 'he', dir: 'rtl' });
       expect(manifest.icons.map((icon: { sizes: string; purpose: string }) => `${icon.sizes} ${icon.purpose}`)).toEqual([
         '192x192 any',
         '512x512 any',

@@ -24,14 +24,15 @@ function pruneQuietKeys(nowMs: number): void {
 }
 
 /**
- * Sliding window of 10 minutes, at most `RATE_LIMIT_MAX_WRITES` (default 10) writes per key.
+ * Sliding window of 10 minutes, at most `max` calls per key; without one, `RATE_LIMIT_MAX_WRITES` (default 10),
+ * the limit on writes.
  * Returns true when the write is allowed (and counts it); a denied call is not counted.
  */
-export function rateLimit(key: string, nowMs: number): boolean {
+export function rateLimit(key: string, nowMs: number, max: number = maxWrites()): boolean {
   pruneQuietKeys(nowMs);
   const windowStart = nowMs - WINDOW_MS;
   const recent = (hits.get(key) ?? []).filter((time) => time > windowStart);
-  if (recent.length >= maxWrites()) {
+  if (recent.length >= max) {
     hits.set(key, recent);
     return false;
   }

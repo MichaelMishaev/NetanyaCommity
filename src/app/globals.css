@@ -26,11 +26,13 @@
   --color-separator: rgb(60 60 67 / 0.2);
   --color-fill: rgb(118 118 128 / 0.12);
   --color-fill-2: rgb(118 118 128 / 0.08);
-  --color-tint: #027a78;
-  --color-tint-deep: #02696a; /* lower stop of the primary capsule's gradient */
-  --color-tint-ink: #016462;
-  --color-tint-soft: #e0f0ef;
-  --color-on-tint-2: #e3f4f3; /* secondary text and chevron on the teal capsule */
+  /* The action colour (D-023): the deep version of the logo's blue figure. It was teal until the owner
+     found green dominating. */
+  --color-tint: #0a6f96;
+  --color-tint-deep: #095f82; /* lower stop of the primary capsule's gradient */
+  --color-tint-ink: #084f6d;
+  --color-tint-soft: #dff0f8;
+  --color-on-tint-2: #e3f2fa; /* secondary text and chevron on the primary capsule */
   --color-gray: #8e8e93; /* chevrons; the control outline when transparency is reduced */
 
   --color-ok: #17692a;
@@ -43,9 +45,9 @@
   --color-bad-bg: #fde5e7;
 
   /* Category colours from the logo: list icon square, topic circle background, topic circle icon */
-  --color-schools: #027a78;
-  --color-schools-soft: #d7eeed;
-  --color-schools-ink: #016462;
+  --color-schools: #0a6f96;
+  --color-schools-soft: #d6ecf6;
+  --color-schools-ink: #084f6d;
   --color-events: #c4000b;
   --color-events-soft: #fff0b8;
   --color-events-ink: #6b4c00;
@@ -58,11 +60,32 @@
   --color-suppliers-soft: #fbe6d2;
   --color-suppliers-ink: #8a3f00;
 
-  /* Initials avatars: white on one of four colours, rotating */
-  --color-avatar-1: #027a78;
-  --color-avatar-2: #a14a00;
-  --color-avatar-3: #047a1a;
-  --color-avatar-4: #c4000b;
+  /*
+   * The logo's palette (D-022): its five figures and its red waves. The bright colour is decoration only
+   * (arcs, ribbon, rims): white or dark text on it is not guaranteed. Text goes on the soft fill, in the
+   * ink of the same hue (6.3:1 or better) or in `label`.
+   */
+  --color-sky: #14b1cc;
+  --color-sky-soft: #dcf3f8;
+  --color-sky-ink: #06586a;
+  --color-leaf: #12a52b;
+  --color-leaf-soft: #ddf3e1;
+  --color-leaf-ink: #0a5c18;
+  --color-lime: #b4d512;
+  --color-lime-soft: #eff7cf;
+  --color-lime-ink: #445200;
+  --color-sun: #fdd30a;
+  --color-sun-soft: #fff4bf;
+  --color-sun-ink: #6b4c00;
+  --color-amber: #f6860f;
+  --color-amber-soft: #fde8d2;
+  --color-amber-ink: #8a3f00;
+  --color-coral: #ee1c25;
+  --color-coral-soft: #fde2e3;
+  --color-coral-ink: #a4000a;
+  /* The logo's yellow as light from the masthead's corner; the vendors card's tone-on-tone rings */
+  --color-hero-glow: rgb(253 206 3 / 0.3);
+  --color-ring-dark: rgb(3 40 60 / 0.3);
 
   /* Top wash, the fade under the scrolled top bar, the selected-tab pill */
   --color-wash-teal: rgb(1 164 174 / 0.28);
@@ -71,11 +94,16 @@
   --color-veil: rgb(242 242 247 / 0.94);
   --color-veil-clear: rgb(242 242 247 / 0);
   --color-tab-pill: rgb(235 235 240 / 0.94);
+  /* Behind an open sheet (D-021) */
+  --color-scrim: rgb(0 0 0 / 0.25);
 
   /* §3 type */
   --text-large-title: 2.125rem;
   --text-large-title--line-height: 1.15;
   --text-large-title--letter-spacing: -0.01em;
+  --text-display: 2.75rem;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.015em;
   --text-section: 1.375rem;
   --text-section--line-height: 1.2;
   --text-headline: 1.25rem;
@@ -94,6 +122,8 @@
   --container-tablet: 720px;
   --container-desktop: 1040px;
   --radius-card: 26px;
+  --radius-hero: 34px;
+  --radius-chip: 20px;
   --radius-tabbar: 34px;
   --radius-menu: 34px;
   --radius-sheet: 38px;
@@ -105,13 +135,20 @@
     0 0 0 0.5px rgb(0 0 0 / 0.15), 0 4px 16px rgb(0 0 0 / 0.09), inset 0 1px 1px rgb(255 255 255 / 0.95),
     inset 0 -1px 1px rgb(255 255 255 / 0.65);
   --shadow-primary:
-    inset 0 1px 0 rgb(255 255 255 / 0.38), inset 0 0 0 0.5px rgb(255 255 255 / 0.22), 0 4px 14px rgb(2 122 120 / 0.22);
+    inset 0 1px 0 rgb(255 255 255 / 0.38), inset 0 0 0 0.5px rgb(255 255 255 / 0.22), 0 4px 14px rgb(10 111 150 / 0.22);
   --shadow-pill: inset 0 1px 1px #fff, 0 0 0 0.5px rgb(0 0 0 / 0.07);
   --shadow-outline: 0 0 0 1px #8e8e93;
+  /* A white control resting on the masthead; the masthead card itself; the lead member's monogram */
+  --shadow-float: 0 6px 18px rgb(0 0 0 / 0.08);
+  --shadow-hero: 0 0 0 0.5px rgb(0 0 0 / 0.05), 0 18px 40px -22px rgb(0 0 0 / 0.28);
+  /* a white ring, then the logo's yellow ring */
+  --shadow-crest: 0 0 0 3px #fff, 0 0 0 6px #fdd30a, 0 6px 14px rgb(0 0 0 / 0.16);
 
   /* §6 motion */
   --ease-spring: cubic-bezier(0.34, 1.28, 0.64, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  /* D-024: the arcs' swell, a strong ease-in-out for motion that starts and ends at rest on screen */
+  --ease-swell: cubic-bezier(0.77, 0, 0.175, 1);
   --animate-pulse-soft: pulse-soft 1.4s ease-in-out infinite;
 
   @keyframes pulse-soft {
@@ -156,6 +193,10 @@
 :root {
   /* Glass white opacity: .66 by default, never below .54 (§5) */
   --glass-a: 0.66;
+  /* Sheets (§5, D-021): .86, set as --glass-a on the sheet itself */
+  --glass-sheet-a: 0.86;
+  /* The top bar's height without the safe area (10 + 44 + 10): the home masthead slides under it. */
+  --top-bar: 64px;
 
   --background: var(--color-page);
   --foreground: var(--color-label);
@@ -364,10 +405,354 @@
   }
 }
 
+/*
+ * Motion of the home (§6, D-019). Only opacity and the transform properties move. Every keyframe names
+ * the hidden state alone, so the resting state is the finished one: with reduced motion, without
+ * scroll timelines, or without JavaScript, nothing stays hidden.
+ */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ring-in {
+  from {
+    opacity: 0;
+    scale: 0.72;
+  }
+}
+
+/*
+ * D-024: one ring swells and settles; staggered, the swell runs outward through the arcs. It moves `transform`
+ * while ring-in moves `scale`, so the two compose instead of overriding each other.
+ */
+@keyframes arc-swell {
+  0%,
+  30%,
+  100% {
+    transform: none;
+  }
+
+  12% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes drift-up {
+  to {
+    translate: 0 -56px;
+  }
+}
+
+@keyframes grow-y {
+  from {
+    scale: 1 0;
+  }
+}
+
+@keyframes ring-grow {
+  from {
+    scale: 0.78;
+  }
+
+  to {
+    scale: 1.18;
+  }
+}
+
+/* Entrance on load: rise and fade once, in the order given by --enter-i. */
+@utility enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rise-in 0.72s var(--ease-sheet) both;
+    animation-delay: calc(var(--enter-i, 0) * 70ms + 60ms);
+  }
+}
+
+/* The same without movement, for an element whose position a layout check measures. */
+@utility enter-fade {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: fade-in 0.6s ease-out both;
+    animation-delay: calc(var(--enter-i, 0) * 70ms + 60ms);
+  }
+}
+
+/*
+ * List rows rise as they scroll into view, each on its own view timeline, so the reader's scrolling
+ * drives the stagger. The inset is given (0px): by default a view timeline is inset by the page's
+ * scroll-padding. A row starts 56px above the screen's bottom edge and is finished at 140px, just
+ * clear of the tab bar; the last row of a page rests 150px up, so it always finishes.
+ */
+@utility rise-rows {
+  @supports (animation-timeline: view()) {
+    /* Screen only: on paper nothing scrolls, so the rows would stay hidden. */
+    @media screen and (prefers-reduced-motion: no-preference) {
+      & li {
+        animation: rise-in linear both;
+        animation-timeline: view(0px);
+        animation-range: cover 56px cover 140px;
+      }
+    }
+  }
+}
+
+/* The same for one element that is not a list row, e.g. a number tile. */
+@utility rise {
+  @supports (animation-timeline: view()) {
+    @media screen and (prefers-reduced-motion: no-preference) {
+      animation: rise-in linear both;
+      animation-timeline: view(0px);
+      animation-range: cover 56px cover 140px;
+    }
+  }
+}
+
+/*
+ * A vertical line that draws downward as it scrolls into view: the ladder of "מהכיתה ועד העיר". Each
+ * segment has its own view timeline, so the ladder draws rung by rung.
+ */
+@utility line-draw {
+  transform-origin: top;
+
+  @supports (animation-timeline: view()) {
+    @media screen and (prefers-reduced-motion: no-preference) {
+      animation: grow-y linear both;
+      animation-timeline: view(0px);
+      animation-range: cover 80px cover 200px;
+    }
+  }
+}
+
+/*
+ * The masthead's frame. Up to 440px (the phone column) it runs edge to edge and slides under the top
+ * bar, so its surface reaches the top of the screen; wider, it is a card. With large text on a narrow
+ * screen the top bar is not sticky, so the masthead stays below it.
+ */
+@utility hero-frame {
+  position: relative;
+  margin-inline: -16px;
+  margin-block-start: calc(-1 * var(--top-bar) - env(safe-area-inset-top));
+  padding: calc(var(--top-bar) + env(safe-area-inset-top) + 6px) 20px 0;
+  border-end-start-radius: var(--radius-hero);
+  border-end-end-radius: var(--radius-hero);
+
+  @media (min-width: 441px) {
+    margin: 0;
+    padding: 28px 24px 0;
+    border-radius: var(--radius-hero);
+  }
+
+  @media (min-width: 64rem) {
+    padding: 36px 36px 0;
+  }
+
+  @media (max-width: 19rem) {
+    margin-block-start: 0;
+    padding-block-start: 20px;
+    border-radius: var(--radius-hero);
+  }
+}
+
+/*
+ * The masthead's arcs (D-022): five concentric rings in the order of the logo's figures, one empty child per
+ * ring so each can move on its own (D-024). Centre the box on a corner and only quarter arcs show. A ring's
+ * stops are shares of the radius (--arc-n is its place, 0 innermost), so the box's size scales them; at the
+ * swell's 1.06 a ring still stops short of the next. No text may sit over them.
+ */
+@utility arcs {
+  pointer-events: none;
+
+  & > * {
+    --arc-r: calc(34% + var(--arc-n) * 13%);
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle closest-side,
+      transparent calc(var(--arc-r) - 1%),
+      var(--arc-c) var(--arc-r) calc(var(--arc-r) + 8%),
+      transparent calc(var(--arc-r) + 9%)
+    );
+  }
+
+  & > :nth-child(1) {
+    --arc-n: 0;
+    --arc-c: var(--color-sky);
+  }
+
+  & > :nth-child(2) {
+    --arc-n: 1;
+    --arc-c: var(--color-leaf);
+  }
+
+  & > :nth-child(3) {
+    --arc-n: 2;
+    --arc-c: var(--color-lime);
+  }
+
+  & > :nth-child(4) {
+    --arc-n: 3;
+    --arc-c: var(--color-sun);
+  }
+
+  & > :nth-child(5) {
+    --arc-n: 4;
+    --arc-c: var(--color-amber);
+  }
+}
+
+/* Concentric rings, tone on tone and darker than the surface, fading outward: the vendors card's texture. */
+@utility rings {
+  border-radius: 9999px;
+  pointer-events: none;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0,
+    transparent 33px,
+    var(--color-ring-dark) 34px,
+    var(--color-ring-dark) 35.5px,
+    transparent 36.5px,
+    transparent 37px
+  );
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 30%, transparent 72%);
+  mask-image: radial-gradient(circle closest-side, #000 30%, transparent 72%);
+}
+
+/*
+ * The arcs' motion (D-019, D-024): on load they open ring by ring, innermost first; from then on, every 6s a
+ * swell runs outward through them. The set drifts up while the masthead scrolls away (--hero is its view
+ * timeline). Off with reduced motion: the rings simply rest.
+ */
+@utility arcs-motion {
+  @media (prefers-reduced-motion: no-preference) {
+    & > * {
+      animation:
+        ring-in 1.2s var(--ease-sheet) calc(var(--arc-n) * 90ms) both,
+        arc-swell 6s var(--ease-swell) calc(1.4s + var(--arc-n) * 140ms) infinite;
+    }
+
+    @supports (animation-timeline: view()) {
+      animation: drift-up linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+/*
+ * The top bar's logo mark (D-025, D-026): six layers of one sprite, stacked. On load they unfold from the fan's
+ * base; then, on the arcs' 6s beat, each figure leans out in the same order as its arc and the waves sway.
+ * It stops under a pointer or focus. With reduced motion it is simply the logo.
+ */
+@utility logo-mark {
+  display: block;
+  position: relative;
+  border-radius: 9999px;
+  background: #fff;
+
+  & > * {
+    position: absolute;
+    inset: 0;
+    background: url("/logo-mark-layers.webp") calc(var(--layer) * 20%) 0 / 600% 100% no-repeat;
+    print-color-adjust: exact;
+    /* Where the five figures meet. */
+    transform-origin: 48% 52%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    & > * {
+      animation:
+        ring-in 1.2s var(--ease-sheet) calc(var(--layer) * 90ms) both,
+        logo-lean 6s var(--ease-swell) calc(1.4s + var(--layer) * 140ms) infinite;
+    }
+
+    & > :last-child {
+      animation-name: ring-in, logo-sway;
+    }
+
+    :is(a:hover, a:focus-visible) > & > * {
+      animation-play-state: running, paused;
+    }
+  }
+}
+
+@keyframes logo-lean {
+  0%,
+  30%,
+  100% {
+    scale: 1;
+  }
+
+  12% {
+    scale: 1.12;
+  }
+}
+
+@keyframes logo-sway {
+  0%,
+  36%,
+  100% {
+    translate: 0 0;
+  }
+
+  12% {
+    translate: 3% 0;
+  }
+
+  24% {
+    translate: -2% 0;
+  }
+}
+
+/* The logo's yellow, as light from the masthead's corner. */
+@utility hero-glow {
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle closest-side, var(--color-hero-glow), transparent);
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    display: none;
+  }
+}
+
+/* The logo's five colours as a short ribbon. */
+@utility ribbon {
+  display: block;
+  inline-size: 60px;
+  block-size: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to left,
+    var(--color-sky) 0 20%,
+    var(--color-leaf) 20% 40%,
+    var(--color-lime) 40% 60%,
+    var(--color-sun) 60% 80%,
+    var(--color-amber) 80%
+  );
+}
+
+/* The vendors card's rings grow while the card crosses the screen (--card is its view timeline). */
+@utility rings-scroll {
+  @supports (animation-timeline: view()) {
+    @media screen and (prefers-reduced-motion: no-preference) {
+      animation: ring-grow linear both;
+      animation-timeline: --card;
+    }
+  }
+}
+
 /* No backdrop blur available: glass controls go to .97 */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
     --glass-a: 0.97;
+    --glass-sheet-a: 0.97;
   }
 }
 
@@ -375,6 +760,7 @@
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root {
     --glass-a: 1;
+    --glass-sheet-a: 1;
   }
 
   body::before {

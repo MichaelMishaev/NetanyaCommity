@@ -1,0 +1,251 @@
+/*
+ * The bylaws as an old typed document (D-029, D-030). This page keeps its own colours and type on purpose,
+ * apart from the tokens of design.md; nothing here is used elsewhere.
+ */
+.desk {
+  --paper: #f2e8cf;
+  --ink: #2a2116;
+  --ink-soft: #5b4d35;
+  --red: #8e2417;
+  --rule: #8a7650;
+  --serif: var(--font-retro-serif), 'Times New Roman', serif;
+  --type: var(--font-retro-type), 'Courier New', monospace;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+  padding: 6px;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 0, #6b5539, #3a2d1f 70%);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.sheet {
+  min-width: 0;
+  padding: 28px 12px;
+  border-radius: 2px;
+  background: var(--paper)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  box-shadow:
+    0 1px 0 #d8caa6,
+    0 14px 30px -12px #000a,
+    inset 0 0 60px #9a7b3a40;
+}
+
+.cover {
+  /* The stamp lands from 2.2 times its size: clipped, so it never widens the page on the way. */
+  overflow: clip;
+  text-align: center;
+}
+
+.cover::before,
+.cover::after {
+  content: '';
+  display: block;
+  height: 7px;
+  border-block: 3px double var(--rule);
+}
+
+.cover::before {
+  margin-block-end: 24px;
+}
+
+.cover::after {
+  margin-block-start: 24px;
+}
+
+.over {
+  font-family: var(--type);
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.title {
+  margin-block: 14px;
+  font-size: clamp(1.75rem, 8.5vw, 3rem);
+  font-weight: 900;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+
+.stamp {
+  display: inline-block;
+  margin-block-start: 8px;
+  padding: 4px 16px;
+  border: 3px double var(--red);
+  color: var(--red);
+  font-family: var(--type);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  rotate: -6deg;
+  mix-blend-mode: multiply;
+}
+
+.tocTitle {
+  margin-block-end: 6px;
+  padding-block-end: 8px;
+  border-block-end: 1px solid var(--rule);
+  font-size: 1.375rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.toc ol {
+  list-style: none;
+  counter-reset: chapter;
+}
+
+.toc li {
+  display: flex;
+  gap: 8px;
+  counter-increment: chapter;
+}
+
+/* The chapter's number is drawn, not written, so a link's name is the chapter's title alone. */
+.toc li::before {
+  content: counter(chapter);
+  min-width: 1.2em;
+  padding-block: 8px;
+  color: var(--red);
+  font-family: var(--type);
+  font-weight: 700;
+}
+
+.toc a {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  align-items: baseline;
+  gap: 8px;
+  padding-block: 8px;
+}
+
+.toc a:hover .tocName {
+  text-decoration: underline;
+}
+
+.dots {
+  flex: 1;
+  min-width: 12px;
+  border-block-end: 2px dotted var(--rule);
+}
+
+.chapterHead {
+  margin-block-end: 22px;
+  padding-block-end: 14px;
+  border-block-end: 3px double var(--rule);
+  text-align: center;
+}
+
+.chapterHead h2 {
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.kicker {
+  color: var(--red);
+  font-family: var(--type);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+/* The clause markers, in the typewriter's red. */
+.clauses li > span {
+  color: var(--red);
+  font-family: var(--type);
+  font-size: 1rem;
+}
+
+.up {
+  margin-block-start: 20px;
+  font-family: var(--type);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.up a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  text-decoration: underline;
+}
+
+.source {
+  color: var(--ink-soft);
+  font-size: 1rem;
+  text-align: center;
+}
+
+.source div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  margin-block-start: 8px;
+  font-family: var(--serif);
+}
+
+.desk a:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .desk {
+    padding: 24px;
+  }
+
+  .sheet {
+    padding: 48px 56px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cover {
+    animation: feed 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .stamp {
+    animation: thump 0.45s 0.75s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  }
+}
+
+@keyframes feed {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+
+@keyframes thump {
+  from {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+
+@media print {
+  .desk {
+    padding: 0;
+    background: none;
+  }
+
+  .sheet {
+    box-shadow: none;
+  }
+
+  .up {
+    display: none;
+  }
+}

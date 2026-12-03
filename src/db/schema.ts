@@ -6,6 +6,7 @@ import {
   foreignKey,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -14,7 +15,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 // Relative import: drizzle-kit loads this file without the `@/` path alias.
-import { SUPPLIER_LIMITS } from '../server/contracts';
+import { SCHOOL_LIMITS, SUPPLIER_LIMITS } from '../server/contracts';
 
 /**
  * Canonical phone forms, as produced by `normalizeIsraeliPhone` (src/lib/phone.ts):
@@ -59,6 +60,28 @@ export const academicYear = pgTable(
   ],
 );
 
+export const school = pgTable(
+  'school',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    municipalityId: uuid('municipality_id')
+      .notNull()
+      .references(() => municipality.id),
+    name: text('name').notNull(),
+    /** `nameKey(name)`: the duplicate key. */
+    nameKey: text('name_key').notNull(),
+    status: text('status', { enum: ['active', 'archived'] }).notNull().default('active'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique('school_name_key').on(t.municipalityId, t.nameKey),
+    // Target of committee's composite key, so a committee's school is in the committee's municipality.
+    unique('school_id_municipality').on(t.id, t.municipalityId),
+    check('school_status', sql`${t.status} IN ('active', 'archived')`),
+    check('school_name_length', sql`char_length(${t.name}) <= ${literal(SCHOOL_LIMITS.name)}`),
+  ],
+);
+
 export const committee = pgTable(
   'committee',
   {
@@ -67,7 +90,7 @@ export const committee = pgTable(
       .notNull()
       .references(() => municipality.id),
     academicYearId: uuid('academic_year_id').notNull(),
-    /** No school table yet; becomes a foreign key when schools arrive. */
+    /** Set for a school's committee; null for the citywide one. */
     schoolId: uuid('school_id'),
     scope: text('scope', { enum: ['citywide', 'school'] }).notNull(),
     name: text('name').notNull(),
@@ -78,6 +101,14 @@ export const committee = pgTable(
       columns: [t.academicYearId, t.municipalityId],
       foreignColumns: [academicYear.id, academicYear.municipalityId],
     }),
+    foreignKey({
+      name: 'committee_school_fk',
+      columns: [t.schoolId, t.municipalityId],
+      foreignColumns: [school.id, school.municipalityId],
+    }),
+    uniqueIndex('committee_one_per_school_year')
+      .on(t.schoolId, t.academicYearId)
+      .where(sql`school_id IS NOT NULL`),
     uniqueIndex('committee_one_citywide')
       .on(t.municipalityId, t.academicYearId)
       .where(sql`scope = 'citywide'`),
@@ -114,6 +145,8 @@ export const membership = pgTable(
   (t) => [
     check('membership_status', sql`${t.status} IN ('active', 'former')`),
     index('membership_committee_id_idx').on(t.committeeId),
+    // Whether a person is also shown by another membership, before a rename.
+    index('membership_person_id_idx').on(t.personId),
   ],
 );
 
@@ -174,4 +207,24 @@ export const supplierRevision = pgTable(
     ),
     index('supplier_revision_supplier_id_idx').on(t.supplierId),
   ],
+);
+
+/** Insert-only record of the admin's changes (PRD §5): written in the same transaction as the change. */
+export const auditLog = pgTable(
+  'audit_log',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    municipalityId: uuid('municipality_id')
+      .notNull()
+      .references(() => municipality.id),
+    actor: text('actor').notNull(),
+    action: text('action').notNull(),
+    targetType: text('target_type').notNull(),
+    targetId: uuid('target_id').notNull(),
+    /** The changed values only; null when there was nothing before. */
+    before: jsonb('before'),
+    after: jsonb('after'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('audit_log_target_idx').on(t.municipalityId, t.targetType, t.targetId)],
 );

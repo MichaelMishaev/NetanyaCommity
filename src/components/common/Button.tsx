@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * Primary: the teal capsule (50px). Gray: `fill` with `tint-ink` text. Plain: `tint-ink` text only.
+ * Primary: the capsule in the action colour (50px). Gray: `fill` with `tint-ink` text. Plain: `tint-ink` text only.
  * The label says what happens (design.md §7). All are 44px or taller.
  */
 export const buttonVariants = cva(

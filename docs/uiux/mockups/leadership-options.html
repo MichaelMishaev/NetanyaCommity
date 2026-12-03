@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הנהגה: אפשרויות תצוגה</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Simple comparison mock for the leadership section. Tokens copied from design-c-ios27.html. Real public names (D-014). */
+:root{
+  --bg:#f2f2f7;--card:#fff;--label:#1c1c1e;--label-2:#48484a;--label-3:#636366;
+  --sep:rgb(60 60 67 / .2);--fill:rgb(118 118 128 / .12);
+  --tint:#0a6f96;--tint-ink:#084f6d;--tint-soft:#dff0f8;
+  --crest:0 0 0 3px #fff,0 0 0 6px #fdd30a,0 6px 14px rgb(0 0 0 / .16);
+}
+.h0{--hs:#dcf3f8;--hi:#06586a;--hb:#14b1cc}.h1{--hs:#ddf3e1;--hi:#0a5c18;--hb:#12a52b}.h2{--hs:#eff7cf;--hi:#445200;--hb:#b4d512}
+.h3{--hs:#fff4bf;--hi:#6b4c00;--hb:#fdd30a}.h4{--hs:#fde8d2;--hi:#8a3f00;--hb:#f6860f}.h5{--hs:#fde2e3;--hi:#a4000a;--hb:#ee1c25}
+*{box-sizing:border-box}
+body{margin:0;background:#e5e5ea;color:var(--label);font-family:-apple-system,BlinkMacSystemFont,"SF Hebrew",Heebo,system-ui,sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased}
+ul{list-style:none;margin:0;padding:0}
+header.top{position:sticky;top:0;z-index:5;background:rgb(255 255 255 / .9);backdrop-filter:blur(12px);padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;border-bottom:.5px solid var(--sep)}
+header.top h1{margin:0;font-size:1.25rem}
+header.top label{display:flex;gap:6px;align-items:center;font-size:.9375rem}
+.seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px}
+.seg button{border:0;background:none;font:inherit;font-size:.875rem;padding:4px 12px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .15);font-weight:600}
+.grid{display:flex;flex-wrap:wrap;gap:28px;padding:24px 20px 60px;justify-content:center}
+.opt{display:flex;flex-direction:column;gap:8px}
+.opt h3{margin:0;font-size:1.0625rem}
+.opt p.note{margin:0;font-size:.8125rem;color:var(--label-3);max-width:var(--w)}
+.badge{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--tint-soft);color:var(--tint-ink);margin-inline-start:6px}
+.badge.ref{background:var(--fill);color:var(--label-2)}
+.phone{width:var(--w);background:var(--bg);border-radius:28px;padding:14px 16px 18px;box-shadow:0 0 0 1px rgb(0 0 0 / .08),0 10px 30px rgb(0 0 0 / .08)}
+:root{--w:375px}
+/* section head, as in the app */
+.gh{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;margin-bottom:4px}
+.gh h2{margin:0;font-size:1.375rem;font-weight:700;line-height:1.2}
+.count{display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:999px;background:var(--fill);font-size:.8125rem;font-weight:700;color:var(--label-2)}
+.card{background:var(--card);border-radius:26px;overflow:hidden}
+.av{width:40px;height:40px;border-radius:50%;background:var(--hs,var(--tint-soft));color:var(--hi,var(--tint-ink));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hb,#0a6f96) 45%,transparent);display:grid;place-items:center;font-size:.875rem;font-weight:700;flex:none;white-space:nowrap}
+.av.lg{width:56px;height:56px;font-size:1.25rem;background:linear-gradient(#0a6f96,#095f82);color:#fff;box-shadow:var(--crest)}
+.av.md{width:44px;height:44px;font-size:1rem;background:linear-gradient(#0a6f96,#095f82);color:#fff;box-shadow:var(--crest)}
+.av.sm{width:30px;height:30px;font-size:.75rem}
+b,small{display:block;text-wrap:balance;overflow-wrap:break-word}
+b{font-weight:600;font-size:1.0625rem;line-height:1.3}
+small{font-size:.9375rem;color:var(--label-3);line-height:1.35}
+.lead{display:flex;align-items:center;gap:14px;padding:16px 16px 14px;background:linear-gradient(var(--tint-soft),#fff)}
+.lead b{font-size:1.25rem;font-weight:700;line-height:1.25}
+.lead small{font-weight:600;color:var(--tint-ink)}
+.lead .t,.row .t{flex:1;min-width:0}
+
+/* 0. today: a 60px row each */
+.v0 .lead{padding:20px 16px 16px}
+.v0 .row{position:relative;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px}
+.v0 .row+.row::before,.v0 .lead+.row::before{content:"";position:absolute;top:0;inset-inline:68px 0;height:.5px;background:var(--sep)}
+
+/* A. tiles, two to a row, no monogram (built) */
+.vA ul{display:grid;grid-template-columns:1fr 1fr}
+.vA .lead{grid-column:span 2}
+.vA .tile{min-width:0;padding:12px 16px;border-top:.5px solid var(--sep)}
+.vA .tile:nth-child(even):not(:last-child){border-inline-end:.5px solid var(--sep)}
+.vA .tile:nth-child(even):last-child{grid-column:span 2}
+
+/* B. coloured tiles: each member on a soft logo colour */
+.vB ul.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.vB .tile{min-width:0;padding:10px 12px;border-radius:16px;background:var(--hs);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hb) 40%,transparent)}
+.vB .tile b{color:var(--label)}
+.vB .tile small{color:var(--hi);font-weight:500}
+.vB .tile:last-child:nth-child(odd){grid-column:span 2}
+
+/* C. compact rows: small monogram, name then position on the same line */
+.vC .row{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 16px}
+.vC .row+.row::before,.vC .lead+.row::before{content:"";position:absolute;top:0;inset-inline:56px 0;height:.5px;background:var(--sep)}
+.vC .row .t{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
+.vC .row b{font-size:1rem}
+.vC .row small{font-size:.875rem}
+
+/* D. ledger: the position on one side, the name on the other, one line each */
+.vD .row{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-height:44px;padding:11px 16px}
+.vD .row+.row::before,.vD .lead+.row::before{content:"";position:absolute;top:0;inset-inline:16px 0;height:.5px;background:var(--sep)}
+.vD .row b{order:1;text-align:start}
+.vD .row small{order:2;text-align:end;font-size:.875rem}
+
+/* E. all six as tiles: the chair is a wide tile, smaller than today */
+.vE ul{display:grid;grid-template-columns:1fr 1fr}
+.vE .lead{grid-column:span 2;padding:12px 16px}
+.vE .lead b{font-size:1.125rem}
+.vE .tile{min-width:0;padding:11px 16px;border-top:.5px solid var(--sep)}
+.vE .tile:nth-child(even):not(:last-child){border-inline-end:.5px solid var(--sep)}
+.vE .tile:nth-child(even):last-child{grid-column:span 2}
+.vE .tile{display:flex;gap:8px;align-items:flex-start}
+.vE .tile .dot{width:8px;height:8px;border-radius:50%;background:var(--hb);flex:none;margin-top:8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>הנהגה: איך להציג בפחות גובה</h1>
+  <span class="seg" role="group" aria-label="רוחב">
+    <button type="button" data-w="320" aria-pressed="false">320</button>
+    <button type="button" data-w="375" aria-pressed="true">375</button>
+  </span>
+  <label><input type="checkbox" id="stress"> שם ותפקיד ארוכים (בדיקה)</label>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<script>
+const REAL = [
+  ['אודי ארביב','יו״ר הנהגת הורים העירוני'],
+  ['ענבל ירושלמי','מזכירת ועד עירוני'],
+  ['לילך רובין','סגנית חינוך מיוחד'],
+  ['לירון פריג','סגנית ממלכתי דתי'],
+  ['טלי לוי','סגנית על יסודי'],
+  ['עטרה רפאל','סגנית יסודי'],
+];
+const STRESS = REAL.map((m,i)=> i===2 ? ['אביגיל בן-שושן אלמוג', m[1]] : i===3 ? [m[0],'סגנית חינוך מיוחד ושילוב'] : m);
+
+const ini = n => { const p = n.replace('-', ' ').split(/\s+/).filter(Boolean); return (p[0][0] + '״' + (p[p.length-1][0] || '')); };
+const lead = ([n,p], size='lg') => `<li class="lead"><span class="av ${size}" aria-hidden="true">${ini(n)}</span><span class="t"><b>${n}</b><small>${p}</small></span></li>`;
+
+const OPTIONS = [
+  { cls:'v0', title:'היום', ref:true, note:'שורה של 60px לכל חבר. כל השמות נראים, אבל הגובה גדול.',
+    body: m => `<ul>${lead(m[0])}${m.slice(1).map(([n,p],i)=>`<li class="row"><span class="av h${i%6}" aria-hidden="true">${ini(n)}</span><span class="t"><b>${n}</b><small>${p}</small></span></li>`).join('')}</ul>` },
+  { cls:'vA', title:'א. אריחים, שניים בשורה', note:'מה שבניתי. בלי מונוגרמה באריחים, כך לשם יש את כל הרוחב. שם ארוך יורד שורה, אף פעם לא נחתך.',
+    body: m => `<ul>${lead(m[0])}${m.slice(1).map(([n,p])=>`<li class="tile"><b>${n}</b><small>${p}</small></li>`).join('')}</ul>` },
+  { cls:'vB', title:'ב. אריחים צבעוניים', note:'כמו א׳, אבל כל חבר על אחד מצבעי הלוגו. בולט וצבעוני יותר, קצת יותר גבוה בגלל הרווחים.',
+    body: m => `<ul>${lead(m[0])}</ul><ul class="tiles">${m.slice(1).map(([n,p],i)=>`<li class="tile h${i%6}"><b>${n}</b><small>${p}</small></li>`).join('')}</ul>` },
+  { cls:'vC', title:'ג. שורות צפופות', note:'עמודה אחת, מונוגרמה קטנה, השם והתפקיד באותה שורה. נשמר הסדר והצבע; בטלפון צר התפקיד יורד שורה.',
+    body: m => `<ul>${lead(m[0])}${m.slice(1).map(([n,p],i)=>`<li class="row"><span class="av sm h${i%6}" aria-hidden="true">${ini(n)}</span><span class="t"><b>${n}</b><small>${p}</small></span></li>`).join('')}</ul>` },
+  { cls:'vD', title:'ד. רשימה פורמלית', note:'כמו לוח בעלי תפקידים: השם בצד אחד, התפקיד בצד השני, שורה אחת לכל חבר. רשמי ונקי, בלי צבע.',
+    body: m => `<ul>${lead(m[0])}${m.slice(1).map(([n,p])=>`<li class="row"><b>${n}</b><small>${p}</small></li>`).join('')}</ul>` },
+  { cls:'vE', title:'ה. הכי קצר', note:'כמו א׳, אבל גם היו״ר קטן יותר, ונקודת צבע לכל חבר. הגובה הקטן ביותר.',
+    body: m => `<ul>${lead(m[0],'md')}${m.slice(1).map(([n,p],i)=>`<li class="tile h${i%6}"><span class="dot" aria-hidden="true"></span><span><b>${n}</b><small>${p}</small></span></li>`).join('')}</ul>` },
+];
+
+const grid = document.getElementById('grid');
+function render(){
+  const data = document.getElementById('stress').checked ? STRESS : REAL;
+  grid.innerHTML = OPTIONS.map(o => `
+    <article class="opt">
+      <h3>${o.title}<span class="badge ${o.ref?'ref':''}" data-h></span></h3>
+      <p class="note">${o.note}</p>
+      <div class="phone"><section class="${o.cls}">
+        <div class="gh"><h2>הנהגת ההורים העירונית</h2><span class="count">6</span></div>
+        <div class="card">${o.body(data)}</div>
+      </section></div>
+    </article>`).join('');
+  requestAnimationFrame(() => {
+    const base = grid.querySelector('.v0').getBoundingClientRect().height;
+    grid.querySelectorAll('.opt').forEach(a => {
+      const h = Math.round(a.querySelector('section').getBoundingClientRect().height);
+      const pct = Math.round((1 - h / base) * 100);
+      a.querySelector('[data-h]').textContent = a.querySelector('.v0') ? `${h}px` : `${h}px · ${pct}% פחות`;
+    });
+  });
+}
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  document.documentElement.style.setProperty('--w', b.dataset.w + 'px');
+  render();
+}));
+document.getElementById('stress').addEventListener('change', render);
+document.fonts.ready.then(render);
+render();
+</script>
+</body>
+</html>

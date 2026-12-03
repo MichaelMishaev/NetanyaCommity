@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ComingSoon } from './ComingSoon';
 
 describe('ComingSoon ("בקרוב באתר", D-018)', () => {
-  it('is one section titled "בקרוב באתר" with the four topics without data, in order', () => {
+  it('is one section titled "בקרוב באתר" with the three topics without data, in order', () => {
     const { container } = render(<ComingSoon />);
     const view = within(container);
 
@@ -15,14 +15,19 @@ describe('ComingSoon ("בקרוב באתר", D-018)', () => {
       'בתי ספר ונציגיםיופיעו כאן אחרי הבחירות',
       'אירועיםלוחות האירועים לפי סוג יופיעו כאן',
       'רכישות קבוצתיותרכישות משותפות יופיעו כאן כשייפתחו',
-      'תקנון ועד עירוניהתקנון יפורסם כאן',
     ]);
   });
 
   it("keeps each old section's anchor on its row, so old links still land", () => {
     const { container } = render(<ComingSoon />);
     const rows = within(container).getAllByRole('listitem');
-    expect(rows.map((row) => row.id)).toEqual(['schools', 'events', 'purchase', 'bylaws']);
+    expect(rows.map((row) => row.id)).toEqual(['schools', 'events', 'purchase']);
+  });
+
+  it('no longer lists the bylaws: they have their own section since their text was added (D-020)', () => {
+    const { container } = render(<ComingSoon />);
+    expect(container.querySelector('#bylaws')).toBeNull();
+    expect(within(container).queryByText('תקנון ועד עירוני')).toBeNull();
   });
 
   it('rows are not links and show no chevron and no check mark', () => {

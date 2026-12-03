@@ -22,7 +22,7 @@ The product is a public, Hebrew-first platform (D-010) for Netanya's citywide pa
 - Commit, push, deploy, cleanup: `docs/devops.md`
 - UI: `docs/design.md` (look and components), `docs/uiux/README.md` and `docs/uiux/ux-checklist.md`
 
-Critical path globs: `src/db/**`, `drizzle/**`, `src/server/suppliers/**`.
+Critical path globs: `src/db/**`, `drizzle/**`, `src/server/suppliers/**`, `src/server/admin/**`.
 
 ## Decisions that override the PRD
 
@@ -71,7 +71,7 @@ These span several PRD sections and shape the data model and authorization layer
 Hebrew-only, RTL, mobile-first, keyboard-accessible, with clear Hebrew messages for empty, loading, error, validation, and permission-denied states.
 
 - Mobile-first means the phone layout is designed, mocked and built first (320 and 375px), then adapted for tablet and desktop. Review phone mocks before wider ones.
-- The first page is the information home (PRD §4): one page that explains the workspace in plain Hebrew and holds the topic summaries and references in its reading flow, with no menu needed to reach them. The operational dashboard is a secondary destination linked from it. Per D-003 the home also shows live data: what needs attention, upcoming events and open group purchases. The page flow and what is done are tracked in `docs/flow.md`.
+- The first page is the information home (PRD §4): one page that explains the workspace in plain Hebrew and holds the topic summaries and references in its reading flow, with no menu needed to reach them. The operational dashboard is a secondary destination linked from it. Per D-003 the home also shows live data: upcoming events and open group purchases. There is no "needs attention" section and no scheduled job; pages show what the admin entered (D-027). The page flow and what is done are tracked in `docs/flow.md`.
 
 ## Open decisions
 
