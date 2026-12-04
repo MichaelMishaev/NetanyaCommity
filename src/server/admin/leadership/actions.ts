@@ -6,6 +6,7 @@ import { getDb } from '@/db/client';
 import { todayInIsrael } from '@/lib/datetime';
 import type { MemberErrors, MemberInput, MemberResult } from '../../contracts';
 import { resolveMunicipality } from '../../municipality';
+import { flashSaved } from '../../saved-flash';
 import { requireAdmin } from '../guard';
 import { addMember, endMember, moveMember, restoreMember, updateMember } from './service';
 
@@ -31,10 +32,11 @@ async function scope() {
 }
 
 /** Back to the list once the home shows the change; a membership that is no longer there is not found. */
-function done(result: MemberResult): never {
+async function done(result: MemberResult): Promise<never> {
   if (!result.ok) notFound();
   revalidatePath('/');
   revalidatePath(LIST);
+  await flashSaved();
   redirect(LIST);
 }
 
@@ -60,12 +62,21 @@ export async function updateMemberAction(_prev: MemberFormState, formData: FormD
   return errors ? { status: 'invalid', errors, values } : done(result);
 }
 
+/** The places to move: 1 when not sent, otherwise a whole number 1..100; null for anything else. */
+function stepCount(formData: FormData): number | null {
+  const value = formData.get('steps');
+  if (value === null) return 1;
+  return typeof value === 'string' && /^([1-9]\d?|100)$/.test(value) ? Number(value) : null;
+}
+
 export async function moveMemberAction(formData: FormData): Promise<void> {
   await requireAdmin();
   const direction = text(formData, 'direction');
   if (direction !== 'up' && direction !== 'down') return;
+  const steps = stepCount(formData);
+  if (steps === null) return;
   const { db, municipalityId } = await scope();
-  done(await moveMember(db, municipalityId, text(formData, 'membershipId'), direction));
+  await done(await moveMember(db, municipalityId, text(formData, 'membershipId'), direction, steps));
 }
 
 export async function endMemberAction(_prev: EndFormState, formData: FormData): Promise<EndFormState> {
@@ -80,5 +91,5 @@ export async function endMemberAction(_prev: EndFormState, formData: FormData): 
 export async function restoreMemberAction(formData: FormData): Promise<void> {
   await requireAdmin();
   const { db, municipalityId } = await scope();
-  done(await restoreMember(db, municipalityId, text(formData, 'membershipId')));
+  await done(await restoreMember(db, municipalityId, text(formData, 'membershipId')));
 }

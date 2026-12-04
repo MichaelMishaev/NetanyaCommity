@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { PageShell } from '@/components/common/PageShell';
-import { loadSupplier } from '@/components/suppliers/data';
+import { loadCategories, loadSupplier } from '@/components/suppliers/data';
 import { SupplierForm } from '@/components/suppliers/SupplierForm';
 import { SupplierLoadError } from '@/components/suppliers/SupplierLoadError';
 import { suppliers as t } from '@/locales/he/suppliers';
@@ -30,6 +30,8 @@ export default async function EditSupplierPage({ params }: Props) {
   if (state.kind === 'error') return <SupplierLoadError />;
 
   const supplier = state.data;
+  const types = await loadCategories();
+  if (types.kind !== 'ok') return <SupplierLoadError />;
   return (
     <PageShell back={{ href: '/suppliers', label: t.back }}>
       <div className="grid gap-1">
@@ -37,7 +39,12 @@ export default async function EditSupplierPage({ params }: Props) {
         <p className="text-subhead leading-[1.55] font-semibold text-label-2">{supplier.name}</p>
       </div>
       <SupplierForm
-        initial={{ name: supplier.name, address: supplier.address ?? '', phone: supplier.phone ?? '', editorName: '' }}
+        initial={{
+          name: supplier.name, address: supplier.address ?? '', phone: supplier.phone ?? '',
+          note: supplier.note ?? '', editorName: '', categoryIds: supplier.categoryIds,
+          newCategory: '', confirmedNewCategory: '',
+        }}
+        categories={types.data}
         editing={{
           id: supplier.id,
           version: supplier.version,

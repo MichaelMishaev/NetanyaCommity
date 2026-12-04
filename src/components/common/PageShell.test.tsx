@@ -1,4 +1,4 @@
-import { render, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PageShell } from './PageShell';
 
@@ -50,6 +50,21 @@ describe('PageShell', () => {
     // Its chevron points to the inline start: right in RTL.
     expect(back?.querySelector('svg path')?.getAttribute('d')).toBe('m9 18 6-6-6-6');
     expect(logo?.getAttribute('aria-label')).toBe('ועד ההורים העירוני נתניה, לדף הבית');
+  });
+
+  it('on the home, a "⋯" button in the top bar opens a menu with the way to the admin sign-in', async () => {
+    route.pathname = '/';
+    const { container } = shell();
+    const header = container.querySelector('header') as HTMLElement;
+    fireEvent.click(within(header).getByRole('button', { name: 'עוד באתר' }));
+    // The menu is portalled to the body, outside the header.
+    const entry = await screen.findByRole('menuitem', { name: /כניסת מנהל/ });
+    expect(entry.getAttribute('href')).toBe('/admin');
+  });
+
+  it('has no "⋯" button away from the home', () => {
+    const { container } = shell();
+    expect(within(container).queryByRole('button', { name: 'עוד באתר' })).toBeNull();
   });
 
   it('makes the page column at least the screen tall and lets main fill it, so the tab bar rests at the bottom', () => {

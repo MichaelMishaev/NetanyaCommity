@@ -8,16 +8,25 @@ import {
   listSuppliers,
   updateSupplier,
 } from '@/server/suppliers/service';
+import {
+  insertCategory,
+  linkedCategoryIds,
+  storedRevisionCategoryIds,
+} from '@/test/categories';
 import { getTestDb, resetDb } from '@/test/db';
-import { moderateSupplier } from './moderation';
+import { getAdminSupplier, moderateSupplier, sameSnapshot } from './moderation';
 
 const db = getTestDb();
 const cityA = '58000000-0000-4000-8000-000000000001';
 const cityB = '58000000-0000-4000-8000-000000000002';
-const original = { name: 'ספק בדיקה מקורי', address: 'כתובת בדיקה 1', phone: '09-1234567', editorName: 'עורך ראשון' };
-const revised = { name: 'ספק בדיקה מעודכן', address: 'כתובת בדיקה 2', phone: '09-2345678', editorName: 'עורך שני' };
-const originalFields = { name: original.name, address: original.address, phone: original.phone };
-const revisedFields = { name: revised.name, address: revised.address, phone: revised.phone };
+const type1 = '58000000-0000-4000-8000-0000000000a1';
+const type2 = '58000000-0000-4000-8000-0000000000a2';
+const type3 = '58000000-0000-4000-8000-0000000000a3';
+const typed = { note: '', categoryIds: [type1], newCategory: '', confirmedNewCategory: '' };
+const original = { ...typed, name: 'ספק בדיקה מקורי', address: 'כתובת בדיקה 1', phone: '09-1234567', editorName: 'עורך ראשון' };
+const revised = { ...typed, name: 'ספק בדיקה מעודכן', address: 'כתובת בדיקה 2', phone: '09-2345678', editorName: 'עורך שני' };
+const originalFields = { name: original.name, address: original.address, phone: original.phone, note: null, categoryIds: [type1] };
+const revisedFields = { name: revised.name, address: revised.address, phone: revised.phone, note: null, categoryIds: [type1] };
 const reason = 'תיקון שהוזן במסגרת הבדיקה';
 
 function moderate(input: Parameters<typeof moderateSupplier>[2], city = cityA) {
@@ -41,6 +50,9 @@ beforeEach(async () => {
     { id: cityA, slug: 'moderation-a', name: 'עיר בדיקה א' },
     { id: cityB, slug: 'moderation-b', name: 'עיר בדיקה ב' },
   ]);
+  await insertCategory(db, { id: type1, municipalityId: cityA, name: 'סוג אחד', sortOrder: 1 });
+  await insertCategory(db, { id: type2, municipalityId: cityA, name: 'סוג שני', sortOrder: 2 });
+  await insertCategory(db, { id: type3, municipalityId: cityA, name: 'סוג שלישי', sortOrder: 3 });
 });
 
 describe('vendor moderation at launch (F04-M02–M06)', () => {
@@ -228,5 +240,111 @@ describe('vendor moderation at launch (F04-M02–M06)', () => {
     expect(await getSupplier(db, cityA, id)).toMatchObject({ version: 2, ...revisedFields });
     expect(await listSupplierRevisions(db, cityA, id)).toEqual(before);
     expect(await auditFor(id)).toHaveLength(0);
+  });
+});
+
+describe('vendor moderation with note and types', () => {
+  const first = { ...original, note: 'הערה ראשונה', categoryIds: [type2, type1] };
+  const second = { ...original, note: 'הערה שנייה', categoryIds: [type3] };
+
+  /** Revision 1 is `first`, revision 2 is `second`: they differ only in note and types. */
+  async function seedTypedVendor() {
+    const created = await createSupplier(db, cityA, first);
+    if (!created.ok) throw new Error('Expected to create a synthetic vendor');
+    expect(await updateSupplier(db, cityA, created.id, 1, second)).toMatchObject({ ok: true, changed: true });
+    return created.id;
+  }
+
+  async function expectRestoredFirst(id: string) {
+    expect(await getSupplier(db, cityA, id)).toMatchObject({ version: 3, note: 'הערה ראשונה', categoryIds: [type1, type2] });
+    expect(await linkedCategoryIds(db, id)).toEqual([type1, type2]);
+    expect(await storedRevisionCategoryIds(db, id, 3)).toEqual([type1, type2]);
+    const [latest] = await listSupplierRevisions(db, cityA, id);
+    expect(latest).toMatchObject({ revision: 3, note: 'הערה ראשונה', categoryIds: [type1, type2] });
+  }
+
+  it.each(['name', 'address', 'phone', 'note', 'categoryIds'] as const)('sameSnapshot tells snapshots apart by %s', (field) => {
+    const snapshot = { name: 'א', address: 'ב', phone: '09-1234567', note: 'ג', categoryIds: [type1, type2] };
+    expect(sameSnapshot(snapshot, { ...snapshot, categoryIds: [type1, type2] })).toBe(true);
+    const changed = field === 'categoryIds' ? { ...snapshot, categoryIds: [type1] } : { ...snapshot, [field]: 'אחר' };
+    expect(sameSnapshot(snapshot, changed)).toBe(false);
+  });
+
+  it('shows the admin the note and types of the vendor and of every revision', async () => {
+    const id = await seedTypedVendor();
+
+    const found = await getAdminSupplier(db, cityA, id);
+
+    expect(found?.current).toMatchObject({ note: 'הערה שנייה', categoryIds: [type3] });
+    expect(found?.revisions.map(({ revision, note, categoryIds }) => ({ revision, note, categoryIds: [...categoryIds].sort() }))).toEqual([
+      { revision: 2, note: 'הערה שנייה', categoryIds: [type3] },
+      { revision: 1, note: 'הערה ראשונה', categoryIds: [type1, type2] },
+    ]);
+  });
+
+  it('revert restores the note and replaces the type links', async () => {
+    const id = await seedTypedVendor();
+
+    expect(await moderate({ action: 'revert', id, version: 2, revision: 1, reason })).toEqual({ ok: true });
+
+    await expectRestoredFirst(id);
+  });
+
+  it('hide with a replacement restores the replacement note and types', async () => {
+    const id = await seedTypedVendor();
+    const hide = { action: 'hide' as const, id, version: 2, revision: 2, reason };
+
+    expect(await moderate(hide)).toMatchObject({ ok: false, reason: 'invalid' });
+    expect(await moderate({ ...hide, replacement: 1 })).toEqual({ ok: true });
+
+    await expectRestoredFirst(id);
+  });
+
+  it('revert to a revision with no types recorded keeps the current types', async () => {
+    const id = await seedTypedVendor();
+    // A revision written before types existed.
+    await db.execute(sql`
+      UPDATE supplier_revision SET category_ids = '{}', note = NULL WHERE supplier_id = ${id}::uuid AND revision = 1
+    `);
+
+    expect(await moderate({ action: 'revert', id, version: 2, revision: 1, reason })).toEqual({ ok: true });
+
+    expect(await getSupplier(db, cityA, id)).toMatchObject({ version: 3, note: null, categoryIds: [type3] });
+    expect(await linkedCategoryIds(db, id)).toEqual([type3]);
+    expect(await storedRevisionCategoryIds(db, id, 3)).toEqual([type3]);
+  });
+
+  it('archive keeps the note and types in its revision and keeps the links', async () => {
+    const id = await seedTypedVendor();
+
+    expect(await moderate({ action: 'archive', id, version: 2, reason })).toEqual({ ok: true });
+
+    const [latest] = await listSupplierRevisions(db, cityA, id);
+    expect(latest).toMatchObject({ revision: 3, note: 'הערה שנייה', categoryIds: [type3] });
+    expect(await storedRevisionCategoryIds(db, id, 3)).toEqual([type3]);
+    expect(await linkedCategoryIds(db, id)).toEqual([type3]);
+  });
+
+  it('a hidden revision does not block reverting to one that differs from it only in note or types', async () => {
+    const id = await seedTypedVendor();
+    expect(await updateSupplier(db, cityA, id, 2, { ...second, note: 'הערה שלישית' })).toMatchObject({ ok: true });
+    expect(await moderate({ action: 'hide', id, version: 3, revision: 1, reason })).toEqual({ ok: true });
+
+    expect(await moderate({ action: 'revert', id, version: 4, revision: 2, reason })).toEqual({ ok: true });
+    expect(await getSupplier(db, cityA, id)).toMatchObject({ version: 5, note: 'הערה שנייה', categoryIds: [type3] });
+  });
+
+  it('rolls back the type links if a revert cannot write its audit event', async () => {
+    const id = await seedTypedVendor();
+    await db.execute(sql`ALTER TABLE audit_log ADD CONSTRAINT moderation_test_refuse_audit CHECK (false)`);
+    try {
+      const failed = await moderate({ action: 'revert', id, version: 2, revision: 1, reason })
+        .then((result) => !result.ok, () => true);
+      expect(failed).toBe(true);
+    } finally {
+      await db.execute(sql`ALTER TABLE audit_log DROP CONSTRAINT moderation_test_refuse_audit`);
+    }
+    expect(await linkedCategoryIds(db, id)).toEqual([type3]);
+    expect(await getSupplier(db, cityA, id)).toMatchObject({ version: 2, note: 'הערה שנייה' });
   });
 });

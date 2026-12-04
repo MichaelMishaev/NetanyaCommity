@@ -8,6 +8,7 @@ import { common } from '@/locales/he/common';
 import { Icon } from './Icon';
 import { InstallButton } from './InstallButton';
 import { LogoMark } from './LogoMark';
+import { MoreMenu } from './MoreMenu';
 
 /** A page's parent, e.g. `{ href: '/suppliers', label: 'ספקים' }` on a vendor's pages. */
 export type BackLink = { href: string; label: string };
@@ -25,10 +26,9 @@ const roundGlass = 'glass press relative grid shrink-0 place-items-center rounde
  * Top bar (design.md §7): the logo's mark (the figures and waves, without the name, which is unreadable
  * this small) in a round glass button at the start, or, on a sub-page, a back
  * button there (its chevron points to the start, as iOS draws it in RTL) and the logo at the end. On the
- * home, the install control sits at the end (D-021) where the browser or device can install the site.
- * Once the page's h1 scrolls away, a fade appears behind the bar and the compact title (the h1's
- * text, plus `compactSubtitle`) shows in the middle. No notifications or "⋯" until their
- * destinations exist.
+ * home, the end holds the install control (D-021), where the browser or device can install the site, and
+ * the "⋯" menu. Once the page's h1 scrolls away, a fade appears behind the bar and the compact title (the h1's
+ * text, plus `compactSubtitle`) shows in the middle. No notifications (D-026).
  */
 export function TopBar({ compactSubtitle, back }: TopBarProps) {
   const pathname = usePathname();
@@ -80,10 +80,20 @@ export function TopBar({ compactSubtitle, back }: TopBarProps) {
       >
         <LogoMark />
       </Link>
-      {onHome && !back && <InstallButton />}
+      {onHome && !back && (
+        // 12px apart: each control's 44px touch area reaches 6px past what is drawn.
+        <div className="flex items-center gap-3">
+          <InstallButton />
+          <MoreMenu />
+        </div>
+      )}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-17 bottom-2.5 grid h-11 translate-y-2 content-center justify-items-center text-center leading-[1.2] opacity-0 [transition:opacity_.25s,translate_.4s_var(--ease-sheet)] group-data-[scrolled=true]:translate-y-0 group-data-[scrolled=true]:opacity-100 narrow:hidden"
+        className={cn(
+          'pointer-events-none absolute bottom-2.5 grid h-11 translate-y-2 content-center justify-items-center text-center leading-[1.2] opacity-0 [transition:opacity_.25s,translate_.4s_var(--ease-sheet)] group-data-[scrolled=true]:translate-y-0 group-data-[scrolled=true]:opacity-100 narrow:hidden',
+          // The home's end holds two controls (install and "⋯"), so the title keeps further in.
+          onHome && !back ? 'inset-x-27' : 'inset-x-17',
+        )}
       >
         <b className="max-w-full truncate text-body font-semibold">{title}</b>
         {compactSubtitle !== undefined && <span className="text-caption text-label-2">{compactSubtitle}</span>}

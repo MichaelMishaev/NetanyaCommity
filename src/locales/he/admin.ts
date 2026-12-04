@@ -1,6 +1,10 @@
 /** Strings of the admin sign-in and the admin area (D-002, D-030). */
 export const admin = {
+  /** The toast after any successful save. */
+  saved: 'השינוי נשמר',
   back: 'בית',
+  libraryLink: 'ספרייה',
+  protocolsLink: 'פרוטוקולים',
   login: {
     metaTitle: 'כניסת מנהל · ועד ההורים',
     title: 'כניסת מנהל',
@@ -38,6 +42,9 @@ export const admin = {
     until: (date: string) => `עד ${date}`,
     moveUp: (name: string) => `העלאת ${name}`,
     moveDown: (name: string) => `הורדת ${name}`,
+    /** Announced while presses on an arrow wait to be saved. */
+    pendingMove: (name: string, places: number, direction: 'up' | 'down') =>
+      `${name}: ${places === 1 ? 'מקום אחד' : `${places} מקומות`} ${direction === 'up' ? 'למעלה' : 'למטה'}`,
     edit: (name: string) => `עריכת ${name}`,
     restore: (name: string) => `אישור החזרת ${name}`,
     errors: {
@@ -80,10 +87,52 @@ export const admin = {
     duplicate: 'בית ספר בשם הזה כבר קיים.',
     occupied: 'כבר רשום יו״ר לבית הספר.',
   },
+  events: {
+    metaTitle: 'אירועים · ניהול',
+    title: 'אירועים',
+    back: 'אירועים',
+    add: 'אירוע חדש',
+    noYear: 'אין שנת לימודים נוכחית.',
+    empty: 'אין אירועים להצגה.',
+    noUpcoming: 'אין אירועים קרובים.',
+    pastTitle: 'אירועים קודמים',
+    cancelled: 'בוטל',
+    changed: 'עודכן',
+    newMetaTitle: 'אירוע חדש · ניהול',
+    newTitle: 'אירוע חדש',
+    editMetaTitle: 'עריכת אירוע · ניהול',
+    editTitle: 'עריכת אירוע',
+    eventTitle: 'כותרת',
+    when: 'מועד',
+    place: 'מקום',
+    description: 'תיאור',
+    save: 'שמירה',
+    cancelStep: 'ביטול האירוע',
+    cancelWarning: 'האירוע יישאר בלוח ויסומן כמבוטל. שום מידע לא נמחק.',
+    cancelConfirm: 'אישור הביטול',
+    isCancelled: 'האירוע בוטל.',
+    restoreEvent: 'שחזור האירוע',
+    errors: {
+      required: 'צריך למלא את השדה.',
+      too_long: (limit: number) => `עד ${limit} תווים.`,
+      invalid_date: 'מועד לא תקין.',
+      outside_year: 'התאריך מחוץ לשנת הלימודים הנוכחית.',
+    },
+  },
   home: {
     metaTitle: 'ניהול · ועד ההורים',
     title: 'ניהול',
-    note: 'מסכי העריכה יתווספו כאן.',
+    lead: 'מה תרצו לעדכן?',
     signOut: 'יציאה',
+    people: 'ועדים ונציגים',
+    content: 'אירועים ומסמכים',
+    /** One line under each destination's name. */
+    about: {
+      leadership: 'חברי ההנהגה, התפקידים והסדר',
+      schools: 'בתי הספר ויושבי ראש הוועדים',
+      events: 'לוח האירועים',
+      protocols: 'פרוטוקולים של ישיבות, גלויים או לא',
+      library: 'קבצים להורדה, לפי קטגוריות',
+    },
   },
 } as const;

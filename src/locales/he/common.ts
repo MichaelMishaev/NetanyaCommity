@@ -10,6 +10,9 @@ export const common = {
     skipLink: 'דלגו לתוכן הראשי',
     logoToTop: 'ועד ההורים העירוני נתניה, תחילת הדף',
     logoToHome: 'ועד ההורים העירוני נתניה, לדף הבית',
+    moreMenu: 'עוד באתר',
+    adminEntry: 'כניסת מנהל',
+    adminEntryHint: 'באמצעות סיסמה',
   },
   // Only the sections with data have a tab (D-018): בתי ספר and אירועים return when theirs do.
   tabs: {

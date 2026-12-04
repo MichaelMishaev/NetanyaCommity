@@ -88,8 +88,8 @@ small{font-size:.9375rem;color:var(--label-3);line-height:1.35}
 .vE .tile{min-width:0;padding:11px 16px;border-top:.5px solid var(--sep)}
 .vE .tile:nth-child(even):not(:last-child){border-inline-end:.5px solid var(--sep)}
 .vE .tile:nth-child(even):last-child{grid-column:span 2}
-.vE .tile{display:flex;gap:8px;align-items:flex-start}
-.vE .tile .dot{width:8px;height:8px;border-radius:50%;background:var(--hb);flex:none;margin-top:8px}
+.vE .tile{display:flex;gap:6px;align-items:flex-start;padding-inline:12px 10px}
+.vE .tile .dot{width:8px;height:8px;border-radius:50%;background:var(--hb);flex:none;margin-top:7px}
 </style>
 </head>
 <body>
@@ -129,7 +129,7 @@ const OPTIONS = [
     body: m => `<ul>${lead(m[0])}${m.slice(1).map(([n,p],i)=>`<li class="row"><span class="av sm h${i%6}" aria-hidden="true">${ini(n)}</span><span class="t"><b>${n}</b><small>${p}</small></span></li>`).join('')}</ul>` },
   { cls:'vD', title:'ד. רשימה פורמלית', note:'כמו לוח בעלי תפקידים: השם בצד אחד, התפקיד בצד השני, שורה אחת לכל חבר. רשמי ונקי, בלי צבע.',
     body: m => `<ul>${lead(m[0])}${m.slice(1).map(([n,p])=>`<li class="row"><b>${n}</b><small>${p}</small></li>`).join('')}</ul>` },
-  { cls:'vE', title:'ה. הכי קצר', note:'כמו א׳, אבל גם היו״ר קטן יותר, ונקודת צבע לכל חבר. הגובה הקטן ביותר.',
+  { cls:'vE', title:'ה. הכי קצר (נבחר, D-033)', note:'כמו א׳, אבל גם היו״ר קטן יותר, ונקודת צבע לכל חבר. הגובה הקטן ביותר.',
     body: m => `<ul>${lead(m[0],'md')}${m.slice(1).map(([n,p],i)=>`<li class="tile h${i%6}"><span class="dot" aria-hidden="true"></span><span><b>${n}</b><small>${p}</small></span></li>`).join('')}</ul>` },
 ];
 

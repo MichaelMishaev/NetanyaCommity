@@ -113,3 +113,21 @@ modify `src/app/admin/page.tsx`, `src/locales/he/admin.ts`.
 ### Final
 
 - [ ] `corepack pnpm db:migrate` (local), `ci`, `test:e2e`; independent review; update `docs/admin.md`; restart 4310.
+
+### Several presses on an arrow (owner, 2026-12-03: "move as many times as clicked")
+
+- With JavaScript, presses on a member's arrows are counted while the row stays where it is. Up counts -1, down +1,
+  so opposite presses cancel. The count is clamped to the places available.
+- 700ms after the last press the member moves that many places in ONE save. Pressing another member's arrow saves the
+  waiting one at once, first. A net of 0 saves nothing. The pending save is not lost if more presses arrive while an
+  earlier save is still running.
+- While waiting, the pressed arrow shows the number of places, and a polite live region says
+  "<name>: <n> מקומות למעלה" (or "למטה"; for one: "מקום אחד").
+- Arrows keep their accessible names ("העלאת <name>", "הורדת <name>"). An arrow is disabled when the member is
+  already at that end and nothing is waiting in the other direction.
+- Without JavaScript one press submits one step, as before.
+- Server: `moveMember(db, municipalityId, membershipId, direction, steps = 1)` moves up to `steps` places (clamped to
+  the list), renumbers 1..n, writes ONE audit row (`position` before and after; `swappedWith` is replaced by
+  `passed`: the ids moved past, in order). `moveMemberAction(formData)` reads optional `steps`: a whole number 1..100;
+  anything else moves nothing. A missing `steps` means 1.
+- Component: `src/components/admin/MemberOrder.tsx`.

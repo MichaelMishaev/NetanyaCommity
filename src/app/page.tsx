@@ -1,14 +1,19 @@
 import { connection } from 'next/server';
+import { loadHomeLibrary } from '@/components/library/data';
+import { LibraryCard } from '@/components/library/LibraryCard';
+import { loadHomeProtocols } from '@/components/protocols/data';
+import { ProtocolsCard } from '@/components/protocols/ProtocolsCard';
+import { loadHomeEvents } from '@/components/events/data';
 import { PageShell } from '@/components/common/PageShell';
 import { SectionBoundary } from '@/components/common/SectionBoundary';
 import { BylawsView } from '@/components/home/BylawsView';
 import { ComingSoon } from '@/components/home/ComingSoon';
+import { EventsView } from '@/components/home/EventsView';
 import { loadHomeState } from '@/components/home/home-state';
 import { LEADERSHIP_ID, LeadershipView } from '@/components/home/LeadershipView';
 import { loadSchools } from '@/components/home/load-schools';
 import { PageHead } from '@/components/home/PageHead';
 import { SchoolsView } from '@/components/home/SchoolsView';
-import { StructureView } from '@/components/home/StructureView';
 import { VendorsButton } from '@/components/home/VendorsButton';
 import { getDb } from '@/db/client';
 import { home } from '@/locales/he/home';
@@ -17,8 +22,8 @@ import { resolveMunicipality } from '@/server/municipality';
 import { listPublicSchools } from '@/server/schools';
 
 /**
- * The information home (spec §6, D-015, D-018, D-020): the masthead; who leads (the citywide leadership)
- * and how representation is built ("מהכיתה ועד העיר"); then the bylaws, the vendors card, and one
+ * The information home (spec §6, D-015, D-018, D-020): the masthead; who leads (the citywide leadership);
+ * "מהכיתה ועד העיר" is hidden for now (D-034); then the bylaws, the vendors card, and one
  * "בקרוב באתר" card for the sections without data; the schools and their chairpersons once the admin has entered
  * any. Read per request and rendered fully on the server,
  * with no streaming, so the leaders, the city and the year are in the HTML even without JavaScript. A
@@ -39,6 +44,11 @@ export default async function HomePage() {
     return listPublicSchools(db, (await resolveMunicipality(db)).id);
   });
 
+  // Logs a failed read itself and shows as no events.
+  const events = await loadHomeEvents();
+  const protocols = await loadHomeProtocols();
+  const library = await loadHomeLibrary();
+
   return (
     <PageShell compactSubtitle={state.yearLabel === null ? undefined : home.head.year(state.yearLabel)}>
       <PageHead municipalityName={state.municipalityName} yearLabel={state.yearLabel} />
@@ -50,13 +60,16 @@ export default async function HomePage() {
           >
             <LeadershipView state={state.leadership} />
           </SectionBoundary>
-          <StructureView />
+          <EventsView events={events} />
+          {/* "מהכיתה ועד העיר" (StructureView) is hidden for now (D-034); the component stays for when it returns. */}
           <SchoolsView schools={schools} />
         </div>
         <div className="flex min-w-0 flex-col gap-5.5 lg:flex-1">
           <BylawsView />
+          <ProtocolsCard count={protocols.length} />
+          <LibraryCard categories={library} />
           <VendorsButton />
-          <ComingSoon hasSchools={schools.length > 0} />
+          <ComingSoon hasSchools={schools.length > 0} hasEvents={events.length > 0} />
         </div>
       </div>
     </PageShell>

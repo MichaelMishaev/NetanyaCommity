@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { LinkButton } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
 import { PageShell } from '@/components/common/PageShell';
-import { loadSupplier } from '@/components/suppliers/data';
+import { loadCategories, loadSupplier } from '@/components/suppliers/data';
 import { SaveNotice } from '@/components/suppliers/SaveNotice';
 import { SupplierLoadError } from '@/components/suppliers/SupplierLoadError';
 import { telHref } from '@/lib/phone';
@@ -40,6 +41,9 @@ export default async function SupplierPage({ params, searchParams }: Props) {
 
   const supplier = state.data;
   const notice = saveNotice(query, supplier.version);
+  // A failed read of the type names leaves the types out; the vendor's details still show.
+  const types = supplier.categoryIds.length > 0 ? await loadCategories() : null;
+  const named = types?.kind === 'ok' ? types.data.filter((type) => supplier.categoryIds.includes(type.id)) : [];
 
   return (
     <PageShell back={{ href: '/suppliers', label: t.back }}>
@@ -47,6 +51,28 @@ export default async function SupplierPage({ params, searchParams }: Props) {
       {notice && <SaveNotice text={notice} />}
       <Card className="grid gap-3 p-4">
         <dl className="grid gap-3">
+          {supplier.note && (
+            <div className="grid gap-0.5">
+              <dt className="text-footnote font-semibold text-label-3">{t.detail.noteLabel}</dt>
+              <dd className="text-body wrap-break-word">{supplier.note}</dd>
+            </div>
+          )}
+          {named.length > 0 && (
+            <div className="grid gap-0.5">
+              <dt className="text-footnote font-semibold text-label-3">{t.detail.typesLabel}</dt>
+              <dd className="flex flex-wrap gap-x-3">
+                {named.map((type) => (
+                  <Link
+                    key={type.id}
+                    href={`/suppliers/types/${type.id}`}
+                    className="inline-flex min-h-11 items-center font-semibold text-tint-ink underline"
+                  >
+                    {type.name}
+                  </Link>
+                ))}
+              </dd>
+            </div>
+          )}
           <div className="grid gap-0.5">
             <dt className="text-footnote font-semibold text-label-3">{t.detail.addressLabel}</dt>
             <dd className="text-body">{supplier.address ?? t.list.noAddress}</dd>

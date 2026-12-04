@@ -1,21 +1,13 @@
+import { inputOf, type SupplierForm } from '@/components/suppliers/form-values';
 import type { Db } from '@/db/client';
 import { logError } from '@/lib/log';
-import type { SaveResult, SupplierInput } from '../contracts';
+import type { SaveResult } from '../contracts';
 import { databaseErrorInfo, isQueryError } from '../db-error';
 import { rateLimit } from '../rate-limit';
 import type { SupplierFormState } from './actions';
 import { createSupplier, updateSupplier } from './service';
 
-/** The form's fields as submitted: raw strings, a missing field is ''. `website` is the honeypot. */
-export type SupplierForm = {
-  id: string;
-  version: string;
-  name: string;
-  address: string;
-  phone: string;
-  editorName: string;
-  website: string;
-};
+export type { SupplierForm };
 
 /** What the Server Action does next: leave (optionally refreshing the list), 404, or show the form again. */
 export type SaveOutcome =
@@ -63,7 +55,7 @@ export async function saveSupplier(
   clientKey: string,
   now: number,
 ): Promise<SaveOutcome> {
-  const values: SupplierInput = { name: form.name, address: form.address, phone: form.phone, editorName: form.editorName };
+  const values = inputOf(form);
 
   if (form.website !== '') return { kind: 'redirect', to: '/suppliers', revalidate: false };
 
@@ -95,6 +87,8 @@ export async function saveSupplier(
       return { kind: 'state', state: { status: 'duplicate', existingId: result.existingId, values, version: submittedVersion } };
     case 'conflict':
       return { kind: 'state', state: { status: 'conflict', current: result.current, values } };
+    case 'confirm_category':
+      return { kind: 'state', state: { status: 'confirm_category', name: result.name, values, version: submittedVersion } };
     case 'not_found':
       return { kind: 'not_found' };
   }

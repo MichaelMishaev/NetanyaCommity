@@ -22,6 +22,8 @@ export default defineConfig({
           include: ['src/**/*.test.ts'],
           exclude: ['src/**/*.int.test.ts', 'node_modules/**'],
           environment: 'node',
+          // Password tests run real scrypt, which passes the 5s default on a busy machine.
+          testTimeout: 20_000,
         },
       },
       {

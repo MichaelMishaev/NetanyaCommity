@@ -10,7 +10,7 @@ import {
 } from '../contracts';
 
 const FIELD_ERROR_CODES: readonly FieldErrorCode[] = ['required', 'too_long', 'invalid_phone'];
-const FIELDS = ['name', 'address', 'phone', 'editorName'] as const;
+const FIELDS = ['name', 'address', 'phone', 'note', 'editorName', 'newCategory'] as const;
 
 function isFieldErrorCode(value: string): value is FieldErrorCode {
   return (FIELD_ERROR_CODES as readonly string[]).includes(value);
@@ -43,7 +43,7 @@ const optionalText = (max: number) =>
     .max(max, { error: 'too_long' satisfies FieldErrorCode })
     .transform((value) => (value === '' ? null : value));
 
-const supplierInputSchema = z.object({
+const textFields = {
   name: z
     .string()
     .overwrite(clean)
@@ -60,26 +60,64 @@ const supplierInputSchema = z.object({
     }
     return canonical;
   }),
+  note: optionalText(SUPPLIER_LIMITS.note),
   editorName: optionalText(SUPPLIER_LIMITS.editorName),
+};
+
+const fieldsSchema = z.object(textFields);
+const supplierInputSchema = z.object({
+  ...textFields,
+  newCategory: optionalText(SUPPLIER_LIMITS.category),
 });
 
-export function parseSupplierInput(
-  input: SupplierInput,
-): { ok: true; fields: SupplierFields; editorName: string | null } | { ok: false; errors: FieldErrors } {
-  const parsed = supplierInputSchema.safeParse(input);
-  if (parsed.success) {
-    const { name, address, phone, editorName } = parsed.data;
-    return { ok: true, fields: { name, address, phone }, editorName };
-  }
-
+function errorsOf(issues: readonly z.core.$ZodIssue[]): FieldErrors {
   const errors: FieldErrors = {};
-  for (const issue of parsed.error.issues) {
+  for (const issue of issues) {
     const field = issue.path[0];
-    // Every issue this schema can raise carries one of our codes on a known field; anything else is a bug.
+    // Every issue these schemas can raise carries one of our codes on a known field; anything else is a bug.
     if (!isField(field) || !isFieldErrorCode(issue.message)) {
       throw new Error(`Unexpected supplier validation issue: ${issue.code} at ${String(field)}`);
     }
     errors[field] ??= issue.message;
   }
-  return { ok: false, errors };
+  return errors;
+}
+
+/** The text fields alone, without the type rule: for seeded and imported rows. */
+export function parseSupplierFields(
+  input: Pick<SupplierInput, 'name' | 'address' | 'phone' | 'note' | 'editorName'>,
+): { ok: true; fields: SupplierFields; editorName: string | null } | { ok: false; errors: FieldErrors } {
+  const parsed = fieldsSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, errors: errorsOf(parsed.error.issues) };
+  const { name, address, phone, note, editorName } = parsed.data;
+  return { ok: true, fields: { name, address, phone, note }, editorName };
+}
+
+/** A visitor's form. Whether the type ids exist, and whether a new name needs asking about, is the save's job. */
+export function parseSupplierInput(input: SupplierInput):
+  | {
+      ok: true; fields: SupplierFields; categoryIds: string[]; newCategory: string | null;
+      confirmedNewCategory: string | null; editorName: string | null;
+    }
+  | { ok: false; errors: FieldErrors } {
+  const parsed = supplierInputSchema.safeParse(input);
+  const errors = parsed.success ? {} : errorsOf(parsed.error.issues);
+
+  const categoryIds = [...new Set(input.categoryIds)];
+  const hasNew = clean(input.newCategory).trim() !== '';
+  const chosen = categoryIds.length + (hasNew ? 1 : 0);
+  if (chosen === 0) errors.categories = 'required';
+  else if (chosen > SUPPLIER_LIMITS.categoriesPerSupplier) errors.categories = 'too_many';
+
+  if (!parsed.success || errors.categories !== undefined) return { ok: false, errors };
+  const { name, address, phone, note, editorName, newCategory } = parsed.data;
+  const confirmedNewCategory = clean(input.confirmedNewCategory).trim();
+  return {
+    ok: true,
+    fields: { name, address, phone, note },
+    categoryIds,
+    newCategory,
+    confirmedNewCategory: confirmedNewCategory === '' ? null : confirmedNewCategory,
+    editorName,
+  };
 }

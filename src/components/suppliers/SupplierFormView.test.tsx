@@ -6,8 +6,9 @@ import type { VendorFormState } from './conflict-merge';
 import { SupplierFormView } from './SupplierFormView';
 
 // Synthetic data only.
-const empty: SupplierInput = { name: '', address: '', phone: '', editorName: '' };
-const loaded: SupplierInput = { name: 'ספק בדיקה', address: 'רחוב המקור 1', phone: '09-1234567', editorName: '' };
+const noTypes = { note: '', categoryIds: [], newCategory: '', confirmedNewCategory: '' };
+const empty: SupplierInput = { name: '', address: '', phone: '', editorName: '', ...noTypes };
+const loaded: SupplierInput = { name: 'ספק בדיקה', address: 'רחוב המקור 1', phone: '09-1234567', editorName: '', ...noTypes };
 const editing = { id: '00000000-0000-4000-8000-000000000001', version: 1 };
 const noop = () => {};
 
@@ -109,6 +110,8 @@ describe('SupplierFormView: after a conflict (FR-I1)', () => {
     name: loaded.name,
     address: 'רחוב של א 2',
     phone: '053-1234567',
+    note: null,
+    categoryIds: [],
     version: 3,
     updatedAt: new Date('2026-12-02T10:30:00Z'),
   };
@@ -116,7 +119,7 @@ describe('SupplierFormView: after a conflict (FR-I1)', () => {
   const conflict: VendorFormState = {
     status: 'conflict',
     current,
-    values: { name: loaded.name, address: 'רחוב של ב 5', phone: '053-1234567', editorName: '' },
+    values: { name: loaded.name, address: 'רחוב של ב 5', phone: '053-1234567', editorName: '', ...noTypes },
     merged: true,
   };
 

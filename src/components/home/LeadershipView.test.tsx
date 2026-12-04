@@ -44,6 +44,44 @@ describe('LeadershipView', () => {
     expect(view.queryAllByRole('link')).toHaveLength(0);
   });
 
+  it('ok: the first member has the crest monogram; every other member a small soft monogram, all decorative (D-036)', () => {
+    const { container } = render(<LeadershipView state={{ kind: 'ok', leadership }} />);
+    const [first, ...others] = within(container).getAllByRole('listitem');
+
+    const crest = first?.querySelector('[aria-hidden="true"].rounded-full');
+    expect(crest?.textContent).toBe('נ״ב');
+    expect(crest?.classList).toContain('shadow-crest');
+    expect(crest?.classList).toContain('size-[2.75rem]');
+
+    for (const row of others) {
+      const monograms = row.querySelectorAll('[aria-hidden="true"].rounded-full');
+      expect(monograms).toHaveLength(1);
+      expect(monograms[0]?.classList).toContain('size-[2rem]');
+      expect(monograms[0]?.classList).not.toContain('shadow-crest');
+    }
+  });
+
+  it('ok: the members after the first sit two to a row; a lone last one takes the whole row', () => {
+    // Three members: the first is featured, then two tiles share a row.
+    const three = render(<LeadershipView state={{ kind: 'ok', leadership }} />);
+    const [lead, ...pair] = within(three.container).getAllByRole('listitem');
+    expect(three.container.querySelector('ul')?.classList).toContain('grid-cols-2');
+    expect(lead?.classList).toContain('col-span-full');
+    for (const row of pair) expect(row.classList).not.toContain('col-span-full');
+    three.unmount();
+
+    // Four members: the third tile is alone on its row, so it spans both columns.
+    const four = { ...leadership, members: [...leadership.members, { id: 'm4', fullName: 'דנה דוגמה', positionTitle: 'חברה לדוגמה' }] };
+    const { container } = render(<LeadershipView state={{ kind: 'ok', leadership: four }} />);
+    const rows = within(container).getAllByRole('listitem');
+    expect(rows.map((row) => row.classList.contains('col-span-full'))).toEqual([true, false, false, true]);
+  });
+
+  it('ok: the members never fade while scrolling, so every name is readable at all times (D-033)', () => {
+    const { container } = render(<LeadershipView state={{ kind: 'ok', leadership }} />);
+    expect(container.querySelector('.rise-rows')).toBeNull();
+  });
+
   it('empty: says no members were entered, with no count', () => {
     const { container } = render(<LeadershipView state={{ kind: 'empty' }} />);
     const view = within(container);

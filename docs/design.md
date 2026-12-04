@@ -130,10 +130,10 @@ Sizes are in `rem` so the reader's text size applies. Line height 1.45; Hebrew p
 
 - Page gutter 16px (24px from 1024px). 22px between sections.
 - Column width: 440px on phones, 720px from 768px, 1040px from 1024px.
-- From 1024px, two columns that still read in page order: page head spans both; leadership, events (D-028),
-  "מהכיתה ועד העיר" and schools in the first column; the purchase, bylaws and suppliers button in the second.
-  **While sections have no data (D-018, D-020):** the page head spans both; the leadership and "מהכיתה ועד העיר"
-  are the first column (the people); the bylaws, the suppliers button and the "בקרוב באתר" card are the second
+- From 1024px, two columns that still read in page order: page head spans both; leadership, events (D-028)
+  and schools in the first column ("מהכיתה ועד העיר" is hidden, D-034); the purchase, bylaws and suppliers button in the second.
+  **While sections have no data (D-018, D-020):** the page head spans both; the leadership is
+  the first column (the people); the bylaws, the suppliers button and the "בקרוב באתר" card are the second
   (the documents). Each column is its own flex stack, so neither leaves a hole.
 - **Bylaws page:** one reading column, 720px at most from 1024px, so a line of legal text stays readable.
 - **Radii:** card 26; masthead 34; topic shortcut 20; buttons, chips and capsules fully round; tab bar 34;
@@ -195,7 +195,7 @@ Sizes are in `rem` so the reader's text size applies. Line height 1.45; Hebrew p
     each figure leans out to 1.12 from where they meet, in its arc's order, and the waves sway. It stops under a
     pointer or focus. With the arcs, it is the only thing that keeps moving.
   - *While scrolling:* each list row rises as it enters, finishing 140px above the screen's bottom edge, clear of
-    the tab bar; the bylaws' number tiles do the same. The line of "מהכיתה ועד העיר" draws downward rung by rung.
+    the tab bar, except in the leadership, whose members never fade, so every name is readable at all times (D-033); the bylaws' number tiles do the same. The line of "מהכיתה ועד העיר" draws downward rung by rung.
     The masthead's rings drift up as it leaves; the vendors card's rings grow as it crosses.
   - Keyframes name the hidden state only, so the resting state is the finished one. With reduced motion, in print,
     without scroll timelines (Firefox) or without JavaScript, everything is simply there.
@@ -211,17 +211,17 @@ Sizes are in `rem` so the reader's text size applies. Line height 1.45; Hebrew p
 
 | Component | Anatomy | Behaviour |
 | --- | --- | --- |
-| Top bar | The logo's mark (figures and waves, no name: `public/logo-mark-layers.webp`) filling a 52px round glass button at the start (D-025), lightly moving (D-026); one glass capsule at the end with the download (install) icon and "⋯"; no notifications bell (D-026). In the app, on the home, the install capsule (D-021) sits at the end: drawn 32px tall with a 44px touch area (D-025), install icon in `tint-ink` and "התקנה" in 13px `label` | Clear at the top. After the large title scrolls away: fade, compact title and school year in the middle; the install capsule shrinks to a round icon. It shows only where the device can install the site and not inside the installed app |
+| Top bar | The logo's mark (figures and waves, no name: `public/logo-mark-layers.webp`) filling a 52px round glass button at the start (D-025), lightly moving (D-026); one glass capsule at the end with the download (install) icon and "⋯"; no notifications bell (D-026). In the app, on the home, the end holds "⋯" (D-035: round, drawn 32px with a 44px touch area, opening the Menu with כניסת מנהל only) and, beside it, the install capsule (D-021): drawn 32px tall with a 44px touch area (D-025), install icon in `tint-ink` and "התקנה" in 13px `label` | Clear at the top. After the large title scrolls away: fade, compact title and school year in the middle; the install capsule shrinks to a round icon. It shows only where the device can install the site and not inside the installed app |
 | Page head (masthead, D-019, D-022) | On a white surface with the logo's arcs in its end corner: the logo's ribbon, organisation line (organisation · city · school year, plain text; organisation blue, city red), large black title, short lead. On its lower edge, the topic shortcuts: soft logo-coloured controls with a white icon circle and one word (הנהגה, תקנון, ספקים) | Shortcuts jump to their section; three share a phone's width with the icon above the word, beside it from 768px, and stacked with large text on a narrow screen. The year button (glass, up-down chevrons) returns when the year is a menu |
-| Leadership (D-019) | Section title and count; one card. First member in the admin's order: 56px monogram, white on `tint` inside the logo's yellow ring, name as a headline, position in `tint-ink`, on a `tint-soft` band. Then the other members as tiles, two to a row, with hairlines between them: name, then position, no monogram, so the name has the tile's whole width. A long name or position wraps; it is never cut or truncated. When the count leaves the last tile alone, it takes the whole row | Rows are not links. Tiles keep the section short (about a quarter shorter than one row per member) while every full name stays visible. The order is the admin's; the page does not name a chairperson beyond the position text |
+| Leadership (D-019, D-033, D-036) | Section title and count; one card holding the shared `List` in two columns. First member in the admin's order, a featured `ListRow` across the card on a `tint-soft` band: 44px monogram, white on `tint` inside the logo's yellow ring, name in bold, position in `tint-ink`. Then the other members as compact `ListRow` tiles, two to a row, with hairlines (the grid's gaps) between them: a 32px soft monogram in the logo's colours in turn, name, then position. A long name or position wraps; it is never cut or truncated. When the count leaves the last tile alone, it takes the whole row | Rows are not links. The order is the admin's; the page does not name a chairperson beyond the position text. The monogram's colour only tells neighbours apart. The layout keeps the section short while every full name stays visible |
 | Section | Title on the grey page, optional count, optional "all" link at the end; white card below | |
 | List row | Icon square or avatar, title, detail, chevron | The whole row is the link. Hairline between rows, inset past the icon |
 | Schools and chairpersons | Initials avatar, school, "יו״ר הוועד: …"; footer with pause and "all schools" | A soft highlight moves down the list every 3.2s. Placeholder until the real animation is designed (D-008) |
 | Events | Segmented "קרובים / קודמים"; type chips with counts; result line; date header; event rows | Chips wrap. A chosen type offers its own calendar (F07). Home shows up to 3 |
 | Event row | Date tile (month in red, day), type, title, one line with time and place (`19:00 · place`), status pills | |
 | Open purchase | Stage pill ("שלב 2 מתוך 6"), name, deadline, six-part step bar and next step, quantity bar, schools joined, price rows, primary button, one-line note | Estimated and negotiated prices are separate rows |
-| "מהכיתה ועד העיר" (D-020) | Section title; one card: a line saying it is a summary, then an ordered ladder of the five institutions. Each rung: a 36px numbered node, the name, a chip for where it sits (בכיתה, בבית הספר, בעיר), one line. The nodes take the logo's five colours in its order, and the last has the monogram's yellow ring. Under a hairline, links to the two chapters it summarises | The joining line draws as the reader scrolls. The numbers are decoration: the list is an `ol` |
-| Bylaws on the home (D-020) | Section title with "התקנון המלא" at its end; one card: documents square, the document's name and whose it is; "התקנון במספרים", four tiles in the logo's colours (large figure, one line) and the chapters they come from; "פרקי התקנון", a 60px row per chapter (numbered square, title, number of clauses, chevron); under a hairline, where the copy came from and the link to the original PDF | A chapter row opens `/bylaws` at that chapter. The link to the original leaves the site: new tab, external icon, announced |
+| "מהכיתה ועד העיר" (D-020; hidden from the home, D-034) | Section title; one card: a line saying it is a summary, then an ordered ladder of the five institutions. Each rung: a 36px numbered node, the name, a chip for where it sits (בכיתה, בבית הספר, בעיר), one line. The nodes take the logo's five colours in its order, and the last has the monogram's yellow ring. Under a hairline, links to the two chapters it summarises | The joining line draws as the reader scrolls. The numbers are decoration: the list is an `ol` |
+| Bylaws on the home (D-020, D-041) | Section title; one card with two 60px rows. First: documents square, "קריאת התקנון המלא", the document's name under it, chevron. Second: documents square with the download arrow, "הורדת התקנון", "קובץ PDF, נפתח בלשונית חדשה" under it, no chevron | The first row opens `/bylaws`. The second opens the original PDF on beeri.online in a new tab; its second line says so |
 | Bylaws page (D-020) | Back button to the home; the document's name as the title and whose it is; a wrapping row of gray chips, one per chapter; a section and card per chapter with its clauses (teal marker column, 17px text, line 1.6, sub-clauses nested); a note that this is a copy, then the original PDF (gray button) and the source page | Chips jump to their chapter. Markers follow the page's direction. No tab is marked current |
 | Suppliers button (D-019) | Full-width card (radius 26) in the action colour, with darker rings in its end corner: icon in a white circle, name as a headline, one line, round chevron | The chevron nudges forward on hover |
 | "בקרוב באתר" card (D-018) | Section title, one card, a 60px row per topic without data: icon square in the topic's colour, title, one line, no chevron | Keeps the topic's id (`schools`, `events`, `bylaws`, purchase) so old links land; a row becomes its real section once data exists |
@@ -245,6 +245,8 @@ while its list shows.
 | Error | red icon, what failed, "טעינה מחדש"; retry affects that section only |
 | Past year | what is archived, with a link where there is somewhere to go |
 
+- After an admin save, a toast "השינוי נשמר" (ok colours, check icon) floats above the tab bar for 3.5 seconds. It
+  takes no focus and blocks no taps (D-038).
 - A filtered list with no match says so and offers "ניקוי הסינון".
 - The result line states what is shown: "מוצגים 3 מתוך 5 אירועים קרובים".
 - Period, event type and school year are kept in the address, so Back, reload and shared links keep the view.
@@ -338,3 +340,13 @@ const heebo = Heebo({ subsets: ['hebrew', 'latin'], variable: '--font-heebo', pr
 - Dark mode; every screen other than the information home; the admin area, including its password screen and access-denied states (D-010).
 - More than about six event types: wrapped chips get tall and need another control.
 - What "חפיפה בזמנים" overlaps with (PRD).
+
+## Vendor types (D-042)
+
+- `/suppliers`: heading with "הוספה", search, then type tiles two across (icon above the name below 360px). From
+  1024px a side column of types with the vendors grouped beside it. A type with no vendor has no tile.
+- A type page lists its vendors with "גם ב:" for their other types.
+- A vendor row: name (link), note, address when known, a call button with the number, WhatsApp for mobile numbers.
+- Each type has a stored icon and one of the six logo hues; a new type gets the vendors bag in amber.
+- The new-type question is a bottom sheet of submit buttons over a dimmed page; similar types come first.
+

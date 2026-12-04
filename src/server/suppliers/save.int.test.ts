@@ -2,6 +2,7 @@ import { DrizzleQueryError, eq, sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDb, type Db } from '@/db/client';
 import { supplier, supplierRevision } from '@/db/schema';
+import { countRows, insertCategory, linkedCategoryIds } from '@/test/categories';
 import { getTestDb, resetDb } from '@/test/db';
 import { resetRateLimit } from '../rate-limit';
 import { logSaveFailure, saveSupplier, type SupplierForm } from './save';
@@ -13,6 +14,10 @@ import { getSupplier } from './service';
 const db = getTestDb();
 
 const city = '30000000-0000-4000-8000-000000000001';
+const type = '30000000-0000-4000-8000-0000000000a1';
+const otherType = '30000000-0000-4000-8000-0000000000a2';
+/** The new form fields as `form()` sends them, and as every echoed state must carry them. */
+const typed = { note: '', categoryIds: [type], newCategory: '', confirmedNewCategory: '' };
 
 function form(overrides: Partial<SupplierForm> = {}): SupplierForm {
   return {
@@ -23,6 +28,7 @@ function form(overrides: Partial<SupplierForm> = {}): SupplierForm {
     phone: '09-8308811',
     editorName: '',
     website: '',
+    ...typed,
     ...overrides,
   };
 }
@@ -37,6 +43,8 @@ beforeEach(async () => {
   resetRateLimit();
   await resetDb(db);
   await db.execute(sql`INSERT INTO municipality (id, slug, name) VALUES (${city}::uuid, 'save-city', 'עיר בדיקה')`);
+  await insertCategory(db, { id: type, municipalityId: city, name: 'סוג בדיקה', sortOrder: 1 });
+  await insertCategory(db, { id: otherType, municipalityId: city, name: 'סוג אחר', sortOrder: 2 });
 });
 
 afterEach(() => {
@@ -80,7 +88,7 @@ describe('saveSupplier: result mapping', () => {
       state: {
         status: 'invalid',
         errors: { name: 'required' },
-        values: { name: '   ', address: 'רזיאל 4', phone: '09-8308811', editorName: '' },
+        values: { name: '   ', address: 'רזיאל 4', phone: '09-8308811', editorName: '', ...typed },
         version: null,
       },
     });
@@ -148,7 +156,7 @@ describe('saveSupplier: rate limit', () => {
       kind: 'state',
       state: {
         status: 'rate_limited',
-        values: { name: 'ספק ג', address: 'רזיאל 4', phone: '09-8308811', editorName: '' },
+        values: { name: 'ספק ג', address: 'רזיאל 4', phone: '09-8308811', editorName: '', ...typed },
         version: 4,
       },
     });
@@ -177,7 +185,7 @@ describe('saveSupplier: database failure', () => {
       kind: 'state',
       state: {
         status: 'failed',
-        values: { name: 'שם שהוקלד', address: 'רזיאל 4', phone: '09-8308811', editorName: '' },
+        values: { name: 'שם שהוקלד', address: 'רזיאל 4', phone: '09-8308811', editorName: '', ...typed },
         version: 3,
       },
     });
@@ -261,5 +269,83 @@ describe('saveSupplier: database failure', () => {
     await saveSupplier(db, 'not-a-uuid', form({ id, version: '1', phone: '09-8308812' }), 'caller', 2_000);
 
     expect(await getSupplier(db, city, id)).toMatchObject({ phone: '09-8308811', version: 1 });
+  });
+});
+
+describe('saveSupplier: vendor types', () => {
+  const asked = { categoryIds: [], newCategory: 'סוג חדש לגמרי', note: 'הערה לבדיקה', editorName: 'עורכת בדיקה' };
+  const echoed = {
+    name: 'היכל התרבות נתניה', address: 'רזיאל 4', phone: '09-8308811', editorName: 'עורכת בדיקה',
+    note: 'הערה לבדיקה', categoryIds: [], newCategory: 'סוג חדש לגמרי', confirmedNewCategory: '',
+  };
+
+  it('turns confirm_category into a form state keeping every typed value, writing nothing', async () => {
+    const outcome = await saveSupplier(db, city, form(asked), 'caller', 1_000);
+
+    expect(outcome).toEqual({
+      kind: 'state',
+      state: { status: 'confirm_category', name: 'סוג חדש לגמרי', values: echoed, version: null },
+    });
+    expect(await count()).toEqual({ suppliers: 0, revisions: 0 });
+    expect(await countRows(db, 'supplier_category')).toBe(2);
+  });
+
+  it('keeps the loaded version in the confirm_category state of an edit', async () => {
+    await saveSupplier(db, city, form(), 'caller', 1_000);
+    const [row] = await db.select({ id: supplier.id }).from(supplier);
+    const id = row?.id ?? '';
+
+    const outcome = await saveSupplier(db, city, form({ ...asked, id, version: '1' }), 'caller', 2_000);
+
+    expect(outcome).toEqual({
+      kind: 'state',
+      state: { status: 'confirm_category', name: 'סוג חדש לגמרי', values: echoed, version: 1 },
+    });
+    expect(await getSupplier(db, city, id)).toMatchObject({ version: 1, categoryIds: [type] });
+    expect(await count()).toEqual({ suppliers: 1, revisions: 1 });
+  });
+
+  it('saves the note and every ticked type, and creates the new type once confirmed', async () => {
+    const outcome = await saveSupplier(
+      db, city,
+      form({ categoryIds: [type, otherType], newCategory: 'סוג חדש לגמרי', confirmedNewCategory: 'סוג חדש לגמרי', note: ' הערה ' }),
+      'caller', 1_000,
+    );
+
+    expect(outcome).toMatchObject({ kind: 'redirect', revalidate: true });
+    const [row] = await db.select({ id: supplier.id }).from(supplier);
+    expect(await linkedCategoryIds(db, row?.id ?? '')).toHaveLength(3);
+    expect(await getSupplier(db, city, row?.id ?? '')).toMatchObject({ note: 'הערה' });
+    expect(await countRows(db, 'supplier_category')).toBe(3);
+  });
+
+  it('returns the type errors with the typed values', async () => {
+    const outcome = await saveSupplier(db, city, form({ categoryIds: [] }), 'caller', 1_000);
+
+    expect(outcome).toMatchObject({ kind: 'state', state: { status: 'invalid', errors: { categories: 'required' } } });
+  });
+
+  it('drops a filled honeypot with a confirmed new type: no type, no vendor', async () => {
+    const outcome = await saveSupplier(
+      db, city,
+      form({ categoryIds: [], newCategory: 'סוג זבל', confirmedNewCategory: 'סוג זבל', website: 'http://spam.example' }),
+      'caller', 1_000,
+    );
+
+    expect(outcome).toEqual({ kind: 'redirect', to: '/suppliers', revalidate: false });
+    expect(await count()).toEqual({ suppliers: 0, revisions: 0 });
+    expect(await countRows(db, 'supplier_category')).toBe(2);
+  });
+
+  it('creates no type for a rate-limited caller', async () => {
+    process.env.RATE_LIMIT_MAX_WRITES = '1';
+    await saveSupplier(db, city, form({ name: 'ספק א' }), 'caller', 1_000);
+
+    const outcome = await saveSupplier(
+      db, city, form({ name: 'ספק ב', newCategory: 'סוג זבל', confirmedNewCategory: 'סוג זבל' }), 'caller', 1_001,
+    );
+
+    expect(outcome).toMatchObject({ kind: 'state', state: { status: 'rate_limited' } });
+    expect(await countRows(db, 'supplier_category')).toBe(2);
   });
 });

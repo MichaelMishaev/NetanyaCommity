@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { formatDateTimeIL } from '@/lib/datetime';
-import { summarizeRevision, type FieldChange } from '@/lib/revision-diff';
+import { summarizeRevision, type TextChange } from '@/lib/revision-diff';
 import { suppliers as t } from '@/locales/he/suppliers';
 import type { SupplierField, SupplierRevision } from '@/server/contracts';
 
@@ -16,10 +16,14 @@ const hairline =
 export function SupplierHistory({
   revisions,
   controls,
+  categoryNames = {},
 }: {
   revisions: SupplierRevision[];
+  /** Type names by id, archived ones too. */
+  categoryNames?: Record<string, string>;
   controls?: (revision: SupplierRevision) => ReactNode;
 }) {
+  const typeNames = (ids: string[]) => ids.map((id) => categoryNames[id] ?? t.history.unknownType).join(', ');
   return (
     <ol role="list" className="list-none">
       {revisions.map((revision, index) => {
@@ -39,12 +43,32 @@ export function SupplierHistory({
                       <Value field={field} value={value} />
                     </li>
                   ))}
+                  {revision.categoryIds.length > 0 && (
+                    <li className="text-body leading-normal">
+                      <span className="text-label-2">
+                        {t.history.fields.categories}
+                        {t.history.fieldSeparator}
+                      </span>
+                      <bdi>{typeNames(revision.categoryIds)}</bdi>
+                    </li>
+                  )}
                 </ul>
               </>
             ) : summary.changes.length ? (
               <ul role="list" className="list-none">
                 {summary.changes.map((change) => (
-                  <ChangeLine key={change.field} change={change} />
+                  <ChangeLine
+                    key={change.field}
+                    change={
+                      change.field === 'categories'
+                        ? {
+                            field: change.field,
+                            before: typeNames(change.before) || null,
+                            after: typeNames(change.after) || null,
+                          }
+                        : change
+                    }
+                  />
                 ))}
               </ul>
             ) : (
@@ -64,7 +88,7 @@ export function SupplierHistory({
 }
 
 /** `{field}: {before} ← {after}`: before in `label-3`, struck through; after in `label`, 600. */
-function ChangeLine({ change }: { change: FieldChange }) {
+function ChangeLine({ change }: { change: TextChange | { field: 'categories'; before: string | null; after: string | null } }) {
   const { field, before, after } = change;
   return (
     <li className="text-body leading-normal">
@@ -95,6 +119,6 @@ function ChangeLine({ change }: { change: FieldChange }) {
  * A value, isolated from the Hebrew around it so Latin text or digits cannot reverse the arrow's reading
  * order. A phone is always left-to-right.
  */
-function Value({ field, value }: { field: SupplierField; value: string }) {
+function Value({ field, value }: { field: SupplierField | 'categories'; value: string }) {
   return field === 'phone' ? <bdi dir="ltr">{value}</bdi> : <bdi>{value}</bdi>;
 }

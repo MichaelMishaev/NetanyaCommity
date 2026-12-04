@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { diffRevisions, summarizeRevision } from './revision-diff';
 
-const base = { name: 'ספק א', address: 'רחוב 1', phone: '09-8308811' };
+const base = { name: 'ספק א', address: 'רחוב 1', phone: '09-8308811', note: null };
 
 describe('diffRevisions', () => {
   it('lists the non-null fields of the first revision, in order', () => {
@@ -13,7 +13,7 @@ describe('diffRevisions', () => {
   });
 
   it('omits null fields of the first revision', () => {
-    expect(diffRevisions(null, { name: 'ספק א', address: null, phone: null })).toEqual([
+    expect(diffRevisions(null, { name: 'ספק א', address: null, phone: null, note: null })).toEqual([
       { field: 'name', before: null, after: 'ספק א' },
     ]);
   });
@@ -29,7 +29,7 @@ describe('diffRevisions', () => {
   });
 
   it('reports a cleared field as after null, and a new one as before null', () => {
-    expect(diffRevisions(base, { name: 'ספק ב', address: null, phone: base.phone })).toEqual([
+    expect(diffRevisions(base, { name: 'ספק ב', address: null, phone: base.phone, note: null })).toEqual([
       { field: 'name', before: 'ספק א', after: 'ספק ב' },
       { field: 'address', before: 'רחוב 1', after: null },
     ]);
@@ -41,7 +41,7 @@ describe('diffRevisions', () => {
 
 describe('summarizeRevision', () => {
   it('a creation lists the values it was added with, in order, without empty ones', () => {
-    expect(summarizeRevision(null, { action: 'create', name: 'ספק א', address: null, phone: '09-1234567' })).toEqual({
+    expect(summarizeRevision(null, { action: 'create', name: 'ספק א', address: null, phone: '09-1234567', note: null })).toEqual({
       kind: 'created',
       values: [
         { field: 'name', value: 'ספק א' },
@@ -73,5 +73,19 @@ describe('summarizeRevision', () => {
         { field: 'phone', value: '09-8308811' },
       ],
     });
+  });
+});
+
+describe('note and types in the history', () => {
+  it('reports a changed note after the phone', () => {
+    expect(diffRevisions(base, { ...base, note: 'הערה' })).toEqual([{ field: 'note', before: null, after: 'הערה' }]);
+  });
+
+  it('reports a change of types, and none for the same set in another order', () => {
+    const typed = { ...base, categoryIds: ['a', 'b'] };
+    expect(diffRevisions(typed, { ...base, categoryIds: ['b', 'a'] })).toEqual([]);
+    expect(diffRevisions(typed, { ...base, categoryIds: ['c'] })).toEqual([
+      { field: 'categories', before: ['a', 'b'], after: ['c'] },
+    ]);
   });
 });

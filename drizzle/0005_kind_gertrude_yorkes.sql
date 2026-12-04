@@ -1,0 +1,1 @@
+ALTER TABLE "event" ALTER COLUMN "type_id" DROP NOT NULL;

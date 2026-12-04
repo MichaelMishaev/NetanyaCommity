@@ -151,6 +151,23 @@ const ICONS = {
     ),
   },
   play: { filled: true, body: <path d="m7 4 13 8-13 8z" /> },
+  /** A folder: the file library. */
+  folder: {
+    filled: true,
+    body: <path d="M4 4h5.2a2 2 0 0 1 1.5.7L12 6h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />,
+  },
+  /** A clipboard with written lines: meeting protocols. */
+  clipboard: {
+    filled: false,
+    body: (
+      <>
+        <rect x="4.5" y="4.5" width="15" height="17" rx="2.5" />
+        <path d="M9 4.5V3h6v1.5M8.5 11h7M8.5 15h7" />
+      </>
+    ),
+  },
+  /** An arrow leaving a doorway (drawn for RTL, pointing to the inline end): signing out. */
+  signOut: { filled: false, body: <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10" /> },
   retry: {
     filled: false,
     body: (
@@ -166,6 +183,34 @@ const ICONS = {
       <>
         <path d="M22 12h-6l-2 3h-4l-2-3H2" />
         <path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z" />
+      </>
+    ),
+  },
+  building: { filled: false, body: <path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6M2.5 21h19" /> },
+  speaker: { filled: false, body: <path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" /> },
+  bulb: { filled: false, body: <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" /> },
+  book: { filled: false, body: <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3" /> },
+  balloon: { filled: false, body: <path d="M12 3a6 6 0 0 1 6 6c0 4-3 7-6 7s-6-3-6-7a6 6 0 0 1 6-6zM11 18h2l-1-2zM12 18c0 2-2 2-2 3.5" /> },
+  utensils: { filled: false, body: <path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-2 1.5-3 4-3 7.5h3" /> },
+  star: { filled: false, body: <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /> },
+  phone: { filled: false, body: <path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" /> },
+  chat: { filled: false, body: <path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.2A8.5 8.5 0 1 1 20 11.5z" /> },
+  plus: { filled: false, body: <path d="M12 5v14M5 12h14" /> },
+  camera: {
+    filled: false,
+    body: (
+      <>
+        <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
+        <circle cx="12" cy="13.5" r="3.5" />
+      </>
+    ),
+  },
+  donut: {
+    filled: false,
+    body: (
+      <>
+        <circle cx="12" cy="12" r="8.5" />
+        <circle cx="12" cy="12" r="3" />
       </>
     ),
   },

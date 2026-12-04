@@ -2,19 +2,20 @@ import { and, eq, sql } from 'drizzle-orm';
 import { nameKey } from '@/lib/name-key';
 import type { SupplierFields } from '@/server/contracts';
 import { insertSupplierWithRevision } from '@/server/suppliers/service';
-import { parseSupplierInput } from '@/server/suppliers/validation';
+import { parseSupplierFields } from '@/server/suppliers/validation';
 import type { Db } from '../client';
-import { academicYear, committee, membership, municipality, person, supplier } from '../schema';
+import { academicYear, committee, membership, municipality, person, supplier, supplierCategory } from '../schema';
 import type { SeedData, SeedReport } from './types';
 
 /** Runs every seed supplier through the same validation as a visitor's form; throws on the first bad one. */
 function parseSuppliers(data: SeedData): { fields: SupplierFields; editorName: string | null }[] {
   const seen = new Set<string>();
   return data.suppliers.map((raw) => {
-    const parsed = parseSupplierInput({
+    const parsed = parseSupplierFields({
       name: raw.name,
       address: raw.address ?? '',
       phone: raw.phone ?? '',
+      note: raw.note ?? '',
       editorName: data.importEditorName,
     });
     if (!parsed.ok) {
@@ -30,7 +31,8 @@ function parseSuppliers(data: SeedData): { fields: SupplierFields; editorName: s
 /**
  * Idempotent: inserts only what is missing, keyed by natural keys, in one transaction, and never updates a
  * row. Memberships are seeded only while the committee has none, and suppliers only while the municipality
- * has none, so later edits (renames, former members) are never undone or duplicated.
+ * has none, so later edits (renames, former members) are never undone or duplicated. Vendor types are added by
+ * name when missing.
  */
 export async function seed(db: Db, data: SeedData): Promise<SeedReport> {
   const suppliers = parseSuppliers(data);
@@ -39,7 +41,7 @@ export async function seed(db: Db, data: SeedData): Promise<SeedReport> {
     // Serializes concurrent runs for one municipality, so the "has none" checks below cannot race.
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`seed:${data.municipality.slug}`}))`);
 
-    const report: SeedReport = { municipality: false, academicYear: false, committee: false, memberships: 0, suppliers: 0 };
+    const report: SeedReport = { municipality: false, academicYear: false, committee: false, memberships: 0, suppliers: 0, categories: 0 };
 
     let [city] = await tx
       .select({ id: municipality.id })
@@ -106,9 +108,18 @@ export async function seed(db: Db, data: SeedData): Promise<SeedReport> {
       }
     }
 
+    for (const [index, category] of data.categories.entries()) {
+      const added = await tx
+        .insert(supplierCategory)
+        .values({ municipalityId, ...category, nameKey: nameKey(category.name), sortOrder: index + 1 })
+        .onConflictDoNothing({ target: [supplierCategory.municipalityId, supplierCategory.nameKey] })
+        .returning({ id: supplierCategory.id });
+      report.categories += added.length;
+    }
+
     if ((await tx.$count(supplier, eq(supplier.municipalityId, municipalityId))) === 0) {
       for (const { fields, editorName } of suppliers) {
-        await insertSupplierWithRevision(tx, municipalityId, fields, editorName);
+        await insertSupplierWithRevision(tx, municipalityId, { ...fields, categoryIds: [] }, editorName);
         report.suppliers += 1;
       }
     }

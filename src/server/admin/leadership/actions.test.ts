@@ -139,7 +139,7 @@ const SESSIONS: [string, () => void][] = [
 describe.each(ACTIONS)('%s without a session', (_name, invoke) => {
   it.each(SESSIONS)('with %s: goes to the login, reads no input and writes nothing', async (_case, arrange) => {
     arrange();
-    const data = form();
+    const data = form({ steps: '3' });
     const reads = (['get', 'getAll', 'has', 'entries', 'keys', 'values', 'forEach', Symbol.iterator] as const).map((key) =>
       vi.spyOn(data, key as 'get'),
     );
@@ -163,7 +163,8 @@ describe('with a session', () => {
   const EXPECTED: [string, Invoke, keyof typeof service, unknown[]][] = [
     ['addMemberAction', (d) => addMemberAction(idle, d), 'addMember', [member]],
     ['updateMemberAction', (d) => updateMemberAction(idle, d), 'updateMember', [MEMBERSHIP, member]],
-    ['moveMemberAction', (d) => moveMemberAction(d), 'moveMember', [MEMBERSHIP, 'up']],
+    // The form carries no `steps`: one place.
+    ['moveMemberAction', (d) => moveMemberAction(d), 'moveMember', [MEMBERSHIP, 'up', 1]],
     // `today` is the date in Israel, from the server's clock.
     ['endMemberAction', (d) => endMemberAction(idle, d), 'endMember', [MEMBERSHIP, '2026-12-01', '2027-01-01']],
     ['restoreMemberAction', (d) => restoreMemberAction(d), 'restoreMember', [MEMBERSHIP]],
@@ -182,6 +183,39 @@ describe('with a session', () => {
   it.each(['', 'sideways', 'UP'])('moveMemberAction moves nothing for the direction %j', async (direction) => {
     // Refusing may redirect, answer "not found" or just return; it must not move.
     await moveMemberAction(form({ direction })).catch(() => {});
+    expect(service.moveMember).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['up', '1', 1],
+    ['up', '2', 2],
+    ['down', '7', 7],
+    ['down', '100', 100],
+  ])('moveMemberAction moves %s by steps %j in one call', async (direction, steps, expected) => {
+    await expect(moveMemberAction(form({ direction, steps }))).rejects.toThrow(/^REDIRECT \/admin\/leadership($|[?#])/);
+    expect(service.moveMember).toHaveBeenCalledTimes(1);
+    expect(service.moveMember).toHaveBeenCalledWith(
+      expect.anything(),
+      'city-from-server',
+      MEMBERSHIP,
+      direction,
+      expected,
+    );
+  });
+
+  // Present but not a whole number 1..100. An empty value is present, so it is not "missing".
+  it.each(['', ' ', '0', '-1', '-0', '101', '1000', '1.5', '0.5', '2abc', 'abc', 'two', 'NaN', 'Infinity', '1,2'])(
+    'moveMemberAction moves nothing for steps %j',
+    async (steps) => {
+      await moveMemberAction(form({ steps })).catch(() => {});
+      expect(service.moveMember).not.toHaveBeenCalled();
+    },
+  );
+
+  it('moveMemberAction moves nothing when steps is a file', async () => {
+    const data = form();
+    data.set('steps', new File(['2'], 'steps.txt'));
+    await moveMemberAction(data).catch(() => {});
     expect(service.moveMember).not.toHaveBeenCalled();
   });
 });

@@ -6,9 +6,9 @@ import { SupplierHistory } from './SupplierHistory';
 // Synthetic data only.
 const when = new Date('2026-12-02T10:30:00Z');
 const revisions: SupplierRevision[] = [
-  { revision: 3, action: 'update', name: 'ספק', address: null, phone: '09-1111111', editorName: 'Dana', createdAt: when },
-  { revision: 2, action: 'update', name: 'ספק', address: 'Herzl 7', phone: '09-1111111', editorName: null, createdAt: when },
-  { revision: 1, action: 'create', name: 'ספק', address: 'Herzl 5', phone: '09-2222222', editorName: 'בודק', createdAt: when },
+  { revision: 3, action: 'update', name: 'ספק', address: null, phone: '09-1111111', editorName: 'Dana', createdAt: when, note: null, categoryIds: [] },
+  { revision: 2, action: 'update', name: 'ספק', address: 'Herzl 7', phone: '09-1111111', editorName: null, createdAt: when, note: null, categoryIds: [] },
+  { revision: 1, action: 'create', name: 'ספק', address: 'Herzl 5', phone: '09-2222222', editorName: 'בודק', createdAt: when, note: null, categoryIds: [] },
 ];
 
 function entries(container: HTMLElement): HTMLElement[] {

@@ -24,8 +24,8 @@ export const metadata: Metadata = { title: t.meta.title, description: t.subtitle
 
 /**
  * The bylaws in full (PRD §4, F08, D-020), as an old typed document (D-029, mock
- * `docs/uiux/mockups/bylaws-retro.html`): a stamped cover, a table of contents, one paper sheet per chapter
- * with its clauses as copied, then where the copy came from and the original document. Static: nothing is read
+ * `docs/uiux/mockups/bylaws-retro.html`): a stamped cover, a table of contents, one punched and
+ * numbered sheet per chapter with its clauses typed as copied and a filing stamp, then where the copy came from and the original document. Static: nothing is read
  * per request, and it reads the same without JavaScript.
  */
 export default function BylawsPage() {
@@ -55,7 +55,7 @@ export default function BylawsPage() {
         {BYLAWS_CHAPTERS.map((chapter, index) => {
           const anchor = chapterAnchor(chapter.id);
           return (
-            <section key={chapter.id} id={anchor} aria-labelledby={`h-${anchor}`} className={styles.sheet}>
+            <section key={chapter.id} id={anchor} aria-labelledby={`h-${anchor}`} className={cn(styles.sheet, styles.page)}>
               <header className={styles.chapterHead}>
                 <p className={styles.kicker}>{t.chapterNumber(index + 1)}</p>
                 <h2 id={`h-${anchor}`}>{chapter.title}</h2>
@@ -65,6 +65,11 @@ export default function BylawsPage() {
               </div>
               <p className={styles.up}>
                 <a href={`#${TOC_ID}`}>{t.backToToc}</a>
+              </p>
+              {/* Decoration: the chapter's number is already in its heading. */}
+              <p aria-hidden="true" className={styles.filed}>
+                <span>{t.sheetStamp}</span>
+                <span>{t.chapterNumber(index + 1)}</span>
               </p>
             </section>
           );

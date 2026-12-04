@@ -55,5 +55,8 @@ next-env.d.ts
 .vercel
 .superpowers/
 
+# Local upload folder
+.data/
+
 # Local docker override
 docker-compose.override.yml

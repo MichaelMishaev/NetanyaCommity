@@ -22,7 +22,7 @@ const eslintConfig = defineConfig([
   },
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['**/*.test.ts', '**/*.test.tsx', 'src/db/seed/run.ts'],
+    ignores: ['**/*.test.ts', '**/*.test.tsx', 'src/db/seed/run.ts', 'src/db/import/run.ts'],
     rules: {
       'no-console': 'error',
     },

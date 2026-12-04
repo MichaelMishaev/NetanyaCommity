@@ -22,10 +22,12 @@
     "db:migrate": "tsx --env-file-if-exists=.env.local src/db/migrate-cli.ts",
     "admin:hash": "tsx src/server/admin/hash-cli.ts",
     "db:seed": "tsx --env-file-if-exists=.env.local src/db/seed/run.ts",
+    "db:import-vendors": "tsx --env-file-if-exists=.env.local src/db/import/run.ts",
     "ci": "eslint && tsc --noEmit && vitest run && next build"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "aws4fetch": "^1.0.20",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "drizzle-orm": "0.45.4",

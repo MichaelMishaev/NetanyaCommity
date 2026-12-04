@@ -22,9 +22,10 @@ const TOPICS: readonly Topic[] = [
  * "בקרוב באתר": one compact card for the sections without data, a short row each with no chevron and
  * no check mark, since nothing is finished or clear there yet. It replaces their empty cards (D-018).
  */
-export function ComingSoon({ hasSchools = false }: { hasSchools?: boolean }) {
+export function ComingSoon({ hasSchools = false, hasEvents = false }: { hasSchools?: boolean; hasEvents?: boolean }) {
   // A row leaves once its section has data (D-018).
-  const topics = TOPICS.filter(({ id }) => !(id === 'schools' && hasSchools));
+  const hasData: Partial<Record<string, boolean>> = { schools: hasSchools, events: hasEvents };
+  const topics = TOPICS.filter(({ id }) => !hasData[id]);
   return (
     <Section id="soon" title={t.title}>
       <Card className="enter rise-rows [--enter-i:7]">

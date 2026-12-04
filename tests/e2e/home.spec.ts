@@ -11,20 +11,8 @@ const ORGANISATION_LINE = `ועד ההורים העירוני · ${e2eSeedData.m
  */
 const SOON_ROWS = [
   { id: 'schools', title: 'בתי ספר ונציגים', text: 'יופיעו כאן אחרי הבחירות' },
-  { id: 'events', title: 'אירועים', text: 'לוחות האירועים לפי סוג יופיעו כאן' },
+  { id: 'events', title: 'אירועים', text: 'אירועים קרובים יופיעו כאן' },
   { id: 'purchase', title: 'רכישות קבוצתיות', text: 'רכישות משותפות יופיעו כאן כשייפתחו' },
-] as const;
-
-/** The chapters of the bylaws, in the order of the published document. */
-const BYLAWS_CHAPTERS = [
-  'מוסדות מועצת ההורים העירונית',
-  'מוסדות המועצה בתוך בית הספר',
-  'מועצת ההורים העירונית',
-  'בחירות',
-  'יום הבחירות',
-  'כללי',
-  'הצהרה לשמירת סודיות',
-  'הצהרה בדבר העדר ניגוד עניינים',
 ] as const;
 
 /** The leadership section, named by the committee's name alone (the count is not part of it). */
@@ -87,13 +75,12 @@ test.describe('information home', () => {
     expect(cut).toEqual([]);
   });
 
-  test('the page reads: head, leadership, structure, bylaws, vendors button, then "בקרוב באתר"', async ({ page }) => {
+  test('the page reads: head, leadership, bylaws, vendors button, then "בקרוב באתר"', async ({ page }) => {
     const order = await page.evaluate(() => {
       const main = document.querySelector('main');
       const parts = [
         main?.querySelector('h1'),
         document.getElementById('leadership'),
-        document.getElementById('structure'),
         document.getElementById('bylaws'),
         main?.querySelector('a[href="/suppliers"]:not(nav a)'),
         document.getElementById('soon'),
@@ -169,24 +156,22 @@ test.describe('information home', () => {
     await expect(links.first()).toHaveAttribute('href', '/bylaws#bylaws-school-institutions');
   });
 
-  test('the bylaws section names the document, shows its four numbers and lists its eight chapters', async ({ page }) => {
+  test('the bylaws section has two rows: read the full text, and download the original PDF (D-041)', async ({ page }) => {
     const section = bylawsSection(page);
     await expect(section).toContainText('תקנון ועד הורים עירוני נתניה ומוסדותיה');
-    await expect(section).toContainText('התקנון של מועצת ההורים העירונית בנתניה');
-    await expect(section.locator('dd')).toHaveText(['15', '2', '1', '3']);
-    const rows = section.getByRole('listitem');
-    await expect(rows).toHaveCount(BYLAWS_CHAPTERS.length);
-    await expect(rows).toContainText([...BYLAWS_CHAPTERS]);
-    await expect(section.getByRole('link', { name: /המסמך המקורי \(PDF\)/ })).toHaveAttribute(
+    await expect(section.getByRole('listitem')).toHaveCount(2);
+    await expect(section.locator('dd')).toHaveCount(0);
+    const download = section.getByRole('link', { name: /הורדת התקנון/ });
+    await expect(download).toHaveAttribute(
       'href',
       'https://beeri.online/documents/netanya-municipal-parent-committee-bylaws.pdf',
     );
+    await expect(download).toHaveAttribute('target', '_blank');
   });
 
-  test('a chapter row opens the full text at that chapter', async ({ page }) => {
-    await bylawsSection(page).getByRole('link', { name: /^בחירות/ }).click();
-    await expect(page).toHaveURL(/\/bylaws#bylaws-elections$/);
-    await expect(page.getByRole('heading', { level: 2, name: 'בחירות', exact: true })).toBeInViewport();
+  test('the first bylaws row opens the full text', async ({ page }) => {
+    await bylawsSection(page).getByRole('link', { name: /קריאת התקנון המלא/ }).click();
+    await expect(page).toHaveURL(/\/bylaws$/);
   });
 
   test('the tab bar has only בית and ספקים', async ({ page }) => {
@@ -225,6 +210,11 @@ test.describe('information home', () => {
     await expect(vendorsCard(page)).toHaveAttribute('href', '/suppliers');
   });
 
+  test('"מהכיתה ועד העיר" is hidden from the home (D-034)', async ({ page }) => {
+    await expect(page.locator('#structure')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'מהכיתה ועד העיר' })).toHaveCount(0);
+  });
+
   test('the page does not scroll sideways', async ({ page }) => {
     await expectNoHorizontalOverflow(page);
   });
@@ -232,20 +222,23 @@ test.describe('information home', () => {
   test('at 1024px the two columns flow on their own: no hole between their sections', async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 768 });
     const leadership = await page.locator('#leadership').boundingBox();
-    const structure = await page.locator('#structure').boundingBox();
     const bylaws = await page.locator('#bylaws').boundingBox();
     const vendors = await vendorsCard(page).boundingBox();
     const soon = await page.locator('#soon').boundingBox();
-    expect(leadership && structure && bylaws && vendors && soon).toBeTruthy();
-    if (!leadership || !structure || !bylaws || !vendors || !soon) return;
+    expect(leadership && bylaws && vendors && soon).toBeTruthy();
+    if (!leadership || !bylaws || !vendors || !soon) return;
     const follows = (below: { y: number }, above: { y: number; height: number }) =>
       Math.abs(below.y - (above.y + above.height) - 22);
     // The people and the documents side by side, starting at the same height.
     expect(Math.abs(bylaws.y - leadership.y)).toBeLessThanOrEqual(1);
     expect(bylaws.x + bylaws.width).toBeLessThanOrEqual(leadership.x + 1);
-    // Each column stacks with the 22px section gap: structure under the leadership; the vendors button
-    // under the bylaws, then "בקרוב באתר".
-    expect(follows(structure, leadership)).toBeLessThanOrEqual(1);
+    // Each column stacks with the 22px section gap: whatever follows the leadership in its column sits right under
+    // it; the vendors button under the bylaws, then "בקרוב באתר".
+    const underLeadership = await page.evaluate(() => {
+      const next = document.getElementById('leadership')?.nextElementSibling?.getBoundingClientRect();
+      return next ? { y: next.y + window.scrollY } : null;
+    });
+    if (underLeadership) expect(follows(underLeadership, leadership)).toBeLessThanOrEqual(1);
     expect(follows(vendors, bylaws)).toBeLessThanOrEqual(1);
     expect(follows(soon, vendors)).toBeLessThanOrEqual(1);
     await expectNoHorizontalOverflow(page);

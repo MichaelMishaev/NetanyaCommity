@@ -17,4 +17,9 @@ describe('Avatar', () => {
     expect(classes).toContain('size-[2.5rem]');
     expect(classes).not.toContain('size-10');
   });
+
+  it('has a 32px size for a compact tile, also in rem', () => {
+    const { container } = render(<Avatar name="נועה בדיקה" size="sm" />);
+    expect(container.firstElementChild?.classList).toContain('size-[2rem]');
+  });
 });

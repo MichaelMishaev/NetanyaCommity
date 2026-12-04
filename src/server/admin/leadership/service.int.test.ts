@@ -21,6 +21,7 @@ const citywideB = '30000000-0000-4000-8000-000000000024';
 const TODAY = '2026-12-03';
 const INPUT = { fullName: 'שם חדש לבדיקה', positionTitle: 'תפקיד חדש' };
 const NOT_FOUND: MemberResult = { ok: false, reason: 'not_found' };
+const FIVE = ['ראשון', 'שנייה', 'שלישי', 'רביעית', 'חמישי'];
 
 type SeedOptions = {
   committeeId?: string;
@@ -76,6 +77,12 @@ async function seedMember(fullName: string, sortOrder: number, options: SeedOpti
 
 async function seedThree(): Promise<[string, string, string]> {
   return [await seedMember('ראשון', 1), await seedMember('שנייה', 2), await seedMember('שלישי', 3)];
+}
+
+async function seedFive(): Promise<string[]> {
+  const ids: string[] = [];
+  for (const [index, name] of FIVE.entries()) ids.push(await seedMember(name, index + 1));
+  return ids;
 }
 
 /** Every membership with its person's name, in a stable order: equal snapshots mean nothing changed. */
@@ -207,6 +214,8 @@ describe('tenancy: a membership outside the current citywide committee is not_fo
     ['updateMember', (id) => updateMember(db, cityA, id, INPUT)],
     ['moveMember up', (id) => moveMember(db, cityA, id, 'up')],
     ['moveMember down', (id) => moveMember(db, cityA, id, 'down')],
+    ['moveMember up many', (id) => moveMember(db, cityA, id, 'up', 100)],
+    ['moveMember down many', (id) => moveMember(db, cityA, id, 'down', 100)],
     ['endMember', (id) => endMember(db, cityA, id, TODAY, TODAY)],
     ['restoreMember', (id) => restoreMember(db, cityA, id)],
   ];
@@ -402,17 +411,61 @@ describe('moveMember', () => {
     expect(await moveMember(db, cityA, id, direction)).toEqual({ ok: true, id, changed: true });
     expect(await activeOrder()).toEqual(numbered(...expected.map((index) => ids[index])));
     const entry = await expectOneAudit('membership.move', id);
-    expect(entry.before).not.toBeNull();
-    expect(entry.after).toMatchObject({ swappedWith: ids[other] });
+    expect(entry.before).toEqual({ position: from + 1 });
+    // `passed` replaces the earlier `swappedWith`; one step is the default.
+    expect(entry.after).toEqual({ position: other + 1, passed: [ids[other]] });
+  });
+
+  // Each row: the member (0-based), direction, steps asked, the new order, positions before and after, and
+  // the members moved past, nearest first.
+  it.each([
+    ['down several places', 0, 'down', 3, [1, 2, 3, 0, 4], 1, 4, [1, 2, 3]],
+    ['up several places', 4, 'up', 3, [0, 4, 1, 2, 3], 5, 2, [3, 2, 1]],
+    ['down, clamped at the last place', 2, 'down', 100, [0, 1, 3, 4, 2], 3, 5, [3, 4]],
+    ['up, clamped at the first place', 2, 'up', 100, [2, 0, 1, 3, 4], 3, 1, [1, 0]],
+    ['down exactly to the end', 0, 'down', 4, [1, 2, 3, 4, 0], 1, 5, [1, 2, 3, 4]],
+  ] as const)(
+    'moves %s in one save with one audit row',
+    async (_name, from, direction, steps, expected, positionBefore, positionAfter, passed) => {
+      const ids = await seedFive();
+      const id = ids[from] as string;
+      expect(await moveMember(db, cityA, id, direction, steps)).toEqual({ ok: true, id, changed: true });
+      expect(await activeOrder()).toEqual(numbered(...expected.map((index) => ids[index] as string)));
+      const entry = await expectOneAudit('membership.move', id);
+      expect(entry.before).toEqual({ position: positionBefore });
+      expect(entry.after).toEqual({ position: positionAfter, passed: passed.map((index) => ids[index]) });
+    },
+  );
+
+  it('counts places among active members only, and renumbers them 1..n', async () => {
+    const first = await seedMember('א', 2);
+    const former = await seedMember('לשעבר', 3, { status: 'former', effectiveTo: '2026-10-01' });
+    const second = await seedMember('ב', 5);
+    const third = await seedMember('ג', 9);
+    const fourth = await seedMember('ד', 20);
+    const formerBefore = await row(former);
+
+    expect(await moveMember(db, cityA, first, 'down', 2)).toMatchObject({ ok: true, changed: true });
+
+    expect(await activeOrder()).toEqual(numbered(second, third, first, fourth));
+    expect(await row(former)).toEqual(formerBefore);
+    const entry = await expectOneAudit('membership.move', first);
+    expect(entry.after).toEqual({ position: 3, passed: [second, third] });
   });
 
   it.each([
-    ['up', 0],
-    ['down', 2],
-  ] as const)('does nothing moving %s at the end of the list', async (direction, index) => {
+    ['up', 0, 1],
+    ['down', 2, 1],
+    ['up', 0, 100],
+    ['down', 2, 5],
+  ] as const)('does nothing moving %s at the end of the list (member %i, %i steps)', async (direction, index, steps) => {
     const ids = await seedThree();
     const before = await snapshot();
-    expect(await moveMember(db, cityA, ids[index], direction)).toEqual({ ok: true, id: ids[index], changed: false });
+    expect(await moveMember(db, cityA, ids[index], direction, steps)).toEqual({
+      ok: true,
+      id: ids[index],
+      changed: false,
+    });
     expect(await snapshot()).toEqual(before);
     expect(await audits()).toEqual([]);
   });
@@ -445,6 +498,48 @@ describe('moveMember', () => {
     expect(changedCount(results)).toBe(2);
     expect(await activeOrder()).toEqual(numbered(third, first, second));
     expect(await audits()).toHaveLength(2);
+  });
+
+  it('serializes many several-step moves of one member: clamped, one audit row per real change', async () => {
+    const ids = await seedFive();
+    const last = ids[4] as string;
+
+    const results = await Promise.all(Array.from({ length: 6 }, () => moveMember(db, cityA, last, 'up', 3)));
+
+    expect(results.every((result) => result.ok)).toBe(true);
+    // From place 5: three places to 2, then the one place left to 1; the other four find it at the top.
+    expect(changedCount(results)).toBe(2);
+    expect(await activeOrder()).toEqual(numbered(last, ...ids.slice(0, 4)));
+    const moves = (await audits()).map((entry) => ({ before: entry.before, after: entry.after }));
+    expect(moves).toHaveLength(2);
+    expect(moves).toEqual(
+      expect.arrayContaining([
+        { before: { position: 5 }, after: { position: 2, passed: [ids[3], ids[2], ids[1]] } },
+        { before: { position: 2 }, after: { position: 1, passed: [ids[0]] } },
+      ]),
+    );
+  });
+
+  it('keeps order and audit consistent after several-step moves of different members at once', async () => {
+    const ids = await seedFive();
+
+    const results = await Promise.all(
+      [...ids, ...ids].map((id, i) => moveMember(db, cityA, id, i % 2 === 0 ? 'down' : 'up', (i % 3) + 1)),
+    );
+
+    expect(results.every((result) => result.ok)).toBe(true);
+    const order = await activeOrder();
+    expect(order.map((entry) => entry.sortOrder)).toEqual([1, 2, 3, 4, 5]);
+    expect(order.map((entry) => entry.id).sort()).toEqual([...ids].sort());
+    const rows = await audits();
+    expect(rows).toHaveLength(changedCount(results));
+    for (const entry of rows) {
+      const { position: from } = entry.before as { position: number };
+      const { position: to, passed } = entry.after as { position: number; passed: string[] };
+      expect(passed).toHaveLength(Math.abs(to - from));
+      expect(new Set(passed).size).toBe(passed.length);
+      expect(passed).not.toContain(entry.targetId);
+    }
   });
 
   it('leaves a consistent order after different moves at the same moment', async () => {
@@ -609,6 +704,7 @@ describe('the change and its audit row are one transaction', () => {
     ['addMember', () => addMember(db, cityA, INPUT)],
     ['updateMember', ({ active }) => updateMember(db, cityA, active, INPUT)],
     ['moveMember', ({ active }) => moveMember(db, cityA, active, 'down')],
+    ['moveMember several places', ({ active }) => moveMember(db, cityA, active, 'down', 2)],
     ['endMember', ({ active }) => endMember(db, cityA, active, TODAY, TODAY)],
     ['restoreMember', ({ former }) => restoreMember(db, cityA, former)],
   ])('%s writes nothing when the audit row cannot be written', async (_name, write) => {

@@ -13,6 +13,7 @@ type SupplierFormProps = {
   editing?: SupplierFormViewProps['editing'];
   /** Where "ביטול" goes. */
   cancelHref: string;
+  categories: SupplierFormViewProps['categories'];
 };
 
 /**
@@ -20,7 +21,7 @@ type SupplierFormProps = {
  * JavaScript too: the form posts to the action and the page re-renders with the result. What it shows for each
  * result is `SupplierFormView`.
  */
-export function SupplierForm({ initial, editing, cancelHref }: SupplierFormProps) {
+export function SupplierForm({ initial, editing, cancelHref, categories }: SupplierFormProps) {
   const [state, formAction, pending] = useActionState<VendorFormState, FormData>(saveSupplierFormAction, {
     status: 'idle',
   });
@@ -32,6 +33,7 @@ export function SupplierForm({ initial, editing, cancelHref }: SupplierFormProps
       initial={initial}
       editing={editing}
       cancelHref={cancelHref}
+      categories={categories}
     />
   );
 }

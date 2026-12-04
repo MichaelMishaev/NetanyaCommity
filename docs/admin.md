@@ -66,25 +66,21 @@ Not built:
 
 ### 4.2 Events
 
-The admin adds, edits and cancels events. Visitors read them.
+The admin adds, edits and cancels events. Visitors read them. (D-040)
 
-- **Event type:** data the admin manages, never a fixed list in code. The mock's examples: ישיבות הנהגה, ימים
-  פתוחים, בחירות לוועדים, סיומי כיתות ו׳. Each type has its own calendar (F07).
-- **Event fields:** type, title, academic year, date, start and end time, place, hosting school (optional),
-  contact person (admin only), description, status (scheduled, changed, cancelled). Times are shown in
-  Asia/Jerusalem.
-- **Citywide representative:** the mock marks each event confirmed, assigned or missing. The admin sets it.
-- **Home section:** right after the leadership: upcoming and past, filtered by type.
+- **Event fields:** title, date and start time (one control), place (free text), description, academic year, status
+  (scheduled, changed, cancelled). Times are shown in Asia/Jerusalem.
+- **No** event types, end time, hosting school, contact person or citywide representative.
+- **Home section:** right after the leadership: the next upcoming events, and a link to all of them (`/events`).
 
 ### 4.3 Meetings and protocols
 
-- **Meeting:** an event whose type requires a protocol (a setting on the type, on for ישיבות הנהגה). There is
-  no separate meetings list.
-- **Protocol:** belongs to one meeting; one protocol per meeting.
-- **"Every meeting must have a protocol":** a meeting is saved before its protocol is written, since the
-  protocol comes after the meeting. A past meeting without one is flagged "חסר פרוטוקול" to the admin.
-- **Visibility:** the admin chooses "גלוי לכולם" or "לא גלוי" when creating the protocol, and can change it
-  later. The preselected choice is "לא גלוי", so nothing is published by accident.
+- **Meeting:** every event can have a protocol (D-039). There is no separate meetings list and no type setting.
+- **Protocol:** belongs to one event; one protocol per event.
+- **"Every event must have a protocol":** an event is saved before its protocol is written, since the protocol comes
+  after it. A past event without one is flagged "חסר פרוטוקול" to the admin.
+- **Visibility:** one checkbox, "להציג לציבור", chosen when creating the protocol and changeable later. It is
+  unchecked by default, so nothing is published by accident.
 - **Not visible** means admin only. The server filters it out of lists, pages and direct links. A visitor
   who opens its address gets "not found", which does not reveal that it exists.
 - **History:** edits and visibility changes are kept as revisions. A protocol is archived, never deleted.
@@ -111,12 +107,27 @@ The admin adds, edits and cancels events. Visitors read them.
 - **If it fails** (bad file, scanned pages, GPT unavailable): the file stays saved, the page does not change, and
   the admin sees why.
 - **Storage moves to the database:** the published text leaves the repository file, with its version history.
-- **Home figures:** the four numbers, the summary "מהכיתה ועד העיר" and its tests rest on named clauses
-  (`src/content/bylaws-digest.ts`). A new version can make them wrong, so the admin confirms or edits them when
-  publishing.
+- **Home figures:** the home's four bylaws numbers rest on named clauses (`src/content/bylaws-digest.ts`). A new
+  version can make them wrong, so the admin confirms or edits them when publishing. The section "מהכיתה ועד העיר" is
+  removed from the home and is no part of the admin.
 - **Retro page:** mock in `uiux/mockups/bylaws-retro.html`, generated from the current text.
 - **Keys:** the OpenAI and Cloudflare keys live in server configuration (`.env.local`, Railway variables), never
   in the browser or Git. Only files the admin uploads for publishing are sent to OpenAI.
+
+### 4.8 File library (D-032; proposal, built after events)
+
+- **Who:** only the admin uploads, edits and archives. Nothing is deleted.
+- **Each file:** title, category (a list the admin manages), school year, a short description, and
+  "גלוי לכולם" or "לא גלוי" (preselected: לא גלוי), as with protocols.
+- **Types:** PDF; Word, Excel and PowerPoint (`.docx .xlsx .pptx` and the older `.doc .xls .ppt`); OpenDocument;
+  CSV, TXT; JPG and PNG. Not accepted: programs, HTML, SVG, archives, and Office files with macros. The server
+  checks the content, not only the name. Up to 25 MB a file.
+- **Replacing a file** keeps the earlier versions.
+- **Visitors:** a "ספרייה" page with the visible files by category, search by title, and download. A hidden file's
+  address answers "not found". Downloads go through the site, never a public storage address.
+- **Storage:** Cloudflare R2. Until the keys exist, files stay on the local machine for development; in production
+  an upload without R2 is refused, since Railway's disk does not keep files.
+- **Care:** the library is public. No student details, personal contacts or financial documents in visible files.
 
 ### 4.7 Screens
 

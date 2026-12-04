@@ -6,6 +6,7 @@ import { getDb } from '@/db/client';
 import { todayInIsrael } from '@/lib/datetime';
 import type { MemberInput, SchoolErrors, SchoolResult } from '../../contracts';
 import { resolveMunicipality } from '../../municipality';
+import { flashSaved } from '../../saved-flash';
 import { requireAdmin } from '../guard';
 import { addChair, addSchool, endChair, renameSchool, replaceChair, setSchoolArchived, updateChair } from './service';
 
@@ -46,9 +47,10 @@ async function scope() {
 }
 
 /** On success, to `target` once the home shows the change; a school or term no longer there is not found. */
-function done(result: SchoolResult, target: string): never {
+async function done(result: SchoolResult, target: string): Promise<never> {
   if (!result.ok) notFound();
   revalidatePath('/');
+  await flashSaved();
   redirect(target);
 }
 
@@ -85,7 +87,7 @@ export async function archiveSchoolAction(formData: FormData): Promise<void> {
   const archived = text(formData, 'archived');
   if (archived !== 'true' && archived !== 'false') return;
   const { db, municipalityId } = await scope();
-  done(await setSchoolArchived(db, municipalityId, text(formData, 'schoolId'), archived === 'true'), LIST);
+  await done(await setSchoolArchived(db, municipalityId, text(formData, 'schoolId'), archived === 'true'), LIST);
 }
 
 export async function addChairAction(_prev: ChairFormState, formData: FormData): Promise<ChairFormState> {

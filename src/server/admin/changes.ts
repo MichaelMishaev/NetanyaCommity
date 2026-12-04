@@ -8,7 +8,7 @@ import { academicYear, auditLog, membership, person } from '@/db/schema';
  */
 
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
-export type AuditValues = Record<string, string | number | null>;
+export type AuditValues = Record<string, string | number | boolean | null | string[]>;
 
 /** Held until the transaction ends: changes in one municipality run one at a time. */
 export async function lockMunicipality(tx: Tx, municipalityId: string): Promise<void> {
@@ -20,7 +20,7 @@ export async function writeAudit(
   entry: {
     municipalityId: string;
     action: string;
-    targetType: 'membership' | 'school' | 'supplier';
+    targetType: 'membership' | 'school' | 'event' | 'event_type' | 'file_category' | 'library_item' | 'protocol' | 'supplier';
     targetId: string;
     before: AuditValues | null;
     after: AuditValues;
@@ -29,9 +29,12 @@ export async function writeAudit(
   await tx.insert(auditLog).values({ actor: 'admin', ...entry });
 }
 
-export async function currentYear(db: Db | Tx, municipalityId: string): Promise<{ id: string; startsOn: string } | null> {
+export async function currentYear(
+  db: Db | Tx,
+  municipalityId: string,
+): Promise<{ id: string; startsOn: string; endsOn: string } | null> {
   const [found] = await db
-    .select({ id: academicYear.id, startsOn: academicYear.startsOn })
+    .select({ id: academicYear.id, startsOn: academicYear.startsOn, endsOn: academicYear.endsOn })
     .from(academicYear)
     .where(and(eq(academicYear.municipalityId, municipalityId), eq(academicYear.isCurrent, true)));
   return found ?? null;

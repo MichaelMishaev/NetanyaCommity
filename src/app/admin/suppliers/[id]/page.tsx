@@ -10,6 +10,7 @@ import { suppliers as t } from '@/locales/he/suppliers';
 import { requireAdmin } from '@/server/admin/guard';
 import { getAdminSupplier, sameSnapshot } from '@/server/admin/suppliers/moderation';
 import { resolveMunicipality } from '@/server/municipality';
+import { listAllCategories } from '@/server/suppliers/categories';
 
 export const metadata: Metadata = { title: t.history.title, robots: { index: false, follow: false } };
 
@@ -32,6 +33,9 @@ export default async function AdminSupplierPage({ params, searchParams }: Props)
   const vendor = await getAdminSupplier(db, municipalityId, id);
   if (!vendor) notFound();
 
+  const categoryNames = Object.fromEntries(
+    (await listAllCategories(db, municipalityId)).map((type) => [type.id, type.name]),
+  );
   const { current, revisions, hidden } = vendor;
   const { moderation } = (await searchParams) ?? {};
   const outcome = typeof moderation === 'string' && Object.hasOwn(outcomes, moderation)
@@ -58,6 +62,7 @@ export default async function AdminSupplierPage({ params, searchParams }: Props)
         <Card>
           <SupplierHistory
             revisions={revisions}
+            categoryNames={categoryNames}
             controls={(entry) => {
               const { revision } = entry;
               if (hidden.includes(revision)) {

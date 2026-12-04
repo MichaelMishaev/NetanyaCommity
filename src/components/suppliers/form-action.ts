@@ -1,9 +1,10 @@
 'use server';
 
-import { saveSupplierAction } from '@/server/suppliers/actions';
+import { saveSupplierAction, type SupplierFormState } from '@/server/suppliers/actions';
 import { createSupplierRevisionProof, verifySupplierRevisionProof } from '@/server/suppliers/revision-proof';
 import { mergeConflictState, type VendorFormState } from './conflict-merge';
 import { loadRevisionFields } from './data';
+import { applyPick } from './read-form';
 
 function text(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -17,7 +18,9 @@ function text(formData: FormData, name: string): string {
  * the page again), so nothing depends on state kept in the browser. Redirects and not-found pass through.
  */
 export async function saveSupplierFormAction(prev: VendorFormState, formData: FormData): Promise<VendorFormState> {
-  const state = await saveSupplierAction(prev, formData);
+  // Picking a type from the question saves nothing and does not count against the write limit.
+  const picked = applyPick(formData);
+  const state: SupplierFormState = picked ? { status: 'picking', ...picked } : await saveSupplierAction(prev, formData);
   const id = text(formData, 'id');
   const version = text(formData, 'version');
   const proof = text(formData, 'revisionProof');

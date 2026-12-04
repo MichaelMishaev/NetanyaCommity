@@ -25,8 +25,12 @@ export const e2eSeedData: SeedData = {
   academicYear: { label: 'תשפ״ז', startsOn: '2026-09-01', endsOn: '2027-08-31' },
   citywideCommittee: { name: COMMITTEE_NAME, members: MEMBERS.map((member) => ({ ...member })) },
   suppliers: [
-    { name: FULL_VENDOR.name, address: FULL_VENDOR.address, phone: FULL_VENDOR.phone },
-    { name: LONG_VENDOR_NAME, address: null, phone: null },
+    { name: FULL_VENDOR.name, address: FULL_VENDOR.address, phone: FULL_VENDOR.phone, note: null },
+    { name: LONG_VENDOR_NAME, address: null, phone: null, note: null },
+  ],
+  categories: [
+    { name: 'סוג בדיקה ראשון', icon: 'building', hue: 'sky' },
+    { name: 'סוג בדיקה שני', icon: 'camera', hue: 'coral' },
   ],
   importEditorName: 'ייבוא בדיקה',
 };

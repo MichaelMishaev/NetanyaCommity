@@ -13,12 +13,15 @@ import {
   type FieldErrorCode,
   type FieldErrors,
   type SupplierField,
+  type SupplierCategory,
   type SupplierInput,
 } from '@/server/contracts';
-import { fieldsDifferingFromCurrent, type VendorFormState } from './conflict-merge';
+import { fieldsDifferingFromCurrent, type ConflictField, type VendorFormState } from './conflict-merge';
+import { NewTypeConfirm } from './NewTypeConfirm';
+import { TypePicker } from './TypePicker';
 
-type FormField = keyof SupplierInput;
-const FIELD_ORDER: readonly FormField[] = ['name', 'address', 'phone', 'editorName'];
+type FormField = 'name' | 'address' | 'phone' | 'note' | 'editorName';
+const FIELD_ORDER = ['name', 'address', 'phone', 'note', 'categories', 'newCategory', 'editorName'] as const;
 
 export type SupplierFormViewProps = {
   /** The last save's result (`idle` before the first). */
@@ -32,16 +35,23 @@ export type SupplierFormViewProps = {
   editing?: { id: string; version: number; revisionProof?: string } | undefined;
   /** Where "ביטול" goes. */
   cancelHref: string;
+  /** The types the visitor can tick. */
+  categories?: SupplierCategory[] | undefined;
 };
+
+function typeError(code: FieldErrorCode): string {
+  if (code === 'required') return t.types.required;
+  return code === 'too_many' ? t.types.tooMany : t.types.unknown;
+}
 
 function errorMessage(field: FormField, code: FieldErrorCode): string {
   switch (code) {
-    case 'required':
-      return t.form.errors.required;
     case 'too_long':
       return t.form.errors.tooLong(SUPPLIER_LIMITS[field]);
     case 'invalid_phone':
       return t.form.errors.invalidPhone;
+    default:
+      return t.form.errors.required;
   }
 }
 
@@ -72,7 +82,9 @@ const PHONE_HINT = (
 
 /** The stored value shown under a field that differs from it; a missing one in words, a phone left-to-right. */
 function StoredValue({ field, value }: { field: SupplierField; value: string | null }) {
-  if (value === null) return field === 'phone' ? t.list.noPhone : t.list.noAddress;
+  if (value === null) {
+    return field === 'phone' ? t.list.noPhone : field === 'address' ? t.list.noAddress : t.form.noValue;
+  }
   return field === 'phone' ? <bdi dir="ltr">{value}</bdi> : <bdi>{value}</bdi>;
 }
 
@@ -83,7 +95,9 @@ function StoredValue({ field, value }: { field: SupplierField; value: string | n
  * true), and each field whose value differs from the stored one is marked with an icon and the stored value in
  * words, linked to the field, never by colour alone.
  */
-export function SupplierFormView({ state, pending, action, initial, editing, cancelHref }: SupplierFormViewProps) {
+export function SupplierFormView({
+  state, pending, action, initial, editing, cancelHref, categories = [],
+}: SupplierFormViewProps) {
   const formRef = useRef<HTMLFormElement>(null);
 
   const values = state.status === 'idle' ? initial : state.values;
@@ -94,12 +108,16 @@ export function SupplierFormView({ state, pending, action, initial, editing, can
   const stateVersion = state.status === 'idle' || state.status === 'conflict' ? null : state.version;
   const version = conflict ? conflict.current.version : (stateVersion ?? editing?.version);
   const proof = state.revisionProof ?? (version === editing?.version ? editing?.revisionProof : undefined);
-  const differing: readonly SupplierField[] = conflict ? fieldsDifferingFromCurrent(conflict.values, conflict.current) : [];
+  const differing: readonly ConflictField[] = conflict ? fieldsDifferingFromCurrent(conflict.values, conflict.current) : [];
+  const storedTypes = conflict
+    ? categories.filter((category) => conflict.current.categoryIds.includes(category.id)).map((c) => c.name).join(', ')
+    : '';
 
   useEffect(() => {
     if (state.status !== 'invalid' && state.status !== 'duplicate') return;
     const first = state.status === 'duplicate' ? 'name' : FIELD_ORDER.find((field) => state.errors[field] !== undefined);
-    if (first) formRef.current?.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus();
+    const name = first === 'categories' ? 'categoryIds' : first;
+    if (name) formRef.current?.querySelector<HTMLInputElement>(`[name="${name}"]`)?.focus();
   }, [state]);
 
   const conflictNote = (field: SupplierField): ReactNode =>
@@ -195,6 +213,36 @@ export function SupplierFormView({ state, pending, action, initial, editing, can
           dir="ltr"
         />
         <TextField
+          name="note"
+          label={t.form.labels.note}
+          defaultValue={values.note}
+          error={errors.note ? errorMessage('note', errors.note) : null}
+          conflictNote={conflictNote('note')}
+          hint={t.form.noteHint}
+          maxLength={SUPPLIER_LIMITS.note}
+          autoComplete="off"
+        />
+        <TypePicker
+          categories={categories}
+          selected={values.categoryIds}
+          newName={values.newCategory}
+          error={errors.categories ? typeError(errors.categories) : null}
+          newNameError={
+            errors.newCategory === 'too_long'
+              ? t.form.errors.tooLong(SUPPLIER_LIMITS.category)
+              : errors.newCategory
+                ? t.types.unknown
+                : null
+          }
+          conflictNote={
+            conflict && differing.includes('categories') ? (
+              <>
+                {t.form.conflictField} {storedTypes || t.form.noValue}
+              </>
+            ) : null
+          }
+        />
+        <TextField
           name="editorName"
           label={t.form.labels.editorName}
           defaultValue={values.editorName}
@@ -223,6 +271,7 @@ export function SupplierFormView({ state, pending, action, initial, editing, can
           </LinkButton>
         </div>
       </div>
+      {state.status === 'confirm_category' && <NewTypeConfirm name={state.name} categories={categories} />}
     </form>
   );
 }

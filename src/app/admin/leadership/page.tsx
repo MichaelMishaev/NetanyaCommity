@@ -1,50 +1,21 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { day } from '@/components/admin/day';
 import { MemberForm } from '@/components/admin/MemberForm';
+import { MemberOrder, Person } from '@/components/admin/MemberOrder';
 import { Button, buttonVariants } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
 import { PageShell } from '@/components/common/PageShell';
 import { Section } from '@/components/common/Section';
 import { getDb } from '@/db/client';
 import { admin } from '@/locales/he/admin';
-import type { AdminMember } from '@/server/contracts';
 import { requireAdmin } from '@/server/admin/guard';
-import { moveMemberAction, restoreMemberAction } from '@/server/admin/leadership/actions';
+import { restoreMemberAction } from '@/server/admin/leadership/actions';
 import { getAdminLeadership } from '@/server/admin/leadership/service';
 import { resolveMunicipality } from '@/server/municipality';
 
 const t = admin.leadership;
 
 export const metadata: Metadata = { title: t.metaTitle, robots: { index: false, follow: false } };
-
-const SQUARE = `${buttonVariants({ variant: 'gray' })} size-11 px-0 disabled:opacity-40`;
-
-function MoveButton({ member, direction, disabled }: { member: AdminMember; direction: 'up' | 'down'; disabled: boolean }) {
-  return (
-    <form action={moveMemberAction}>
-      <input type="hidden" name="membershipId" value={member.id} />
-      <input type="hidden" name="direction" value={direction} />
-      <button
-        type="submit"
-        disabled={disabled}
-        aria-label={direction === 'up' ? t.moveUp(member.fullName) : t.moveDown(member.fullName)}
-        className={SQUARE}
-      >
-        <span aria-hidden="true">{direction === 'up' ? '↑' : '↓'}</span>
-      </button>
-    </form>
-  );
-}
-
-function Person({ member, detail }: { member: AdminMember; detail: string }) {
-  return (
-    <p className="min-w-0 flex-1 basis-40 wrap-break-word">
-      <span className="block text-body font-semibold">{member.fullName}</span>
-      <span className="block text-subhead text-label-3">{detail}</span>
-    </p>
-  );
-}
 
 /** The admin's list of the current citywide leadership: order, edit, add, and former members. */
 export default async function AdminLeadershipPage() {
@@ -63,26 +34,7 @@ export default async function AdminLeadershipPage() {
           </Card>
         ) : (
           <>
-            <Card>
-              {leadership.active.length === 0 ? (
-                <p className="p-4">{t.empty}</p>
-              ) : (
-                <ol className="list-none divide-y divide-separator">
-                  {leadership.active.map((member, index) => (
-                    <li key={member.id} className="flex flex-wrap items-center gap-2 px-4 py-3">
-                      <Person member={member} detail={member.positionTitle} />
-                      <div className="ms-auto flex gap-2">
-                        <MoveButton member={member} direction="up" disabled={index === 0} />
-                        <MoveButton member={member} direction="down" disabled={index === leadership.active.length - 1} />
-                        <Link href={`/admin/leadership/${member.id}`} aria-label={t.edit(member.fullName)} className={SQUARE}>
-                          <span aria-hidden="true">✎</span>
-                        </Link>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </Card>
+            <MemberOrder members={leadership.active} />
 
             <Section id="add-member" title={t.addTitle}>
               <Card className="p-4">

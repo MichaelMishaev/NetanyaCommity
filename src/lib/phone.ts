@@ -42,3 +42,9 @@ export function telHref(phone: string): string {
   const digits = phone.replace(/-/g, '');
   return `tel:${encodeURIComponent(digits).replace(/\*/g, '%2A')}`;
 }
+
+/** A WhatsApp chat link for a mobile (05X) number; null for any other number. */
+export function whatsappHref(phone: string | null): string | null {
+  if (phone === null || !/^05\d-\d{7}$/.test(phone)) return null;
+  return `https://wa.me/972${phone.slice(1).replace('-', '')}`;
+}

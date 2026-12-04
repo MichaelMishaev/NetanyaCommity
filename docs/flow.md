@@ -56,8 +56,8 @@ not yet committed. Earlier rows were committed on branch `docs/home-design` unle
 | Leadership section (citywide committee) | Built (first slice), real data from the database | `src/components/home/`, seed `src/db/seed/data.ts` (D-015) |
 | Step 1: schools and representatives, animated | Not started; shown as a row of the "בקרוב באתר" card (D-018) | `uiux/mockups/design-c-ios27.html` |
 | Step 2: events section | Not built; a row of the "בקרוב באתר" card (D-018) | `uiux/mockups/page-layers.html` |
-| Step 3: municipal committee bylaws | Built 2026-12-03 (D-020): copied from beeri.online, shown on the home (`#bylaws`) and in full on `/bylaws`; with it, the summary section "מהכיתה ועד העיר" | `src/content/bylaws.ts`, `src/components/home/BylawsView.tsx`, `src/app/bylaws/` |
-| Step 4: vendors button | Built: button plus an open vendors list with history (D-016) | `src/app/suppliers/`, `src/server/suppliers/` |
+| Step 3: municipal committee bylaws | Built 2026-12-03 (D-020): copied from beeri.online, shown on the home (`#bylaws`) and in full on `/bylaws`; with it, the summary section "מהכיתה ועד העיר", hidden from the home since D-034 | `src/content/bylaws.ts`, `src/components/home/BylawsView.tsx`, `src/app/bylaws/` |
+| Step 4: vendors button | Built: button plus an open vendors list with history (D-016), grouped by type with a note per vendor (D-042) | `src/app/suppliers/`, `src/server/suppliers/` |
 
 ## 4. To do, with when
 

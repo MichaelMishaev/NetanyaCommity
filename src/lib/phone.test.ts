@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeIsraeliPhone, telHref } from './phone';
+import { whatsappHref, normalizeIsraeliPhone, telHref } from './phone';
 
 describe('normalizeIsraeliPhone', () => {
   it.each([
@@ -58,5 +58,14 @@ describe('telHref', () => {
     ['*6050', 'tel:%2A6050'],
   ])('builds the tel link for %j', (phone, expected) => {
     expect(telHref(phone)).toBe(expected);
+  });
+});
+
+describe('whatsappHref', () => {
+  it('links mobile numbers only', () => {
+    expect(whatsappHref('052-1234567')).toBe('https://wa.me/972521234567');
+    for (const phone of ['09-8308811', '*1234', '1-700-123-456', '077-1234567', null]) {
+      expect(whatsappHref(phone)).toBeNull();
+    }
   });
 });

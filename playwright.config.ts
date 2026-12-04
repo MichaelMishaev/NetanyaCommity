@@ -25,6 +25,8 @@ export default defineConfig({
       DATABASE_URL: e2eDatabaseUrl,
       MUNICIPALITY_SLUG: process.env.MUNICIPALITY_SLUG ?? env.MUNICIPALITY_SLUG ?? 'netanya',
       RATE_LIMIT_MAX_WRITES: '1000',
+      // Uploads of the browser tests, apart from any real ones. Git ignores .data/.
+      FILE_STORAGE_DIR: '.data/e2e-uploads',
       // Test-only: the hash of tests/e2e/admin.spec.ts's synthetic password, and a secret used nowhere else.
       ADMIN_PASSWORD_HASH: 'scrypt:tETC3giIK8ED_BBYQw9LHQ:OKUfobuasJ7XXa-lb5uKr0M4ruX4ZlpxS_wbnzOZskU3Z2yWXHNWBQDdll1nfx5hUE8LIc7uu4KiAVFqnXixlQ',
       ADMIN_SESSION_SECRET: 'e2e-only-session-secret-used-nowhere-else',

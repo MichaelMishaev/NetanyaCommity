@@ -13,7 +13,7 @@ describe('ComingSoon ("בקרוב באתר", D-018)', () => {
     const rows = within(section).getAllByRole('listitem');
     expect(rows.map((row) => row.textContent)).toEqual([
       'בתי ספר ונציגיםיופיעו כאן אחרי הבחירות',
-      'אירועיםלוחות האירועים לפי סוג יופיעו כאן',
+      'אירועיםאירועים קרובים יופיעו כאן',
       'רכישות קבוצתיותרכישות משותפות יופיעו כאן כשייפתחו',
     ]);
   });

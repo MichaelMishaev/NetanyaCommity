@@ -4,10 +4,12 @@ import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { notFound, redirect, unstable_rethrow } from 'next/navigation';
 import { getDb } from '@/db/client';
+import { inputOf } from '@/components/suppliers/form-values';
+import { readSupplierForm } from '@/components/suppliers/read-form';
 import type { FieldErrors, Supplier, SupplierInput } from '../contracts';
 import { resolveMunicipality } from '../municipality';
 import { clientKey } from '../rate-limit';
-import { logSaveFailure, saveSupplier, type SaveOutcome, type SupplierForm } from './save';
+import { logSaveFailure, saveSupplier, type SaveOutcome } from './save';
 
 export type SupplierFormState =
   | { status: 'idle' }
@@ -15,13 +17,11 @@ export type SupplierFormState =
   | { status: 'duplicate'; existingId: string | null; values: SupplierInput; version: number | null }
   | { status: 'conflict'; current: Supplier; values: SupplierInput }
   | { status: 'rate_limited'; values: SupplierInput; version: number | null }
+  /** A new type needs the visitor's word that it does not exist yet. */
+  | { status: 'confirm_category'; name: string; values: SupplierInput; version: number | null }
+  /** Back from that question with an existing type, or none: nothing was saved. */
+  | { status: 'picking'; values: SupplierInput; version: number | null }
   | { status: 'failed'; values: SupplierInput; version: number | null };
-
-/** A form value as text; a missing field or a file is empty text (validation then says what is wrong). */
-function text(formData: FormData, name: string): string {
-  const value = formData.get(name);
-  return typeof value === 'string' ? value : '';
-}
 
 /**
  * Creates (no `id` in the form) or updates a vendor. Open to everyone (D-016). The save itself (honeypot, rate
@@ -29,15 +29,7 @@ function text(formData: FormData, name: string): string {
  * state. `redirect()` and `notFound()` throw by design, so they are never inside a try.
  */
 export async function saveSupplierAction(_prev: SupplierFormState, formData: FormData): Promise<SupplierFormState> {
-  const form: SupplierForm = {
-    id: text(formData, 'id'),
-    version: text(formData, 'version'),
-    name: text(formData, 'name'),
-    address: text(formData, 'address'),
-    phone: text(formData, 'phone'),
-    editorName: text(formData, 'editorName'),
-    website: text(formData, 'website'),
-  };
+  const form = readSupplierForm(formData);
   const key = clientKey(await headers());
 
   let outcome: SaveOutcome;
@@ -51,7 +43,7 @@ export async function saveSupplierAction(_prev: SupplierFormState, formData: For
     logSaveFailure(error);
     return {
       status: 'failed',
-      values: { name: form.name, address: form.address, phone: form.phone, editorName: form.editorName },
+      values: inputOf(form),
       version: form.id !== '' && Number.isInteger(Number(form.version)) ? Number(form.version) : null,
     };
   }

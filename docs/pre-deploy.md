@@ -1,5 +1,9 @@
 # Before the first Railway deploy
 
+> **Vendor types (D-042):** migrations 0006 and 0007 add the types and Netanya's nine. The 20 vendors from the
+> spreadsheet are imported into local databases only; putting them in production needs the owner's approval.
+> The migration journal also lists 0003–0005, so these changes ship together with the work that added those.
+
 Written 2026-12-02 from the first slice's final review and UI/UX critique. Each item blocks the **first
 public deploy**. Record evidence when checking an item.
 
@@ -78,6 +82,11 @@ Railway proxy-header and physical iPhone checks after launch. Both checks remain
   `f3900b52c5bb836067c66aadc57271d79f0e079a`.
 - Live HTTPS verification loaded the Hebrew RTL home with six leaders, the list with six vendors,
   bylaws and vendor details. Signed-out access to vendor history led to the admin sign-in page.
+- Follow-up deployment `4b6429f7-6a99-441b-b152-64d085c7876b` succeeded at revision
+  `de8b442d613eafc08fbbe0e94aba8f87063e5008` after 968 local tests and independent review. Railway ran
+  migrations only. A runtime check confirmed Node 24.22.2, the edge trust flag, and both admin settings.
+  The HTTPS smoke check repeated successfully. Keychain password retrieval for the automated live
+  sign-in was unavailable, so signed-in production verification remains open.
 
 ## Owner decisions still open
 

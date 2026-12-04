@@ -106,8 +106,10 @@ test.describe('the signed-in admin edits the leadership', () => {
 
   test('/admin links to the list, which shows the members in order', async ({ page }) => {
     await signIn(page);
-    await expect(page.getByText('מסכי העריכה יתווספו כאן.')).toBeVisible();
-    await page.getByRole('link', { name: TITLE, exact: true }).click();
+    await expect(page.getByText('מה תרצו לעדכן?')).toBeVisible();
+    const entry = page.getByRole('link', { name: TITLE, exact: true });
+    await expect(entry).toHaveAccessibleDescription('חברי ההנהגה, התפקידים והסדר');
+    await entry.click();
     await expect(page).toHaveURL(LIST_URL);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(TITLE);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);

@@ -11,6 +11,8 @@ export const bylaws = {
   chaptersNav: 'פרקי התקנון',
   /** The retro page (D-029): the cover's stamp, the contents heading, a chapter's number and the way back up. */
   stamp: 'העתק לקריאה',
+  /** The small round stamp at the foot of each chapter's sheet, above the chapter's number. */
+  sheetStamp: 'העתק',
   tocTitle: 'תוכן העניינים',
   chapterNumber: (n: number) => `פרק ${n}`,
   backToToc: 'חזרה לתוכן העניינים',

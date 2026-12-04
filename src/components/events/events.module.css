@@ -1,0 +1,51 @@
+/*
+ * The events' motion (design.md §6, as the home's D-019): as a row scrolls into view its date tile opens like a
+ * calendar leaf, and the ring of the next event closes in around its tile. Scroll drives both, so nothing
+ * moves on its own. Only `transform`, `scale` and `opacity` move; the keyframes name the hidden state alone, so
+ * with reduced motion, in print, without scroll timelines or without JavaScript everything is simply there.
+ * Layout, colour and type are Tailwind classes in the components.
+ */
+
+.leaf {
+  transform-origin: top;
+}
+
+/* The next event's ring, in the yellow of the logo; it holds no text. */
+.next::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--color-sun, #fdd30a);
+  border-radius: calc(var(--radius-tile, 14px) + 4px);
+  pointer-events: none;
+}
+
+@keyframes leaf-open {
+  from {
+    opacity: 0;
+    transform: perspective(240px) rotateX(-85deg);
+  }
+}
+
+@keyframes ring-close {
+  from {
+    opacity: 0;
+    scale: 1.25;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .leaf {
+      animation: leaf-open linear both;
+      animation-timeline: view(0px);
+      animation-range: cover 70px cover 180px;
+    }
+
+    .next::after {
+      animation: ring-close linear both;
+      animation-timeline: view(0px);
+      animation-range: cover 110px cover 220px;
+    }
+  }
+}

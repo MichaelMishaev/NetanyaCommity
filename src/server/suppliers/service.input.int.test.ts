@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { SupplierInput } from '@/server/contracts';
+import { insertCategory } from '@/test/categories';
 import { getTestDb, resetDb } from '@/test/db';
 import { createSupplier, getSupplier, listSupplierRevisions, listSuppliers, updateSupplier } from './service';
 
@@ -9,9 +10,11 @@ import { createSupplier, getSupplier, listSupplierRevisions, listSuppliers, upda
 const db = getTestDb();
 
 const city = '30000000-0000-4000-8000-000000000001';
+const type = '30000000-0000-4000-8000-0000000000a1';
 
 function input(overrides: Partial<SupplierInput> = {}): SupplierInput {
-  return { name: 'היכל התרבות נתניה', address: 'רזיאל 4', phone: '09-8308811', editorName: '', ...overrides };
+  return { name: 'היכל התרבות נתניה', address: 'רזיאל 4', phone: '09-8308811', editorName: '',
+    note: '', categoryIds: [type], newCategory: '', confirmedNewCategory: '', ...overrides };
 }
 
 async function createOk(values: SupplierInput): Promise<string> {
@@ -23,6 +26,7 @@ async function createOk(values: SupplierInput): Promise<string> {
 beforeEach(async () => {
   await resetDb(db);
   await db.execute(sql`INSERT INTO municipality (id, slug, name) VALUES (${city}::uuid, 'input-city', 'עיר בדיקה')`);
+  await insertCategory(db, { id: type, municipalityId: city, name: 'סוג בדיקה' });
 });
 
 describe('invisible characters in supplier names', () => {

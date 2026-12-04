@@ -154,21 +154,24 @@ export async function updateMember(
   });
 }
 
+/** Moves an active member up to `steps` places in one change; the list's ends stop it. */
 export async function moveMember(
   db: Db,
   municipalityId: string,
   membershipId: string,
   direction: 'up' | 'down',
+  steps = 1,
 ): Promise<MemberResult> {
   return change(db, municipalityId, async (tx, committeeId, rows) => {
     const order = rows.filter((row) => row.status === 'active').map((row) => row.id);
     const from = order.indexOf(membershipId);
     if (from < 0) return NOT_FOUND;
-    const to = direction === 'up' ? from - 1 : from + 1;
-    const other = order[to];
-    if (other === undefined) return { ok: true, id: membershipId, changed: false };
-    order[to] = membershipId;
-    order[from] = other;
+    const to = direction === 'up' ? Math.max(0, from - steps) : Math.min(order.length - 1, from + steps);
+    if (to === from) return { ok: true, id: membershipId, changed: false };
+    // In the order they are passed: the nearest first.
+    const passed = direction === 'up' ? order.slice(to, from).reverse() : order.slice(from + 1, to + 1);
+    order.splice(from, 1);
+    order.splice(to, 0, membershipId);
 
     // One statement renumbers every active member 1..n.
     const places = sql.join(
@@ -179,7 +182,7 @@ export async function moveMember(
       .update(membership)
       .set({ sortOrder: sql`CASE ${membership.id} ${places} ELSE ${membership.sortOrder} END` })
       .where(and(eq(membership.committeeId, committeeId), eq(membership.status, 'active')));
-    await audit(tx, municipalityId, 'move', membershipId, { position: from + 1 }, { position: to + 1, swappedWith: other });
+    await audit(tx, municipalityId, 'move', membershipId, { position: from + 1 }, { position: to + 1, passed });
     return { ok: true, id: membershipId, changed: true };
   });
 }

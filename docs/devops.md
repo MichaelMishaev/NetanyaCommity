@@ -2,9 +2,9 @@
 
 Adapted from `~/Desktop/devRules/devOps.md` (2026-12-01, re-synced 2026-12-02). For this project,
 `~/Desktop/devRules` is the source of truth (D-011), **except the branch model**: the owner set one branch,
-`main` (D-013, 2026-12-02), which replaces the `develop` → `main` model of devRules and of the global `devops`
-skill. Agents still use the skill for its no-loss checks; where it talks about `develop`, QA promotion,
-feature branches or worktrees, this file wins.
+`main` (D-013, 2026-12-02), which replaces the branch and environment model of devRules and of the global
+`devops` skill. Agents still use the skill for its no-loss checks; where it describes any other branch,
+environment, promotion step or worktree, this file wins.
 
 ## Project facts
 
@@ -16,7 +16,6 @@ feature branches or worktrees, this file wins.
 | Branches | `main` only, locally and on GitHub (D-013) |
 | Hosting platform | Railway ([decision D-001](decision.md)); not connected yet |
 | Production service and site | TBD. When connected, it deploys from `main`. First deploy: work through [`pre-deploy.md`](pre-deploy.md) |
-| QA environment | None. Verification happens locally before a push |
 | Smoke check | TBD |
 | Watch patterns | TBD |
 | Pre-push gate | Critical changes, see "Pre-push gate"; tooling not installed |
@@ -30,7 +29,8 @@ feature branches or worktrees, this file wins.
 |---|---|---|
 | `main` | Production, once Railway is connected | The owner says "push" (or "ship it", "deploy"). |
 
-- There is no `develop`, no QA branch and no feature branch. Every commit goes on `main`.
+- `main` is the only branch and production is the only deployed environment. Every commit goes on `main`,
+  and it is verified locally before a push.
 - **Once Railway deploys from `main`, every push is a production deploy.** "Push" from the owner is then
   the production approval that PRD §7.7 requires. Never push without it.
 

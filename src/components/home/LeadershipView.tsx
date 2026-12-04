@@ -2,10 +2,9 @@ import { Avatar } from '@/components/common/Avatar';
 import { Card } from '@/components/common/Card';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
+import { List, ListRow } from '@/components/common/ListRow';
 import { Section } from '@/components/common/Section';
-import { cn } from '@/lib/utils';
 import { home } from '@/locales/he/home';
-import type { LeadershipMember } from '@/server/contracts';
 import type { LeadershipState } from './home-state';
 
 export const LEADERSHIP_ID = 'leadership';
@@ -18,47 +17,12 @@ type LeadershipViewProps = {
 };
 
 /**
- * The first member in the admin's order, across the whole card on a soft band of the action colour: the crest
- * monogram (white on the action colour inside the logo's yellow ring), the name as a headline and the position in
- * its ink. A list item like the rest, so the list still reads in order.
- */
-function LeadRow({ member }: { member: LeadershipMember }) {
-  return (
-    <li className="col-span-2 flex items-center gap-3.5 bg-linear-to-b from-tint-soft to-card px-4 pt-4 pb-3.5">
-      <Avatar name={member.fullName} size="lg" tone="solid" />
-      <span className="min-w-0 flex-1">
-        <span className="block text-headline font-bold text-balance">{member.fullName}</span>
-        <span className="block text-subhead font-semibold text-tint-ink text-balance">{member.positionTitle}</span>
-      </span>
-    </li>
-  );
-}
-
-/**
- * Every other member as a tile, two to a row: the name, then the position. No monogram, so the name has the
- * tile's whole width; a long name or position wraps onto a second line and is never cut. Hairlines above each
- * tile and between the two columns. When the count leaves the last tile alone, it takes the whole row.
- */
-function MemberTile({ member }: { member: LeadershipMember }) {
-  return (
-    <li
-      className={cn(
-        'min-w-0 border-t-[0.5px] border-separator px-4 py-3',
-        // The first column's tiles (the lead is child 1, so they are the even children) draw the line between columns.
-        'even:not-last:border-e-[0.5px]',
-        'last:even:col-span-2',
-      )}
-    >
-      <span className="block text-body font-semibold text-balance wrap-break-word">{member.fullName}</span>
-      <span className="block text-subhead leading-[1.35] text-label-3 text-balance">{member.positionTitle}</span>
-    </li>
-  );
-}
-
-/**
- * The citywide leadership (D-019): the first member as the lead row, then the others as tiles two to a row, so
- * the section stays short while every full name shows. Rows are not links (there is no person page). Contact
- * details are never shown here (design.md §9). The count beside the title is not part of the heading's name.
+ * The citywide leadership (D-019, D-033, D-036), built from the shared list: the first member in the admin's order as
+ * the featured row (a 44px crest monogram, white on the action colour inside the logo's yellow ring, on a soft band of
+ * the action colour), then the others as compact tiles two to a row, each with a 32px monogram in the logo's colours
+ * in turn. The section stays short while every full name shows; a long name wraps and is never cut. When the count
+ * leaves the last tile alone, it takes the whole row. Rows are not links (there is no person page). Contact details
+ * are never shown here (design.md §9). The count beside the title is not part of the heading's name.
  */
 export function LeadershipView({ state, onRetry }: LeadershipViewProps) {
   switch (state.kind) {
@@ -67,13 +31,29 @@ export function LeadershipView({ state, onRetry }: LeadershipViewProps) {
       const [lead, ...rest] = members;
       return (
         <Section id={LEADERSHIP_ID} title={committeeName} count={members.length}>
-          <Card className="enter rise-rows [--enter-i:5]">
-            <ul className="grid list-none grid-cols-2 overflow-hidden rounded-card">
-              {lead && <LeadRow member={lead} />}
-              {rest.map((member) => (
-                <MemberTile key={member.id} member={member} />
+          {/* No scroll-driven row rise here (D-033): near the screen's bottom edge it leaves a member half-faded, and every
+              name in this section must be readable at all times. The card's one-time entrance stays. */}
+          <Card className="enter [--enter-i:5]">
+            <List columns={2}>
+              {lead && (
+                <ListRow
+                  featured
+                  leading={<Avatar name={lead.fullName} size="ml" tone="solid" />}
+                  title={lead.fullName}
+                  detail={lead.positionTitle}
+                />
+              )}
+              {rest.map((member, index) => (
+                <ListRow
+                  key={member.id}
+                  size="compact"
+                  span={rest.length % 2 === 1 && index === rest.length - 1 ? 'full' : 'cell'}
+                  leading={<Avatar name={member.fullName} size="sm" hue={index} />}
+                  title={member.fullName}
+                  detail={member.positionTitle}
+                />
               ))}
-            </ul>
+            </List>
           </Card>
         </Section>
       );

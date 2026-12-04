@@ -1,8 +1,16 @@
 import { normalizeIsraeliPhone } from '@/lib/phone';
-import type { SupplierField, SupplierFields, SupplierInput } from '@/server/contracts';
+import type { SupplierDetails, SupplierField, SupplierInput } from '@/server/contracts';
 import type { SupplierFormState } from '@/server/suppliers/actions';
 
-const FIELDS: readonly SupplierField[] = ['name', 'address', 'phone'];
+const FIELDS: readonly SupplierField[] = ['name', 'address', 'phone', 'note'];
+
+/** A part of the vendor that can differ from what is stored: a text field, or the whole set of types. */
+export type ConflictField = SupplierField | 'categories';
+
+/** The types are one value: the same set in any order. */
+function sameTypes(a: readonly string[], b: readonly string[]): boolean {
+  return [...new Set(a)].sort().join() === [...new Set(b)].sort().join();
+}
 
 type ConflictState = Extract<SupplierFormState, { status: 'conflict' }>;
 
@@ -34,19 +42,25 @@ function sameValue(field: SupplierField, a: string, b: string): boolean {
 /**
  * FR-I1: what the form shows after a conflict, so "שמירה בכל זאת" never reverts someone else's save. A field
  * the visitor left as they loaded it (`base`, the version they started from) takes the value stored now; a
- * field they changed keeps their value. The editor name is always theirs.
+ * field they changed keeps their value. The types count as one field. The editor name and a new type name are
+ * always theirs.
  */
-export function mergeAfterConflict(base: SupplierFields, typed: SupplierInput, current: SupplierFields): SupplierInput {
+export function mergeAfterConflict(base: SupplierDetails, typed: SupplierInput, current: SupplierDetails): SupplierInput {
   const merged: SupplierInput = { ...typed };
   for (const field of FIELDS) {
     if (sameValue(field, typed[field], asFormValue(base[field]))) merged[field] = asFormValue(current[field]);
   }
+  if (sameTypes(typed.categoryIds, base.categoryIds)) merged.categoryIds = [...current.categoryIds];
   return merged;
 }
 
 /** The fields whose value in the form differs from the stored one, in form order. */
-export function fieldsDifferingFromCurrent(values: SupplierInput, current: SupplierFields): SupplierField[] {
-  return FIELDS.filter((field) => !sameValue(field, values[field], asFormValue(current[field])));
+export function fieldsDifferingFromCurrent(values: SupplierInput, current: SupplierDetails): ConflictField[] {
+  const differing: ConflictField[] = FIELDS.filter(
+    (field) => !sameValue(field, values[field], asFormValue(current[field])),
+  );
+  if (!sameTypes(values.categoryIds, current.categoryIds)) differing.push('categories');
+  return differing;
 }
 
 /**
@@ -59,7 +73,7 @@ export function fieldsDifferingFromCurrent(values: SupplierInput, current: Suppl
 export async function mergeConflictState(
   state: SupplierFormState,
   submitted: { id: string; version: string },
-  loadBase: (id: string, version: number) => Promise<SupplierFields | null>,
+  loadBase: (id: string, version: number) => Promise<SupplierDetails | null>,
 ): Promise<VendorFormState> {
   if (state.status !== 'conflict') return state;
   const version = Number(submitted.version);

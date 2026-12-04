@@ -19,6 +19,9 @@ async function fillVendorForm(page: Page, input: Partial<VendorInput>): Promise<
   }
 }
 
+/** Every vendor needs a type; this one is in the synthetic seed. */
+const tickType = (page: Page, name = 'סוג בדיקה ראשון') => page.getByText(name, { exact: true }).click();
+
 const submitNew = (page: Page) => page.getByRole('button', { name: 'הוספת הספק', exact: true }).click();
 const submitEdit = (page: Page) => page.getByRole('button', { name: 'שמירת השינויים', exact: true }).click();
 const saveAnyway = (page: Page) => page.getByRole('button', { name: 'שמירה בכל זאת', exact: true }).click();
@@ -28,6 +31,7 @@ async function createVendor(page: Page, input: VendorInput): Promise<string> {
   await page.goto('/suppliers/new');
   await expect(page.getByRole('heading', { level: 1, name: 'הוספת ספק' })).toBeVisible();
   await fillVendorForm(page, input);
+  await tickType(page);
   await submitNew(page);
   await page.waitForURL(/\/suppliers\/[^/?]+\?saved=1/);
   return vendorIdFromUrl(page.url());
@@ -64,25 +68,17 @@ async function readRevisions(id: string) {
 const contactDetails = (page: Page) => page.locator('main dl');
 
 test.describe('vendors: long names and missing values (Review Focus 5)', () => {
-  test('the list shows placeholders for a missing address and phone, without sideways scroll', async ({ page }) => {
-    await page.goto('/suppliers');
-    await expect(page.getByRole('heading', { level: 1, name: 'ספקים' })).toBeVisible();
-
-    const longRow = page.getByRole('link').filter({ hasText: LONG_VENDOR_NAME });
-    await expect(longRow).toBeVisible();
-    await expect(longRow.getByText('לא צוינה כתובת')).toBeVisible();
-    await expect(longRow.getByText('לא צוין טלפון')).toBeVisible();
-
-    const fullRow = page.getByRole('link').filter({ hasText: FULL_VENDOR.name });
-    await expect(fullRow.first()).toContainText(FULL_VENDOR.address);
-    await expect(fullRow.first().locator('[dir="ltr"]').filter({ hasText: FULL_VENDOR.phone })).toBeVisible();
-
+  test('a vendor without a type is listed under "עוד ספקים", its missing phone said in words', async ({ page }) => {
+    await page.goto('/suppliers/types/other');
+    await expect(page.getByRole('heading', { level: 1, name: 'עוד ספקים' })).toBeVisible();
+    const row = page.getByRole('listitem').filter({ hasText: LONG_VENDOR_NAME });
+    await expect(row.getByText('לא צוין טלפון')).toBeVisible();
     await expectNoHorizontalOverflow(page);
   });
 
   test('the detail and edit pages of the long-named vendor do not scroll sideways', async ({ page }) => {
-    await page.goto('/suppliers');
-    await page.getByRole('link').filter({ hasText: LONG_VENDOR_NAME }).click();
+    await page.goto('/suppliers/types/other');
+    await page.getByRole('link', { name: LONG_VENDOR_NAME }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText(LONG_VENDOR_NAME);
     await expect(page.locator('#history')).toHaveCount(0);
     await expectNoHorizontalOverflow(page);
@@ -116,6 +112,7 @@ test.describe('vendors: add', () => {
     const name = uniqueVendorName(testInfo, 'ספק טלפון שגוי');
     await page.goto('/suppliers/new');
     await fillVendorForm(page, { name, phone: '533202289' });
+    await tickType(page);
     await submitNew(page);
 
     await expect(page.getByText('מספר הטלפון לא תקין')).toBeVisible();
@@ -132,6 +129,7 @@ test.describe('vendors: add', () => {
     expect(FULL_VENDOR.name).toContain('״');
     await page.goto('/suppliers/new');
     await fillVendorForm(page, { name: FULL_VENDOR.name.replace('״', '"') });
+    await tickType(page);
     await submitNew(page);
 
     await expect(page.getByText('ספק בשם הזה כבר קיים')).toBeVisible();
@@ -549,5 +547,22 @@ test.describe('vendors: the form never offers the visitor’s own details', () =
     }
     await expect(page.locator('[name="phone"]')).toHaveAttribute('type', 'tel');
     await expect(page.locator('[name="phone"]')).toHaveAttribute('dir', 'ltr');
+  });
+});
+
+test.describe('vendors: a new type is asked about before it is created (D-042)', () => {
+  test('asks, then creates the type with the vendor', async ({ page }, testInfo) => {
+    const name = uniqueVendorName(testInfo, 'ספק עם סוג');
+    const type = `סוג ${testInfo.project.name} ${testInfo.retry}`.slice(0, 40);
+    await page.goto('/suppliers/new');
+    await fillVendorForm(page, { name });
+    await page.locator('summary').click();
+    await page.getByLabel('שם הסוג החדש').fill(type);
+    await submitNew(page);
+    const question = page.getByRole('alertdialog', { name: 'בטוחים שהסוג לא קיים?' });
+    await expect(question).toBeVisible();
+    await question.getByRole('button', { name: 'כן, זה סוג חדש' }).click();
+    await page.waitForURL(/saved=1/);
+    await expect(page.locator('main').getByRole('link', { name: type })).toBeVisible();
   });
 });

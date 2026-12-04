@@ -2,6 +2,163 @@
 
 Newest first. A decision here overrides conflicting proposals in `PRD.md` and `tech-stack.md`.
 
+## D-042 — Vendors have types; anyone may add a type after being asked again (2026-12-04)
+
+**Decided by the owner:** the vendors page shows types first (design א of
+`uiux/mockups/suppliers-categories-options.html`). "Everybody can create type, re ask, if sure that type does not
+exists." From the committee's spreadsheet, "use only what good".
+
+- This answers D-016's open point about types: a vendor's types and a short note are part of the open list.
+  Recommendations, reviews and prices stay open; no recommender names are shown.
+- A new type is saved only after the visitor confirms it; a name equal to an existing one joins it. The server
+  enforces both.
+- Import (local database only): 20 of 24 vendors; four that share a phone number with another entry are held back.
+  The numbers stay out of the public repository. Production needs the owner's approval.
+- **Not built:** admin tools to rename, merge or hide a *type*. Until then a junk type is removed in the database.
+- Spec: `superpowers/specs/2026-12-03-vendor-types-design.md`.
+
+## D-041 — The bylaws card on the home is two rows: read and download (2026-12-03)
+
+The owner: simplify the card; whoever wants the bylaws just clicks and goes to them, and can download them.
+
+- **The card** has two rows only: "קריאת התקנון המלא" (opens `/bylaws`) and "הורדת התקנון" (opens the original PDF on
+  beeri.online in a new tab). The four numbers, the chapter list, the publisher line and the header's "התקנון המלא"
+  link are removed from the home. This replaces the bylaws card of D-020; `/bylaws` itself does not change.
+- **Not a forced download:** the PDF is on another site, so the browser opens it and the reader saves it from there.
+  A one-tap save would need a copy of the PDF served by this site. Not done; the owner has not asked for it.
+- **Left in the code, unused by any screen:** `BYLAWS_FACTS`, `factChapterTitles` and `clauseCount` in
+  `content/bylaws-digest.ts`, with their tests.
+
+## D-040 — A short event form: title, one date-and-time field, place, description (2026-12-03)
+
+The owner: remove the end time; one control for date and time instead of two; instead of the hosting school, a
+free-text place; remove the contact person, the citywide representative and the type.
+
+- **Fields:** title (required), "מועד" (required, one `datetime-local` control named `startsAt`, Israel time), "מקום"
+  (free text, optional), description (optional). The phone's own picker is used: it works without JavaScript. Mobbin
+  references show the start as one date-and-time row (Insight Timer, LinkedIn, Snapchat).
+- **Removed from the product:** event types (their admin screen, the per-type calendars `/events/[typeId]` and their
+  links), end time, hosting school, contact, citywide representative, and with them the overlap and "no
+  representative" labels. This drops F07's per-type calendars and representative tracking on the owner's word.
+- **`/events`** is the one list of the year's events.
+- **Protocols** no longer show a type name; an event's protocol does not depend on any type.
+- **Database:** `event.type_id` becomes nullable (a new migration). Nothing else is dropped: the `event_type` table and
+  the `type_id`, `ends_at`, `school_id`, `contact` and `representative` columns stay, unused. Saving an event clears
+  `ends_at`.
+- **Past:** an event is past once its day in Israel is over.
+- **Tests changed with the requirement,** by a separate test author under this ruling.
+
+## D-039 — Every event can have a protocol; showing it is one checkbox (2026-12-03)
+
+The owner, on seeing the "דורש פרוטוקול" setting: remove it; events are events that will happen, and each must have a
+protocol section where a protocol is uploaded and saved, with a checkbox to show or hide it from the public; the public
+protocols section shows only those marked to show.
+
+- **No type setting.** The "דורש פרוטוקול" checkbox, its action and its service functions are removed. Every event of
+  the municipality may have a protocol; there is no longer a difference between a "meeting" and another event. The
+  `event_type.requires_protocol` column stays in the database, unused (nothing is dropped).
+- **Missing:** every past event that is not cancelled and has no active protocol is flagged "חסר פרוטוקול" to the admin.
+- **Where:** each event's admin page has a "פרוטוקול" section with its state and a link to
+  `/admin/protocols/[eventId]`. `/admin/protocols` lists all events.
+- **Visibility:** one checkbox "להציג לציבור" (field `visible`, value `true`) replaces the two radio buttons. It is
+  unchecked by default. A submitted form without it saves the protocol as hidden.
+- **Public pages** are unchanged: only visible, active protocols.
+- **Tests changed with the requirement:** tests that relied on the type setting or on the radio buttons were updated
+  by a separate test author under this ruling.
+
+## D-038 — Every admin save shows a toast (2026-12-03)
+
+**Decided by the owner** ("when save, show toaster"). Claude chose the scope and the build:
+
+- "השינוי נשמר" floats above the tab bar for 3.5 seconds after any successful admin save or upload. The vendor
+  pages keep their own notice.
+- Saves end in a redirect, so success travels in a 60-second cookie (`admin_saved`) that the toast expires.
+- Without JavaScript there is no toast.
+
+**Ruling on a frozen test** (dev-rules, Tests): the review found that Back into the admin area showed the toast
+again. The test author, not the implementer, added the regression tests to `SavedToast.test.tsx`, gave each test
+its own flash values without loosening an assertion, and the file was re-frozen.
+
+## D-037 — The bylaws page's chapters become a typed office file (2026-12-03)
+
+**Decided by the owner** ("must be more retro style, check mobbin"), who chose "Typed office file" over "Old official
+gazette" and "80s computer" from a text sketch. Amends D-029's retro page.
+
+- Each chapter's sheet is typed: the clauses and the chapter's heading in the typewriter face, the heading and a
+  clause's opening words underlined, ink that bleeds a little, some clause markers struck off the line.
+- Every sheet is punched for a binder and creased; chapter sheets have a red margin line, a typed page number and a
+  small round "העתק" stamp with the chapter's number. Every third chapter has a cup's ring.
+- The cover and the contents keep their look, with the holes and, on the contents, a page number.
+
+*Claude's calls, not the owner's words:* the holes and the margin line are both on the right, the binding edge of a
+Hebrew file (the sketch had the holes on the left); the stamp says "העתק", never "נבדק" or "מאושר", because nobody
+checked or approved this copy; the typed text is 15px and drawn in a little so a phone's line holds enough words; the
+stamp is pressed on while it scrolls into view, where the browser supports it. Built in the app and in
+`uiux/mockups/bylaws-retro.html`, waiting for the owner's look. Mobbin had little of this kind: Poolsuite FM's
+"Newsroom" (typewriter face on cream, hard rules) was the nearest.
+
+## D-036 — The leadership is built from the shared list, with a monogram on every member (2026-12-03)
+
+**Decided by the owner** ("#leadership … ul must use shared elements, but they must be more modern style"), choosing
+"compact two to a row, with monograms" over one row per member.
+
+- The section uses the shared `List`, `ListRow` and `Avatar` instead of its own markup. The shared list gains a
+  two-column layout (`List columns={2}`, hairlines drawn by the grid's gaps), a compact tile (`ListRow size="compact"`),
+  a featured row (`featured`: the action colour's soft band, a bold title, the detail in its ink) and a full-row span.
+  Lists that do not ask for these look as before.
+- The first member stays the featured row with the 44px crest monogram. Every other member is a compact tile, two to a
+  row, with a 32px soft monogram in the logo's colours in turn; this replaces D-033's colour dot. Everything else in
+  D-033 holds: the section stays short, a long name wraps and is never cut, a lone last tile takes the whole row, and
+  the members never fade while scrolling.
+
+---
+
+## D-035 — The way to the admin sign-in moves into the top bar's "⋯" menu (2026-12-03)
+
+**Decided by the owner** ("the #main > a must be oin header as dots").
+
+- The `כניסת מנהל` link at the foot of the home is gone. The home's top bar has a "⋯" button at its end, beside the
+  install control, and its menu holds that one row (`כניסת מנהל`, `באמצעות סיסמה`). The menu's other rows in the mock
+  wait for their destinations.
+- Claude's calls, open to change: home only, as the old link was; "⋯" is its own round button, not one capsule with
+  the install control as the mock draws it.
+- The menu needs JavaScript, which the old link did not.
+
+---
+
+## D-034 — "מהכיתה ועד העיר" is hidden from the home (2026-12-03)
+
+**Decided by the owner** ("#structure hide it").
+
+- The summary section "מהכיתה ועד העיר" (`#structure`) no longer shows on the information home.
+- Hidden, not deleted: `StructureView` and its test stay in the code, so the section can return by putting it back in
+  `src/app/page.tsx`. The bylaws themselves, on the home and on `/bylaws`, are unchanged.
+
+## D-033 — The leadership section: a compact chair row and colour-dot tiles (2026-12-03)
+
+**Decided by the owner**, choosing option ה from `docs/uiux/mockups/leadership-options.html`, after asking for a
+shorter section in which every full name stays visible ("the #leadership takes to musvertikal space … whole names
+must be seen").
+
+- The first member in the admin's order keeps a full-width row, smaller than before: a 44px crest monogram, the name
+  in bold, the position in the action colour's ink.
+- Every other member is a tile, two to a row: a small dot in one of the logo's colours in turn, the name, then the
+  position. No monogram in the tiles. When the count leaves the last tile alone, it takes the whole row.
+- A long name or position wraps onto a second line; it is never cut or truncated.
+- The members never fade: the rows here do not rise while scrolling, as other lists do, because near the screen's
+  bottom edge that left a member half-faded ("must see all"). The card's one-time entrance stays.
+- With the six current members the section is about 31% shorter at 375px (311px instead of 452px in the mock).
+
+## D-032 — A file library (2026-12-03)
+
+**Decided by the owner** ("need add option to upload files, it will be used as a library. pdf, presentations, word,
+excel etc...").
+
+- The site gets a library of uploaded files: PDF, presentations, Word, Excel and similar (F08).
+- Files are stored in Cloudflare (D-029).
+
+*Claude's proposals, not the owner's words:* `admin.md` §4.8.
+
 ## D-031 — The admin password may be as short as 6 characters (2026-12-03)
 
 **Decided by the owner** ("set this password, update rules"), after being told the chosen password is easy to guess.
@@ -187,6 +344,7 @@ https://beeri.online/he/municipal-bylaws"). Answers the PRD §9 question "copied
   names the clause it rests on in `src/content/bylaws-digest.ts`, and a test fails if the clause stops saying it.
 - **Publisher (PRD §4).** Shown as "התקנון של מועצת ההורים העירונית בנתניה" (the source page's own line), with
   "מתוך אתר בית ספר בארי נתניה" and a link to the original PDF. *The wording is a proposal.*
+  The owner removed the "העתק נוח לקריאה…" line under the home chapters (2026-12-03); the link to the PDF stays there.
 - **The original PDF is linked, not copied.** It stays on beeri.online: this repository is public (D-013) and the PDF
   holds signature forms. If that address changes, the link breaks.
 - **Page order.** Masthead, leadership, "מהכיתה ועד העיר", bylaws, vendors card, "בקרוב באתר": the owner's flow

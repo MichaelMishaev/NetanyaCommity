@@ -15,9 +15,20 @@ const COPY = {
   wrong: 'הסיסמה שגויה.',
   rateLimited: 'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.',
   adminTitle: 'ניהול',
-  adminNote: 'מסכי העריכה יתווספו כאן.',
+  adminPrompt: 'מה תרצו לעדכן?',
   signOut: 'יציאה',
 } as const;
+
+/** The admin page's links, each with its description. */
+const ADMIN_LINKS = [
+  ['הנהגת ההורים העירונית', '/admin/leadership', 'חברי ההנהגה, התפקידים והסדר'],
+  ['בתי ספר ונציגים', '/admin/schools', 'בתי הספר ויושבי ראש הוועדים'],
+  ['אירועים', '/admin/events', 'לוח האירועים'],
+  ['פרוטוקולים', '/admin/protocols', 'פרוטוקולים של ישיבות, גלויים או לא'],
+  ['ספרייה', '/admin/library', 'קבצים להורדה, לפי קטגוריות'],
+] as const;
+/** Strings that only the signed-in admin page holds: a visitor must never get one. */
+const ADMIN_ONLY = ADMIN_LINKS.map(([, , description]) => description);
 
 const LOGIN_URL = /\/admin\/login$/;
 const ADMIN_URL = /\/admin$/;
@@ -67,7 +78,7 @@ async function sessionCookie(context: BrowserContext) {
 async function expectAtLoginWithoutAdminContent(page: Page): Promise<void> {
   await expect(page).toHaveURL(LOGIN_URL);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(COPY.loginTitle);
-  await expect(page.getByText(COPY.adminNote)).toHaveCount(0);
+  for (const text of ADMIN_ONLY) await expect(page.getByText(text)).toHaveCount(0);
   await expect(page.getByRole('button', { name: COPY.signOut, exact: true })).toHaveCount(0);
 }
 
@@ -84,7 +95,8 @@ test.describe('the admin area without a session', () => {
         headers: { ...callerHeaders(testInfo), ...extra },
       });
       expect(response.status()).toBeLessThan(500);
-      expect(await response.text()).not.toContain(COPY.adminNote);
+      const body = await response.text();
+      for (const text of ADMIN_ONLY) expect(body).not.toContain(text);
     }
   });
 
@@ -161,7 +173,16 @@ test.describe('the signed-in admin', () => {
 
   test('the right password opens the admin page', async ({ page }) => {
     await signIn(page);
-    await expect(page.getByText(COPY.adminNote)).toBeVisible();
+    await expect(page.getByText(COPY.adminPrompt)).toBeVisible();
+    for (const heading of ['ועדים ונציגים', 'אירועים ומסמכים']) {
+      await expect(page.getByRole('heading', { level: 2, name: heading, exact: true })).toBeVisible();
+    }
+    for (const [title, href, description] of ADMIN_LINKS) {
+      const link = page.locator('main').getByRole('link', { name: title, exact: true });
+      await expect(link).toHaveAttribute('href', href);
+      await expect(link).toHaveAccessibleDescription(description);
+      await expect(page.getByText(description)).toBeVisible();
+    }
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     const signOut = page.getByRole('button', { name: COPY.signOut, exact: true });
     await expect(signOut).toBeVisible();

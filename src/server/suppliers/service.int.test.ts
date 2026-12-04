@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
 import type { SaveResult, SupplierInput } from '@/server/contracts';
+import { insertCategory, linkCategory, uuidArray } from '@/test/categories';
 import { getTestDb, resetDb } from '@/test/db';
 import {
   createSupplier,
@@ -15,6 +16,9 @@ const db = getTestDb();
 
 const municipalityA = '10000000-0000-4000-8000-000000000001';
 const municipalityB = '10000000-0000-4000-8000-000000000002';
+const typeA = '10000000-0000-4000-8000-0000000000a1';
+const typeB = '10000000-0000-4000-8000-0000000000b1';
+const typeOf = (municipalityId: string) => (municipalityId === municipalityA ? typeA : typeB);
 
 type SupplierFixture = {
   id: string;
@@ -33,6 +37,10 @@ function input(overrides: Partial<SupplierInput> = {}): SupplierInput {
     address: 'רחוב הבדיקה 1',
     phone: '09-8308811',
     editorName: 'עורכת בדיקה',
+    note: '',
+    categoryIds: [typeA],
+    newCategory: '',
+    confirmedNewCategory: '',
     ...overrides,
   };
 }
@@ -65,6 +73,7 @@ async function insertSupplier(db: Db, fixture: SupplierFixture): Promise<void> {
       ${address}, ${phone}, ${status}, ${version}, NOW(), NOW()
     );
   `);
+  await linkCategory(db, fixture.id, typeOf(fixture.municipalityId), fixture.municipalityId);
 }
 
 async function insertRevision(
@@ -73,10 +82,11 @@ async function insertRevision(
   revision = supplier.version ?? 1,
 ): Promise<void> {
   await db.execute(sql`
-    INSERT INTO supplier_revision (id, supplier_id, revision, action, name, address, phone, editor_name, created_at)
+    INSERT INTO supplier_revision (id, supplier_id, revision, action, name, address, phone, editor_name, created_at, category_ids)
     VALUES (
       gen_random_uuid(), ${supplier.id}::uuid, ${revision}, 'create', ${supplier.name},
-      ${supplier.address ?? null}, ${supplier.phone ?? null}, 'בדיקת היסטוריה', NOW()
+      ${supplier.address ?? null}, ${supplier.phone ?? null}, 'בדיקת היסטוריה', NOW(),
+      ${uuidArray([typeOf(supplier.municipalityId)])}
     );
   `);
 }
@@ -90,6 +100,8 @@ beforeEach(async () => {
   await resetDb(db);
   await insertMunicipality(db, municipalityA, 'service-a');
   await insertMunicipality(db, municipalityB, 'service-b');
+  await insertCategory(db, { id: typeA, municipalityId: municipalityA, name: 'סוג בדיקה' });
+  await insertCategory(db, { id: typeB, municipalityId: municipalityB, name: 'סוג בדיקה' });
 });
 
 describe('supplier service', () => {
@@ -312,7 +324,7 @@ describe('supplier service', () => {
     await insertSupplierWithRevision(db, supplierInB);
 
     expect(await getSupplier(db, municipalityB, supplierInA.id)).toBeNull();
-    const update = await updateSupplier(db, municipalityB, supplierInA.id, 1, input({ name: 'ניסיון זר' }));
+    const update = await updateSupplier(db, municipalityB, supplierInA.id, 1, input({ name: 'ניסיון זר', categoryIds: [typeB] }));
     expect(update).toMatchObject({ ok: false, reason: 'not_found' });
     const suppliersInB = await listSuppliers(db, municipalityB);
     expect(suppliersInB.map((supplier) => supplier.id)).toEqual([supplierInB.id]);

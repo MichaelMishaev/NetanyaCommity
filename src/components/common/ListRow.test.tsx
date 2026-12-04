@@ -43,3 +43,56 @@ describe('ListRow hairline', () => {
     }
   });
 });
+
+describe('List with two columns', () => {
+  it('lays rows out two to a row, with hairlines as the grid gaps instead of each row’s inset hairline', () => {
+    const { container } = render(
+      <List columns={2}>
+        <ListRow featured leading={<span />} title="ראשונה" detail="פרט" />
+        <ListRow size="compact" leading={<span />} title="שנייה" />
+        <ListRow size="compact" leading={<span />} title="שלישית" />
+        <ListRow size="compact" span="full" leading={<span />} title="רביעית" />
+      </List>,
+    );
+    const list = container.querySelector('ul');
+    for (const token of ['grid', 'grid-cols-2', 'gap-[0.5px]', 'bg-separator', '[&>li]:bg-card', '[&>li]:before:hidden']) {
+      expect(list?.classList).toContain(token);
+    }
+    const rows = within(container).getAllByRole('listitem');
+    expect(rows.map((row) => row.classList.contains('col-span-full'))).toEqual([true, false, false, true]);
+  });
+
+  it('a featured row sits on the action colour’s soft band, with its detail in the action colour’s ink', () => {
+    const { container } = render(
+      <List>
+        <ListRow featured leading={<span />} title="ראשונה" detail="פרט" />
+      </List>,
+    );
+    const row = within(container).getByRole('listitem');
+    expect(row.classList).toContain('from-tint-soft');
+    expect(within(row).getByText('פרט').classList).toContain('text-tint-ink');
+  });
+
+  it('a one-column list keeps its rows as they were: no grid, no band, no full-row span', () => {
+    const { container } = twoRows();
+    expect(container.querySelector('ul')?.classList).not.toContain('grid');
+    for (const row of within(container).getAllByRole('listitem')) {
+      expect(row.classList).not.toContain('col-span-full');
+      expect(row.classList).not.toContain('from-tint-soft');
+    }
+  });
+
+  it('an external row is a plain link that opens in a new tab; an internal row is not', () => {
+    const { container } = render(
+      <List>
+        <ListRow href="/bylaws" leading={null} title="פנימי" />
+        <ListRow href="https://example.org/file.pdf" external leading={null} title="חיצוני" />
+      </List>,
+    );
+    const [internal, outside] = Array.from(container.querySelectorAll('a'));
+    expect(internal?.getAttribute('target')).toBeNull();
+    expect(outside?.getAttribute('href')).toBe('https://example.org/file.pdf');
+    expect(outside?.getAttribute('target')).toBe('_blank');
+    expect(outside?.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+});

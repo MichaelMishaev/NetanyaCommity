@@ -26,7 +26,7 @@ Critical path globs: `src/db/**`, `drizzle/**`, `src/server/suppliers/**`, `src/
 
 ## Decisions that override the PRD
 
-Read `docs/decision.md` first. Hosting is Railway. The site is public and read-only for visitors; there is no user login, and only the admin area, behind a password, can add or edit (D-002, D-010). This replaces the "private" and "verified representatives" rules below. The site is intended to provide public information (D-014). The first slice uses PostgreSQL and Drizzle with real public seed data (D-015). The vendors list is open: anyone may add and edit, with every change stored as history (D-016). Contacts and financial documents stay admin-only until the owner says otherwise. The information home shows live data (D-003). The interface stack is Tailwind CSS v4 and shadcn/ui, mobile-first (D-004).
+Read `docs/decision.md` first. Hosting is Railway. The site is public and read-only for visitors; there is no user login, and only the admin area, behind a password, can add or edit (D-002, D-010). This replaces the "private" and "verified representatives" rules below. The site is intended to provide public information (D-014). The first slice uses PostgreSQL and Drizzle with real public seed data (D-015). The vendors list is open: anyone may add and edit, with every change stored as history (D-016). Contacts and financial documents stay admin-only until the owner says otherwise. Events have only a title, date and time, place and description: event types, per-type calendars and representative tracking are removed, which overrides the F07 and attendance lines below (D-040). The information home shows live data (D-003). The interface stack is Tailwind CSS v4 and shadcn/ui, mobile-first (D-004).
 
 ## Working rules from the PRD (§7)
 

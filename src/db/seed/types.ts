@@ -1,4 +1,4 @@
-import type { SupplierFields } from '@/server/contracts';
+import type { CategoryHue, SupplierFields } from '@/server/contracts';
 
 export type SeedData = {
   municipality: { slug: string; name: string };
@@ -7,6 +7,8 @@ export type SeedData = {
   /** Members in display order. */
   citywideCommittee: { name: string; members: { fullName: string; positionTitle: string }[] };
   suppliers: SupplierFields[];
+  /** Vendor types, in the order they are shown. */
+  categories: { name: string; icon: string; hue: CategoryHue }[];
   /** The editor name on each seeded supplier's revision 1. */
   importEditorName: string;
 };
@@ -18,4 +20,5 @@ export type SeedReport = {
   committee: boolean;
   memberships: number;
   suppliers: number;
+  categories: number;
 };

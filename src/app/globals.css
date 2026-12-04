@@ -195,6 +195,8 @@
   --glass-a: 0.66;
   /* Sheets (§5, D-021): .86, set as --glass-a on the sheet itself */
   --glass-sheet-a: 0.86;
+  /* The "⋯" menu: .84, set as --glass-a on the menu itself */
+  --glass-menu-a: 0.84;
   /* The top bar's height without the safe area (10 + 44 + 10): the home masthead slides under it. */
   --top-bar: 64px;
 
@@ -753,6 +755,7 @@
   :root {
     --glass-a: 0.97;
     --glass-sheet-a: 0.97;
+    --glass-menu-a: 0.99;
   }
 }
 
@@ -761,6 +764,7 @@
   :root {
     --glass-a: 1;
     --glass-sheet-a: 1;
+    --glass-menu-a: 1;
   }
 
   body::before {

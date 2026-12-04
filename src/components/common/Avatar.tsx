@@ -3,8 +3,12 @@ import { cn } from '@/lib/utils';
 import { hueAt } from './hues';
 
 const SIZES = {
+  /** 32px: a compact tile, two to a row (the citywide leadership's members). */
+  sm: 'size-[2rem] text-[0.75rem]',
   /** 40px at the default text size: a list row. */
   md: 'size-[2.5rem] text-sm',
+  /** 44px: the first member of the citywide leadership, in its compact lead row. */
+  ml: 'size-[2.75rem] text-base',
   /** 56px: the first member of a committee. */
   lg: 'size-[3.5rem] text-headline',
 } as const;
