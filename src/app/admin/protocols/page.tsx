@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { day } from '@/components/admin/day';
-import { LinkButton } from '@/components/common/Button';
+import { buttonVariants, LinkButton } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
 import { PageShell } from '@/components/common/PageShell';
 import { errorMessage } from '@/components/protocols/error-message';
@@ -42,6 +42,51 @@ function byYear(meetings: Meeting[]): [string, Meeting[]][] {
 }
 
 /**
+ * Starting a protocol (D-044). A protocol belongs to an event, so this picks one that has none and opens its form.
+ * A `<details>`, so it works without JavaScript.
+ */
+function NewProtocol({ meetings }: { meetings: Meeting[] }) {
+  const free = meetings.filter((meeting) => !meeting.protocol && !meeting.cancelled);
+  return (
+    <details>
+      <summary className={`${buttonVariants({ variant: 'primary' })} w-full cursor-pointer list-none`}>
+        {t.newProtocol}
+      </summary>
+      <div className="grid min-w-0 justify-items-start gap-2 pt-3">
+        {free.length > 0 ? (
+          <>
+            <h2 className="text-headline font-semibold">{t.chooseEvent}</h2>
+            <Card className="w-full min-w-0">
+              <ul className="list-none divide-y divide-separator">
+                {free.map((meeting) => (
+                  <li key={meeting.eventId}>
+                    <Link
+                      href={`/admin/protocols/${meeting.eventId}`}
+                      className="press grid min-h-11 min-w-0 px-4 py-2 wrap-anywhere"
+                    >
+                      <span className="text-body font-semibold text-tint-ink">{meeting.title}</span>
+                      <time className="text-subhead text-label-3" dateTime={`${meeting.date}T${meeting.startTime}`}>
+                        {day(meeting.date)}
+                      </time>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </>
+        ) : (
+          <p className="text-subhead font-semibold">{t.noFreeEvent}</p>
+        )}
+        <p className="text-subhead text-label-2">{t.newEventHint}</p>
+        <LinkButton href="/admin/events/new" variant="gray">
+          {t.newEvent}
+        </LinkButton>
+      </div>
+    </details>
+  );
+}
+
+/**
  * The meetings by year, newest first, each with its protocol's state: all of the current year's, and other years'
  * that have a protocol or are missing one. An upload that could not say which
  * meeting it was for lands here with `?error=`.
@@ -66,6 +111,7 @@ export default async function AdminProtocolsPage({
             {t.notSaved} {error}
           </p>
         )}
+        <NewProtocol meetings={meetings} />
         {meetings.length > 0 ? (
           byYear(meetings).map(([year, entries]) => (
             <section key={year} className="grid min-w-0 gap-2">

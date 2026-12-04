@@ -14,6 +14,19 @@ Newest first. A decision here overrides conflicting proposals in `PRD.md` and `t
 - Unchanged: with no events at all the section is not shown (D-018).
 - Without JavaScript the opening month and day are shown; the full list is at `/events`.
 
+## D-044 — "פרוטוקול חדש" on the admin protocols page (2026-12-04)
+
+**Decided by the owner:** "Must be able to create a new protocol. I don't see the option." Claude chose the build.
+
+- A "פרוטוקול חדש" button at the top of `/admin/protocols` opens a list of the listed events that have no protocol and
+  are not cancelled. Choosing one opens its existing form, `/admin/protocols/[eventId]`.
+- Under it, a link to "אירוע חדש". A protocol still belongs to exactly one event (D-039): for a meeting that is not on
+  the list, the admin adds the event and comes back. Saving the event leads to the events list, as before.
+- An event whose protocol is archived is not offered; it is restored on its own page.
+- No server, data model or migration change.
+- **Test changed with the requirement,** by a separate test author under this ruling: "groups the admin list by year" in
+  `protocols/rulings.int.test.ts` now checks the grouped list without the chooser, which names events again.
+
 ## D-043 — An event's place is required (2026-12-04)
 
 **Decided by the owner**, on the new-event form: "Must add a location." Replaces "optional" for "מקום" in D-040.

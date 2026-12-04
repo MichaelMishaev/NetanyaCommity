@@ -40,3 +40,42 @@ describe('the admin protocols list without events', () => {
     expect(document.body.textContent).not.toContain('דורש פרוטוקול');
   });
 });
+
+const meeting = (eventId: string, title: string, over: Record<string, unknown> = {}) => ({
+  eventId,
+  title,
+  yearLabel: 'תשפ״ז',
+  date: '2026-12-04',
+  startTime: '18:00',
+  past: false,
+  cancelled: false,
+  protocol: null,
+  missing: false,
+  ...over,
+});
+
+/** The "new protocol" disclosure, found by its summary. */
+async function renderNewProtocol(meetings: ReturnType<typeof meeting>[]) {
+  listMeetings.mockResolvedValue(meetings);
+  render(await AdminProtocolsPage({ searchParams: Promise.resolve({}) }));
+  const details = screen.getByText('פרוטוקול חדש', { selector: 'summary' }).closest('details');
+  return [...(details?.querySelectorAll('a') ?? [])].map((a) => a.getAttribute('href'));
+}
+
+describe('a new protocol (D-044)', () => {
+  it('offers the events that have no protocol and are not cancelled, then a new event', async () => {
+    const protocol = { id: 'p', visible: false, archived: false, version: 1, hasFile: false };
+    const hrefs = await renderNewProtocol([
+      meeting('free', 'אסיפה'),
+      meeting('written', 'ישיבה', { protocol }),
+      meeting('archived', 'ישיבה ישנה', { protocol: { ...protocol, archived: true } }),
+      meeting('off', 'ישיבה שבוטלה', { cancelled: true }),
+    ]);
+
+    expect(hrefs).toEqual(['/admin/protocols/free', '/admin/events/new']);
+  });
+
+  it('is there without any event, and leads to adding one', async () => {
+    expect(await renderNewProtocol([])).toEqual(['/admin/events/new']);
+  });
+});

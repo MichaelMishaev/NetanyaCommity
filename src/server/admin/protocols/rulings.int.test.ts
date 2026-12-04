@@ -10,6 +10,7 @@ import { POST } from '@/app/admin/protocols/upload/route';
 import { ProtocolForm } from '@/components/protocols/ProtocolForm';
 import { academicYear, auditLog, event, eventType, municipality, protocol, protocolRevision } from '@/db/schema';
 import { nameKey } from '@/lib/name-key';
+import { protocols } from '@/locales/he/protocols';
 import { listPublicEvents } from '@/server/events';
 import { getTestDb, resetDb } from '@/test/db';
 import { readAdminConfig } from '../config';
@@ -220,18 +221,27 @@ describe('ruling 3: earlier years that have a protocol or lack one', () => {
   });
 
   it('groups the admin list by year, the current one first', async () => {
-    const page = await html(await AdminProtocolsPage({ searchParams: Promise.resolve({}) }));
+    const whole = await html(await AdminProtocolsPage({ searchParams: Promise.resolve({}) }));
+    // The "new protocol" chooser (D-044) names events again above the groups, so it is cut out first.
+    const choosers = whole.match(/<details[\s>][\s\S]*?<\/details>/g) ?? [];
+    expect(choosers).toHaveLength(1);
+    const [chooser = ''] = choosers;
+    expect(chooser).toContain(protocols.admin.newProtocol);
+    const page = whole.replace(chooser, '');
+    /** Where the needle stands in the grouped list. It must stand there exactly once. */
     const at = (needle: string) => {
-      const index = page.indexOf(needle);
-      expect(index, needle).toBeGreaterThanOrEqual(0);
-      return index;
+      expect(page.split(needle), needle).toHaveLength(2);
+      return page.indexOf(needle);
     };
     expect(at('שנה-נוכחית-לבדיקה')).toBeLessThan(at('ישיבה-1-לבדיקה'));
     expect(at('ישיבה-1-לבדיקה')).toBeLessThan(at('שנה-קודמת-לבדיקה'));
     expect(at('שנה-קודמת-לבדיקה')).toBeLessThan(at('ישיבה-2-לבדיקה'));
     expect(at('שנה-קודמת-לבדיקה')).toBeLessThan(at('ישיבה-3-לבדיקה'));
+    expect(at('שנה-קודמת-לבדיקה')).toBeLessThan(at('ישיבה-5-לבדיקה'));
     // One heading for each year, not a label on every row.
-    expect(page.split('שנה-קודמת-לבדיקה</h')).toHaveLength(2);
+    for (const year of ['שנה-נוכחית-לבדיקה', 'שנה-קודמת-לבדיקה']) {
+      expect(page.split(`${year}</h`), year).toHaveLength(2);
+    }
   });
 });
 
