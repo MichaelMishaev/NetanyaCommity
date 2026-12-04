@@ -350,3 +350,10 @@ const heebo = Heebo({ subsets: ['hebrew', 'latin'], variable: '--font-heebo', pr
 - Each type has a stored icon and one of the six logo hues; a new type gets the vendors bag in amber.
 - The new-type question is a bottom sheet of submit buttons over a dimmed page; similar types come first.
 
+
+## Vendor page
+
+`/suppliers/[id]`: the name, what the vendor gives and the type chips sit together at the top, without field labels.
+One card holds the phone and the address as rows of at least 60px; with a phone the whole row dials. A missing phone
+or address is said in words and the row opens the edit page. The edit button spans the width below the card, and the
+save notice is one slim line.

@@ -18,7 +18,7 @@ export function SaveNotice({ text }: { text: string }) {
       ref={ref}
       role="status"
       tabIndex={-1}
-      className="flex items-center gap-2 rounded-tile bg-ok-bg px-4 py-3 text-subhead font-semibold text-ok"
+      className="flex items-center gap-2 rounded-tile bg-ok-bg px-4 py-1.5 text-footnote font-semibold text-ok"
     >
       <Icon name="check" />
       {text}

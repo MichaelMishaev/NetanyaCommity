@@ -2,13 +2,17 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
+import type { ReactNode } from 'react';
 import { LinkButton } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
+import { Icon, type IconName } from '@/components/common/Icon';
 import { PageShell } from '@/components/common/PageShell';
+import { categoryStyle } from '@/components/suppliers/category-style';
 import { loadCategories, loadSupplier } from '@/components/suppliers/data';
 import { SaveNotice } from '@/components/suppliers/SaveNotice';
 import { SupplierLoadError } from '@/components/suppliers/SupplierLoadError';
 import { telHref } from '@/lib/phone';
+import { cn } from '@/lib/utils';
 import { suppliers as t } from '@/locales/he/suppliers';
 
 type Props = {
@@ -45,61 +49,112 @@ export default async function SupplierPage({ params, searchParams }: Props) {
   const types = supplier.categoryIds.length > 0 ? await loadCategories() : null;
   const named = types?.kind === 'ok' ? types.data.filter((type) => supplier.categoryIds.includes(type.id)) : [];
 
+  const editHref = `/suppliers/${supplier.id}/edit`;
+
   return (
     <PageShell back={{ href: '/suppliers', label: t.back }}>
-      <h1 className="text-large-title font-bold">{supplier.name}</h1>
-      {notice && <SaveNotice text={notice} />}
-      <Card className="grid gap-3 p-4">
-        <dl className="grid gap-3">
-          {supplier.note && (
-            <div className="grid gap-0.5">
-              <dt className="text-footnote font-semibold text-label-3">{t.detail.noteLabel}</dt>
-              <dd className="text-body wrap-break-word">{supplier.note}</dd>
-            </div>
-          )}
-          {named.length > 0 && (
-            <div className="grid gap-0.5">
-              <dt className="text-footnote font-semibold text-label-3">{t.detail.typesLabel}</dt>
-              <dd className="flex flex-wrap gap-x-3">
-                {named.map((type) => (
-                  <Link
-                    key={type.id}
-                    href={`/suppliers/types/${type.id}`}
-                    className="inline-flex min-h-11 items-center font-semibold text-tint-ink underline"
-                  >
-                    {type.name}
+      <header className="grid gap-1">
+        <h1 className="text-large-title font-bold wrap-break-word">{supplier.name}</h1>
+        {supplier.note && <p className="text-body wrap-break-word text-label-2">{supplier.note}</p>}
+        {named.length > 0 && (
+          <ul aria-label={t.detail.typesLabel} className="flex list-none flex-wrap gap-x-2">
+            {named.map((type) => {
+              const { icon, hue } = categoryStyle(type);
+              return (
+                <li key={type.id} className="min-w-0">
+                  {/* The link is 44px tall for touch; only the chip inside it is painted. */}
+                  <Link href={`/suppliers/types/${type.id}`} className="press inline-flex min-h-11 items-center">
+                    <span
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-subhead font-semibold',
+                        hue.soft,
+                        hue.ink,
+                      )}
+                    >
+                      <Icon name={icon} className="size-4" />
+                      {type.name}
+                    </span>
                   </Link>
-                ))}
-              </dd>
-            </div>
-          )}
-          <div className="grid gap-0.5">
-            <dt className="text-footnote font-semibold text-label-3">{t.detail.addressLabel}</dt>
-            <dd className="text-body">{supplier.address ?? t.list.noAddress}</dd>
-          </div>
-          <div className="grid gap-0.5">
-            <dt className="text-footnote font-semibold text-label-3">{t.detail.phoneLabel}</dt>
-            <dd className="text-body">
-              {supplier.phone === null ? (
-                t.list.noPhone
-              ) : (
-                <a
-                  href={telHref(supplier.phone)}
-                  dir="ltr"
-                  className="inline-flex min-h-11 items-center font-semibold text-tint-ink underline"
-                >
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </header>
+      {notice && <SaveNotice text={notice} />}
+      <Card className="overflow-hidden">
+        <dl className="divide-y-[0.5px] divide-separator">
+          <ContactRow
+            icon="phone"
+            label={t.detail.phoneLabel}
+            value={
+              supplier.phone === null ? null : (
+                <span dir="ltr" className="font-semibold">
                   {supplier.phone}
-                </a>
-              )}
-            </dd>
-          </div>
+                </span>
+              )
+            }
+            missing={t.list.noPhone}
+            action={
+              supplier.phone === null
+                ? { href: editHref, text: t.detail.addPhone }
+                : { href: telHref(supplier.phone), text: t.detail.call }
+            }
+          />
+          <ContactRow
+            icon="pin"
+            label={t.detail.addressLabel}
+            value={supplier.address}
+            missing={t.list.noAddress}
+            action={supplier.address === null ? { href: editHref, text: t.detail.addAddress } : undefined}
+          />
         </dl>
-        <div className="flex flex-wrap gap-2">
-          <LinkButton href={`/suppliers/${supplier.id}/edit`} variant="gray">
-            {t.detail.edit}
-          </LinkButton>
-        </div>
       </Card>
+      <LinkButton href={editHref} variant="gray" className="w-full bg-card">
+        {t.detail.edit}
+      </LinkButton>
     </PageShell>
+  );
+}
+
+type ContactRowProps = {
+  icon: IconName;
+  /** Read by screen readers; the icon says it to the eye. */
+  label: string;
+  value: ReactNode;
+  /** Shown instead of a value the vendor does not have. */
+  missing: string;
+  /** When set, the whole row is this link. */
+  action?: { href: string; text: string } | undefined;
+};
+
+/** One contact detail, at least 60px tall (design.md: list rows). */
+function ContactRow({ icon, label, value, missing, action }: ContactRowProps) {
+  const rowClass = 'flex min-h-15 items-center gap-3 px-4 py-2.5';
+  const content = (
+    <>
+      <Icon name={icon} className="size-5 shrink-0 text-tint-ink" />
+      <span className="min-w-0 flex-1">
+        <span className={cn('block text-body wrap-break-word', value === null && 'text-label-3')}>
+          {value ?? missing}
+        </span>
+        {action && <span className="block text-footnote text-label-3">{action.text}</span>}
+      </span>
+      {action && <Icon name="chevron" className="size-4 shrink-0 text-gray" />}
+    </>
+  );
+  return (
+    <div>
+      <dt className="sr-only">{label}</dt>
+      <dd>
+        {action ? (
+          <a href={action.href} className={cn(rowClass, 'active:bg-fill')}>
+            {content}
+          </a>
+        ) : (
+          <div className={rowClass}>{content}</div>
+        )}
+      </dd>
+    </div>
   );
 }
