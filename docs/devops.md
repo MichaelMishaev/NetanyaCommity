@@ -8,31 +8,31 @@ environment, promotion step or worktree, this file wins.
 
 ## Project facts
 
-**If a row is TBD, ask; never assume.**
+**If a row is TBD, ask; never assume.** Hosting rows were checked read-only on Railway on 2026-12-04.
 
 | Fact | Value |
 |---|---|
 | Git remote | `origin` = https://github.com/MichaelMishaev/NetanyaCommity (**public**) |
 | Branches | `main` only, locally and on GitHub (D-013) |
-| Hosting platform | Railway ([decision D-001](decision.md)); not connected yet |
-| Production service and site | TBD. When connected, it deploys from `main`. First deploy: work through [`pre-deploy.md`](pre-deploy.md) |
-| Smoke check | TBD |
-| Watch patterns | TBD |
+| Hosting platform | Railway ([decision D-001](decision.md)), connected and live: project `NetanyaCommity`, environment `production`, one app service and PostgreSQL 18 |
+| Production service and site | Service `NetanyaCommity`, https://hanhaga.netanya.club. Deploys from `main`; build `pnpm run build`, **pre-deploy `pnpm run db:migrate`**, start `pnpm run start`. Railway does not wait for CI checks |
+| Smoke check | Over HTTPS: home, vendors, add form, events, library, protocols and bylaws show their content (a status code alone is not enough); signed-out `/admin` goes to sign-in |
+| Watch patterns | None: every push to `main` deploys, documentation included |
 | Pre-push gate | Critical changes, see "Pre-push gate"; tooling not installed |
-| Release records | TBD |
+| Release records | [`pre-deploy.md`](pre-deploy.md): deployment ID, revision, checks, waivers, what stayed open |
 | Bug tracking | TBD |
-| Backup and restore procedure | TBD |
+| Backup and restore procedure | Daily Railway backups, one restore tried before launch (`pre-deploy.md`). A written restore procedure is TBD |
 
 ## Release model
 
 | Branch | Deploys to | Moves when |
 |---|---|---|
-| `main` | Production, once Railway is connected | The owner says "push" (or "ship it", "deploy"). |
+| `main` | Production (Railway) | The owner says "push" (or "ship it", "deploy"). |
 
 - `main` is the only branch and production is the only deployed environment. Every commit goes on `main`,
   and it is verified locally before a push.
-- **Once Railway deploys from `main`, every push is a production deploy.** "Push" from the owner is then
-  the production approval that PRD §7.7 requires. Never push without it.
+- **Every push to `main` is a production deploy, and it runs pending migrations on the production database.**
+  "Push" from the owner is the production approval that PRD §7.7 requires. Never push without it.
 
 ## Public repository
 
@@ -74,8 +74,8 @@ Everything committed is public, **history included**: a file removed later can s
 4. If the push deletes files or removes code, run the no-loss check (below) first.
 5. `git push origin main`. Fast-forward only. Rejected means `main` moved: go back to step 3. Never
    `--force`.
-6. Once Railway is connected: wait for the deploy of the pushed SHA, run the smoke check and read-only
-   production checks, exercise the changed flow, and record SHA and deployment IDs.
+6. Wait for the deploy of the pushed SHA, run the smoke check and read-only production checks, exercise the
+   changed flow, and record SHA and deployment IDs in `pre-deploy.md`.
 7. Report: SHA, checks and results, deploy state.
 
 ## Pre-push gate
