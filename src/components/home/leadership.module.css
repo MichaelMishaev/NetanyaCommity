@@ -1,0 +1,143 @@
+/*
+ * The citywide leadership as a certificate of honour (D-049). Layout and type are Tailwind classes in
+ * HonourRoll; here are the double frame, the medallion with its ring, the shields' colours and the motion.
+ * Every keyframe names the hidden or starting state, so with reduced motion or in print all of it is simply there.
+ */
+
+.frame {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--radius-card);
+  background: radial-gradient(110% 50% at 50% 0%, var(--color-cream-glow) 0, var(--color-cream) 45%, var(--color-cream) 100%);
+}
+
+.frame::before,
+.frame::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.frame::before {
+  inset: 8px;
+  border: 1.5px solid color-mix(in srgb, var(--color-sun) 85%, transparent);
+  border-radius: 20px;
+}
+
+.frame::after {
+  inset: 13px;
+  border: 1px solid color-mix(in srgb, var(--color-sun-ink) 14%, transparent);
+  border-radius: 16px;
+}
+
+/* White on the action colour, inside a white ring and the logo's yellow ring. Sized in rem with the text. */
+.medal {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+  border-radius: 9999px;
+  background: linear-gradient(160deg, var(--color-tint), var(--color-tint-deep));
+  box-shadow:
+    0 0 0 3px var(--color-white),
+    0 8px 18px color-mix(in srgb, var(--color-tint-deep) 28%, transparent);
+  color: var(--color-white);
+  font-size: 1.35rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@property --medal-turn {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* The yellow ring is a conic gradient with one pale stretch, so a light can travel round it. */
+.medal::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  z-index: -1;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from var(--medal-turn),
+    var(--color-sun),
+    var(--color-sun) 55%,
+    var(--color-sun-soft) 66%,
+    var(--color-sun) 78%
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
+}
+
+.shield0 {
+  fill: var(--color-sky-soft);
+  stroke: var(--color-sky);
+}
+
+.shield1 {
+  fill: var(--color-leaf-soft);
+  stroke: var(--color-leaf);
+}
+
+.shield2 {
+  fill: var(--color-lime-soft);
+  stroke: var(--color-lime);
+}
+
+.shield3 {
+  fill: var(--color-sun-soft);
+  stroke: var(--color-sun);
+}
+
+.shield4 {
+  fill: var(--color-amber-soft);
+  stroke: var(--color-amber);
+}
+
+.shield5 {
+  fill: var(--color-coral-soft);
+  stroke: var(--color-coral);
+}
+
+.member {
+  position: relative;
+}
+
+/* Once, on load; never tied to scrolling (D-033). The light goes round twice and is done within five seconds. */
+@media (prefers-reduced-motion: no-preference) {
+  .medal {
+    animation: medal-in 0.7s var(--ease-spring) 0.15s both;
+  }
+
+  .medal::before {
+    animation: medal-turn 2s ease-in-out 0.8s 2;
+  }
+
+  .member {
+    animation: member-in 0.55s var(--ease-sheet) both;
+  }
+}
+
+@keyframes medal-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@keyframes member-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@keyframes medal-turn {
+  to {
+    --medal-turn: 360deg;
+  }
+}

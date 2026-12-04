@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הנהגת ההורים העירונית: סבב שני, עיצוב מכובד</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Frank+Ruhl+Libre:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Round two of the leadership redesign: more formal and honourable. Tokens from design.md §2. Real public names
+   and positions (D-014); extra members for 3, 4, 11 and 12 are marked test data. Everything is inline except the
+   Google Fonts stylesheet. The emblem, waves and icons are drawn here in SVG after the logo (public/logo.png):
+   the yellow double ring, the five figures, the two red waves. */
+:root{
+  --page:#f2f2f7;--card:#fff;--label:#1c1c1e;--label-2:#48484a;--label-3:#636366;
+  --sep:rgb(60 60 67 / .2);--fill:rgb(118 118 128 / .12);
+  --tint:#0a6f96;--tint-deep:#095f82;--tint-ink:#084f6d;--tint-soft:#dff0f8;
+  --sun:#fdd30a;--gold-ink:#6b4c00;
+  --crest:0 0 0 3px #fff,0 0 0 6px #fdd30a,0 6px 14px rgb(0 0 0 / .16);
+  --spring:cubic-bezier(.34,1.28,.64,1);--out:cubic-bezier(.22,1,.36,1);
+  --serif:"Frank Ruhl Libre","Times New Roman",serif;
+  --w:375px;
+}
+.h0{--hs:#dcf3f8;--hi:#06586a;--hb:#14b1cc}.h1{--hs:#ddf3e1;--hi:#0a5c18;--hb:#12a52b}.h2{--hs:#eff7cf;--hi:#445200;--hb:#b4d512}
+.h3{--hs:#fff4bf;--hi:#6b4c00;--hb:#fdd30a}.h4{--hs:#fde8d2;--hi:#8a3f00;--hb:#f6860f}.h5{--hs:#fde2e3;--hi:#a4000a;--hb:#ee1c25}
+*{box-sizing:border-box}
+body{margin:0;background:#e5e5ea;color:var(--label);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Hebrew",Heebo,system-ui,sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased}
+ul{list-style:none;margin:0;padding:0}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+svg.i{inline-size:1.375rem;block-size:1.375rem;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- the mock's own controls: sticky only on wide screens ---------- */
+header.top{background:rgb(255 255 255 / .94);padding-block:10px;padding-inline:16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;border-block-end:.5px solid var(--sep)}
+@media (min-width:760px){header.top{position:sticky;top:0;z-index:5;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}
+header.top h1{margin:0;font-size:1.125rem;line-height:1.3;flex-basis:100%}
+.ctl{display:flex;gap:6px;align-items:center;font-size:.875rem;color:var(--label-2)}
+.seg{display:inline-flex;background:var(--fill);border-radius:10px;padding:2px}
+.seg button{border:0;background:none;font-size:.875rem;min-height:32px;min-width:32px;padding-inline:9px;border-radius:8px;cursor:pointer;color:var(--label)}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .15);font-weight:700}
+.ctl input{inline-size:18px;block-size:18px;accent-color:var(--tint)}
+.replay{border:0;background:var(--fill);color:var(--tint-ink);font-weight:600;font-size:.875rem;min-height:32px;padding-inline:12px;border-radius:999px;cursor:pointer}
+.intro{max-width:760px;margin-inline:auto;padding:14px 16px 0;font-size:.9375rem;color:var(--label-2)}
+.intro p{margin:0 0 6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-block-start:8px;font-size:.8125rem;color:var(--label-2)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend svg.i{inline-size:1.125rem;block-size:1.125rem;color:var(--tint-ink)}
+.grid{display:flex;flex-wrap:wrap;gap:32px 28px;padding:20px 16px 64px;justify-content:center;align-items:flex-start}
+.opt{display:flex;flex-direction:column;gap:8px;inline-size:var(--w);max-inline-size:100%}
+.opt h3{margin:0;font-size:1.125rem;line-height:1.3;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.opt .letter{display:inline-grid;place-items:center;inline-size:28px;block-size:28px;border-radius:50%;background:var(--tint);color:#fff;font-size:.9375rem}
+.opt.ref .letter{background:var(--label-3)}
+.opt p{margin:0;font-size:.875rem;color:var(--label-2);line-height:1.45}
+.opt p.trade{color:var(--label-3)}
+.badge{display:inline-flex;align-items:center;min-height:24px;font-size:.75rem;font-weight:700;padding-inline:9px;border-radius:999px;background:var(--tint-soft);color:var(--tint-ink)}
+.opt.ref .badge{background:var(--fill);color:var(--label-2)}
+.phone{inline-size:100%;background:var(--page);border-radius:30px;padding:14px 16px 20px;box-shadow:0 0 0 1px rgb(0 0 0 / .08),0 10px 30px rgb(0 0 0 / .08)}
+@media (max-width:440px){
+  .grid{padding-inline:0}
+  .opt>h3,.opt>p{padding-inline:16px}
+  .phone{border-radius:0;box-shadow:none}
+}
+
+/* ---------- shared pieces, as in the app ---------- */
+.gh{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-height:44px;padding-inline:4px;margin-block-end:4px}
+.gh h2{margin:0;font-size:1.375rem;font-weight:700;line-height:1.2}
+.count{display:inline-flex;align-items:center;min-height:24px;padding-inline:9px;border-radius:999px;background:var(--fill);font-size:.8125rem;font-weight:700;color:var(--label-2);font-style:normal}
+.card{background:var(--card);border-radius:26px;overflow:hidden;position:relative;isolation:isolate}
+.av{inline-size:2rem;block-size:2rem;border-radius:50%;display:grid;place-items:center;flex:none;white-space:nowrap;font-weight:700;font-size:.75rem;background:var(--hs);color:var(--hi);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hb) 50%,transparent)}
+.av.crest{background:linear-gradient(var(--tint),var(--tint-deep));color:#fff;box-shadow:var(--crest)}
+.name,.pos{display:block;overflow-wrap:break-word;text-wrap:balance}
+.name{font-weight:600;font-size:1.0625rem;line-height:1.25}
+.pos{font-size:.9375rem;line-height:1.35;color:var(--label-3)}
+.t{flex:1;min-inline-size:0}
+.sr{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* The chair's medallion: white on the action colour, inside a white ring and the logo's yellow ring.
+   The yellow ring is a conic gradient, so a light can travel round it: three slow turns after load, then still. */
+.medal{position:relative;display:grid;place-items:center;flex:none;inline-size:var(--m,4.5rem);block-size:var(--m,4.5rem)}
+.medal .av{inline-size:100%;block-size:100%;font-size:calc(var(--m,4.5rem) * .3);background:linear-gradient(160deg,#118ab8,var(--tint) 45%,var(--tint-deep));color:#fff;box-shadow:0 0 0 3px #fff,0 8px 18px rgb(9 95 130 / .28)}
+.medal::before{content:"";position:absolute;inset:-7px;border-radius:50%;z-index:-1;
+  background:conic-gradient(from var(--a,0deg),#fdd30a,#fdd30a 55%,#fff6c4 66%,#fdd30a 78%,#f4b400 90%,#fdd30a);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4.5px))}
+.medal{isolation:isolate}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+
+/* ---------- 0. today (reference) ---------- */
+.v0 ul{display:grid;grid-template-columns:1fr 1fr;gap:.5px;background:var(--sep)}
+.v0 li{background:var(--card);min-inline-size:0}
+.v0 .lead{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(var(--tint-soft),#fff)}
+.v0 .lead .av{inline-size:2.75rem;block-size:2.75rem;font-size:1rem}
+.v0 .lead .name{font-size:1.125rem;font-weight:700}
+.v0 .lead .pos{font-weight:600;color:var(--tint-ink)}
+.v0 .tile{display:flex;align-items:flex-start;gap:10px;padding-block:12px;padding-inline:12px 10px}
+.v0 .tile .av{margin-block-start:4px}
+.v0 .tile .pos{margin-block-start:2px}
+.v0 .tile.full{grid-column:1/-1}
+
+/* ---------- A. nameplates: the chair's medallion, then every member on an engraved plate ---------- */
+.vA .card{background:
+  linear-gradient(90deg,#14b1cc 0 20%,#12a52b 20% 40%,#b4d512 40% 60%,#fdd30a 60% 80%,#f6860f 80%) top/100% 5px no-repeat,
+  radial-gradient(120% 60% at 50% 0%,#eef7fc 0,#fff 70%)}
+.vA .chair{display:flex;align-items:center;gap:18px;padding:26px 18px 20px;padding-inline-start:22px}
+.vA .chair .medal{--m:4.25rem}
+.vA .chair .name{font-size:1.4375rem;font-weight:800;line-height:1.2;letter-spacing:-.005em}
+.vA .chair .role{display:inline-flex;align-items:flex-start;gap:6px;margin-block-start:6px;padding:4px 10px 4px 12px;border-radius:12px;background:var(--tint-soft);color:var(--tint-ink);font-weight:600;font-size:.9375rem;line-height:1.35}
+.vA .chair .role svg.i{inline-size:1.125rem;block-size:1.125rem;margin-block-start:1px}
+.vA .plates{display:grid;gap:10px;padding:2px 12px 12px}
+.vA .plate{position:relative;display:flex;align-items:center;gap:14px;padding:14px 14px;padding-inline-start:16px;border-radius:18px;
+  background:linear-gradient(180deg,#fff,#fafbfd);box-shadow:0 0 0 1px rgb(60 60 67 / .1),0 1px 0 #fff inset,0 3px 10px rgb(0 0 0 / .045)}
+.vA .plate::before{content:"";position:absolute;inset-block:12px;inset-inline-start:0;inline-size:4px;border-radius:4px;background:var(--hb)}
+.vA .plate .ic{display:grid;place-items:center;inline-size:2.75rem;block-size:2.75rem;border-radius:14px;background:var(--hs);color:var(--hi);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hb) 45%,transparent);flex:none}
+.vA .plate .pos{font-size:.8125rem;font-weight:700;color:var(--hi);line-height:1.3}
+.vA .plate .name{font-size:1.1875rem;font-weight:700;margin-block-start:1px}
+.vA .coast{display:block;inline-size:100%;block-size:34px;margin-block-start:-4px}
+
+/* ---------- B. the medallion gallery on a sky field with the logo's arcs ---------- */
+.vB .card{background:linear-gradient(180deg,#e4f3fa 0,#f3fafd 34%,#fff 62%)}
+.vB .arcs{position:absolute;inline-size:150px;block-size:150px;pointer-events:none;z-index:-1;opacity:.9}
+.vB .arcs.s{inset-block-start:-75px;inset-inline-start:-75px}
+.vB .arcs.e{inset-block-start:-75px;inset-inline-end:-75px}
+.vB .arcs i{position:absolute;inset:var(--in);border-radius:50%;border:3px solid var(--hb);opacity:.55}
+.vB .chair{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 20px 4px}
+.vB .chair .medal{--m:4.75rem;margin-block-end:14px}
+.vB .chair .name{font-size:1.5rem;font-weight:800;line-height:1.2}
+.vB .chair .role{display:inline-flex;align-items:center;gap:6px;margin-block-start:8px;padding:6px 14px;border-radius:999px;background:#fff;color:var(--tint-ink);font-weight:600;font-size:.9375rem;line-height:1.3;box-shadow:0 0 0 1px rgb(10 111 150 / .2),0 2px 8px rgb(10 111 150 / .08)}
+.vB .chair .role svg.i{inline-size:1.125rem;block-size:1.125rem}
+.vB .rule{display:flex;align-items:center;gap:10px;margin:16px 20px 12px;color:var(--label-3);font-size:.8125rem;font-weight:700}
+.vB .rule::before,.vB .rule::after{content:"";flex:1;block-size:1px;background:linear-gradient(90deg,transparent,rgb(60 60 67 / .25),transparent)}
+.vB .gallery{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:0 12px 16px}
+.vB .gal{inline-size:calc((100% - 12px) / 2);min-inline-size:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 10px 14px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px rgb(60 60 67 / .08),0 6px 16px rgb(9 50 80 / .07)}
+.vB .gal .mm{position:relative;margin-block-end:12px}
+.vB .gal .av{inline-size:3.5rem;block-size:3.5rem;font-size:1.0625rem;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--hb),0 6px 12px rgb(0 0 0 / .08)}
+.vB .gal .ib{position:absolute;inset-block-end:-6px;inset-inline-end:-10px;display:grid;place-items:center;inline-size:1.75rem;block-size:1.75rem;border-radius:50%;background:var(--hs);color:var(--hi);box-shadow:0 0 0 2.5px #fff,inset 0 0 0 1px color-mix(in srgb,var(--hb) 55%,transparent)}
+.vB .gal .ib svg.i{inline-size:1rem;block-size:1rem;stroke-width:2}
+.vB .gal .name{font-size:1.0625rem;font-weight:700}
+.vB .gal .pos{font-size:.875rem;margin-block-start:3px}
+.vB .coast{display:block;inline-size:100%;block-size:30px}
+
+/* ---------- C. the certificate: a framed honour roll, centred, with a serif for the names ---------- */
+.vC .card{background:radial-gradient(110% 50% at 50% 0%,#fff8d6 0,#fffdf5 45%,#fffefa 100%)}
+.vC .card::before{content:"";position:absolute;inset:8px;border-radius:20px;border:1.5px solid rgb(253 211 10 / .85);pointer-events:none}
+.vC .card::after{content:"";position:absolute;inset:13px;border-radius:16px;border:1px solid rgb(107 76 0 / .14);pointer-events:none}
+.vC .inner{position:relative;padding:28px 22px 26px;text-align:center}
+.vC .emblem{display:block;inline-size:56px;block-size:56px;margin:0 auto 6px}
+.vC .chair .medal{--m:4.5rem;margin:12px auto 12px}
+.vC .chair .name{font-family:var(--serif);font-size:1.75rem;font-weight:700;line-height:1.15}
+.vC .chair .role{display:flex;justify-content:center;align-items:flex-start;gap:6px;margin-block-start:6px;color:var(--tint-ink);font-weight:600;font-size:.9375rem;line-height:1.35}
+.vC .chair .role svg.i{inline-size:1.125rem;block-size:1.125rem;margin-block-start:1px}
+.vC .orn{display:block;inline-size:150px;block-size:22px;margin:18px auto 16px}
+.vC .roll{display:grid;gap:18px}
+.vC .roll.two .name{font-size:1.1875rem}
+.vC .roll li{display:flex;flex-direction:column;align-items:center}
+.vC .shield{position:relative;display:grid;place-items:center;inline-size:2.5rem;block-size:2.75rem;color:var(--hi);margin-block-end:6px}
+.vC .shield svg.bg{position:absolute;inset:0;inline-size:100%;block-size:100%}
+.vC .shield svg.i{position:relative;inline-size:1.125rem;block-size:1.125rem;margin-block-end:3px;stroke-width:2}
+.vC .roll .name{font-family:var(--serif);font-size:1.3125rem;font-weight:700;line-height:1.2}
+.vC .roll .pos{font-size:.875rem;color:var(--label-2);margin-block-start:2px}
+@media (min-width:0){.vC .roll.two{grid-template-columns:1fr 1fr;gap:20px 12px}}
+.vC .roll.two li.full{grid-column:1/-1}
+
+/* ---------- motion: once, time-based, never tied to scrolling ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .play .card{animation:rise .6s var(--out) both}
+  .play .chair{animation:fadein .7s var(--out) .1s both}
+  .play .medal{animation:pop .7s var(--spring) .15s both}
+  .play .medal::before{animation:turn 3.2s cubic-bezier(.45,0,.55,1) 1s 3}
+  .play [data-i]{animation:rise .55s var(--out) both;animation-delay:calc(.35s + var(--i) * 80ms)}
+  .play.vA .plate::before{animation:grow .6s var(--out) both;animation-delay:calc(.5s + var(--i) * 80ms)}
+  .play .coast path{stroke-dasharray:420;animation:draw 1.6s var(--out) .4s both}
+  .play.vB .arcs i{animation:pop .9s var(--spring) both;animation-delay:calc(.1s + var(--j) * 90ms)}
+  .play.vB .gal .ib{animation:pop .5s var(--spring) both;animation-delay:calc(.7s + var(--i) * 80ms)}
+  .play.vC .orn path{stroke-dasharray:200;animation:draw 1.2s var(--out) .5s both}
+}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes fadein{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes draw{from{stroke-dashoffset:420}}
+@keyframes turn{to{--a:360deg}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Role icons: 24 grid, 1.75 stroke, round ends. -->
+  <symbol id="i-chair" viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.1 5.6.8-4 3.9.9 5.6L12 16.3 7 18.9l.9-5.6-4-3.9 5.6-.8z"/></symbol>
+  <symbol id="i-secretary" viewBox="0 0 24 24"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/><path d="M14 20h6"/></symbol>
+  <symbol id="i-treasurer" viewBox="0 0 24 24"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-5"/><path d="M5 11.5v5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-5"/></symbol>
+  <symbol id="i-special" viewBox="0 0 24 24"><path d="M12 19.5s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.4-7.5 10-7.5 10z"/><path d="M8.5 11.5h2l1-2 1.5 4 1-2h1.5"/></symbol>
+  <symbol id="i-religious" viewBox="0 0 24 24"><path d="M12 6.5C10.3 5.2 7.8 4.5 4 4.5v13c3.8 0 6.3.7 8 2 1.7-1.3 4.2-2 8-2v-13c-3.8 0-6.3.7-8 2z"/><path d="M12 6.5v13"/></symbol>
+  <symbol id="i-secondary" viewBox="0 0 24 24"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.3c0 1.3 2.5 2.7 5.5 2.7s5.5-1.4 5.5-2.7v-4.3"/><path d="M21.5 9.5v5"/></symbol>
+  <symbol id="i-primary" viewBox="0 0 24 24"><path d="M7 7.5V6a5 5 0 0 1 10 0v1.5"/><rect x="5" y="7.5" width="14" height="13" rx="3.5"/><path d="M9 13.5h6"/><path d="M9 20.5v-4h6v4"/></symbol>
+  <symbol id="i-kinder" viewBox="0 0 24 24"><rect x="4" y="12" width="7" height="7" rx="1.5"/><rect x="13" y="12" width="7" height="7" rx="1.5"/><rect x="8.5" y="4.5" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 10v4h3l7 4.5v-13L7 10z"/><path d="M17.5 9a4 4 0 0 1 0 6"/></symbol>
+  <symbol id="i-member" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M16 14.2c2.4 0 4 1.5 4.5 4.3"/></symbol>
+  <!-- The logo's emblem, simplified: the yellow double ring, five figures fanned over two red waves. -->
+  <symbol id="emblem" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="29" fill="none" stroke="#fdd30a" stroke-width="3"/>
+    <circle cx="32" cy="32" r="25.5" fill="none" stroke="#fdd30a" stroke-width="1.2" opacity=".8"/>
+    <g stroke="none"><circle cx="19" cy="27" r="3" fill="#14b1cc"/><circle cx="24" cy="19.5" r="3" fill="#12a52b"/><circle cx="32" cy="16" r="3" fill="#b4d512"/><circle cx="40" cy="19.5" r="3" fill="#fdd30a"/><circle cx="45" cy="27" r="3" fill="#f6860f"/></g>
+    <path d="M17 39c6-4 12-4 15-2s9 2 15-2" fill="none" stroke="#ee1c25" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M19 44c6-4 11-4 14-2s8 2 13-2" fill="none" stroke="#ee1c25" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="shield" viewBox="0 0 40 44"><path d="M20 2.5l15.5 5.5v12.5c0 10-6.6 17.4-15.5 21-8.9-3.6-15.5-11-15.5-21V8z"/></symbol>
+</svg>
+
+<header class="top">
+  <h1>הנהגת ההורים העירונית: סבב שני, עיצוב רשמי ומכובד</h1>
+  <span class="ctl">רוחב
+    <span class="seg" role="group" aria-label="רוחב הטלפון" id="wseg">
+      <button type="button" data-w="320" aria-pressed="false">320</button>
+      <button type="button" data-w="375" aria-pressed="true">375</button>
+    </span>
+  </span>
+  <span class="ctl">חברים
+    <span class="seg" role="group" aria-label="מספר חברים" id="nseg">
+      <button type="button" data-n="3" aria-pressed="false">3</button>
+      <button type="button" data-n="4" aria-pressed="false">4</button>
+      <button type="button" data-n="6" aria-pressed="true">6</button>
+      <button type="button" data-n="11" aria-pressed="false">11</button>
+      <button type="button" data-n="12" aria-pressed="false">12</button>
+    </span>
+  </span>
+  <label class="ctl"><input type="checkbox" id="stress"> שם ותפקיד ארוכים</label>
+  <button type="button" class="replay" id="replay">הפעלה חוזרת של התנועה</button>
+</header>
+
+<div class="intro">
+  <p>שש החברות והחברים האמיתיים, בסדר של המנהל. ב־3, 4, 11 ו־12 חברים, ובבדיקת שם ארוך, השמות הנוספים הם לבדיקה בלבד ("שם לבדיקה").</p>
+  <p>בכל ההצעות: כל שם מלא נראה; השורות אינן קישורים; התנועה רצה פעם אחת בטעינה ואינה קשורה לגלילה; האור בטבעת של היו״ר מסתובב שלוש פעמים ונעצר; עם "הפחתת תנועה" הכול פשוט מופיע.</p>
+  <p>הסמלים נבחרים לפי מילים בטקסט התפקיד שהמנהל מקליד, ותפקיד שאין לו מילה מוכרת מקבל את הסמל הכללי:</p>
+  <div class="legend" id="legend"></div>
+</div>
+
+<main class="grid" id="grid"></main>
+
+<script>
+const REAL = [
+  ['אודי ארביב','יו״ר הנהגת הורים העירוני'],
+  ['ענבל ירושלמי','מזכירת ועד עירוני'],
+  ['לילך רובין','סגנית חינוך מיוחד'],
+  ['לירון פריג','סגנית ממלכתי דתי'],
+  ['טלי לוי','סגנית על יסודי'],
+  ['עטרה רפאל','סגנית יסודי'],
+];
+const TEST_LETTERS = ['א','ב','ג','ד','ה','ו'];
+const extra = i => ['שם לבדיקה ' + TEST_LETTERS[i % 6] + '׳', 'תפקיד לבדיקה'];
+
+/* Role icon from words in the free-text position. Short words match whole words only (so סגנית is not גני). First match wins; "על יסודי" is tested before "יסודי".
+   Quotes (״ " ׳ ') are ignored, so יו"ר and יו״ר match alike. Anything else gets the neutral "member" icon. */
+const ROLES = [
+  ['chair',     /(^|\s)(יור|יוהר|יושב ראש|יושבת ראש)(\s|$)/, 'יו״ר'],
+  ['secretary', /מזכיר/, 'מזכיר/ה'],
+  ['treasurer', /גזבר/, 'גזבר/ית'],
+  ['speaker',   /דובר|תקשורת|הסברה/, 'דובר/ת'],
+  ['special',   /חינוך מיוחד|מיוחד|שילוב/, 'חינוך מיוחד'],
+  ['religious', /דתי|תורני/, 'ממלכתי דתי'],
+  ['secondary', /על יסודי|עליסודי|תיכון|חטיבה|חטיבת ביניים/, 'על יסודי'],
+  ['primary',   /יסודי/, 'יסודי'],
+  ['kinder',    /(^|\s)(גן|גני|גנים|הגיל הרך)(\s|$)/, 'גנים'],
+];
+function role(pos){
+  const s = pos.replace(/["'״׳]/g, '');
+  for (const [k, re] of ROLES) if (re.test(s)) return k;
+  return 'member';
+}
+const ic = k => `<svg class="i" aria-hidden="true"><use href="#i-${k}"/></svg>`;
+document.getElementById('legend').innerHTML =
+  ROLES.map(([k,,l]) => `<span>${ic(k)}${l}</span>`).join('') + `<span>${ic('member')}כל תפקיד אחר</span>`;
+
+function members(){
+  const n = state.n, long = document.getElementById('stress').checked;
+  let list = REAL.slice(0, Math.min(n, 6));
+  for (let i = 0; list.length < n; i++) list.push(extra(i));
+  if (long) list = list.map((m, i) =>
+    i === 2 ? ['אביגיל בן־שושן אלמוג', 'סגנית חינוך מיוחד ושילוב בבתי הספר'] :
+    i === 1 ? ['ענבל ירושלמי־כהנוביץ׳', m[1]] : m);
+  return list;
+}
+function ini(name){
+  const w = name.trim().split(/\s+/).filter(Boolean);
+  if (!w.length) return '';
+  if (w.length === 1) return w[0][0];
+  const a = w[0][0], b = w[w.length-1][0];
+  return /[א-ת]/.test(a) && /[א-ת]/.test(b) ? a + '״' + b : a + b;
+}
+const av = (n, cls='') => `<span class="av ${cls}" aria-hidden="true">${ini(n)}</span>`;
+const medal = n => `<span class="medal" aria-hidden="true">${av(n)}</span>`;
+const head = c => `<div class="gh"><h2 id="t-${c}">הנהגת ההורים העירונית</h2><em class="count"><span class="sr">מספר: </span>${state.n}</em></div>`;
+/* Netanya's coast: the logo's two red waves, with a sky line, drawn across the card's foot. */
+const coast = `<svg class="coast" viewBox="0 0 340 34" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 14C40 4 70 4 110 14s70 10 110 0 80-10 120 0" fill="none" stroke="#14b1cc" stroke-width="1.5" opacity=".5"/>
+  <path d="M0 22C40 12 70 12 110 22s70 10 110 0 80-10 120 0" fill="none" stroke="#ee1c25" stroke-width="2" opacity=".55"/>
+  <path d="M0 29C40 19 70 19 110 29s70 10 110 0 80-10 120 0" fill="none" stroke="#ee1c25" stroke-width="2" opacity=".35"/></svg>`;
+const arcs = side => `<span class="arcs ${side}" aria-hidden="true">${['h4','h3','h2','h1','h0'].map((h,j)=>`<i class="${h}" style="--in:${j*10}px;--j:${j}"></i>`).join('')}</span>`;
+
+const OPTIONS = [
+  { cls:'v0', letter:'0', ref:true, title:'היום (להשוואה)',
+    note:'יו״ר על פס תכלת, ואחריו אריחים שניים בשורה עם קווי רשת.',
+    trade:'קצר, אבל נראה כמו טבלה: לחברים אין נוכחות משלהם.',
+    body: m => { const [l, ...r] = m; return `<ul role="list">
+      <li class="lead">${av(l[0],'crest')}<span class="t"><span class="name">${l[0]}</span><span class="pos">${l[1]}</span></span></li>
+      ${r.map(([n,p],i)=>`<li class="tile h${i%6} ${r.length%2===1&&i===r.length-1?'full':''}">${av(n)}<span class="t"><span class="name">${n}</span><span class="pos">${p}</span></span></li>`).join('')}</ul>`; } },
+
+  { cls:'vA', letter:'א', title:'לוחיות כבוד',
+    note:'סרט בחמשת צבעי הלוגו בראש הכרטיס, מדליון ליו״ר עם טבעת זהב שאור עובר בה, ותפקידו בתווית עם סמל. כל חבר על לוחית שם משלו: פס צבע, סמל התפקיד, התפקיד מעל, השם גדול. בתחתית, שני הגלים האדומים של הלוגו כחוף נתניה.',
+    trade:'מה מוותרים: הכי קצר מהשלוש עד שישה חברים, אבל לוחית לכל חבר בשורה משלו, כך שעם 11־12 חברים הוא מתארך. כל חבר מקבל אותו כבוד, ושם ארוך תמיד נכנס ברוחב מלא.',
+    body: m => { const [l, ...r] = m; return `
+      <div class="chair">${medal(l[0])}<span class="t"><span class="name">${l[0]}</span><span class="role">${ic(role(l[1]))}<span>${l[1]}</span></span></span></div>
+      <ul role="list" class="plates">${r.map(([n,p],i)=>`<li class="plate h${i%6}" data-i style="--i:${i}"><span class="ic">${ic(role(p))}</span><span class="t"><span class="pos">${p}</span><span class="name">${n}</span></span></li>`).join('')}</ul>
+      ${coast}`; } },
+
+  { cls:'vB', letter:'ב', title:'גלריית מדליונים',
+    note:'שדה תכלת בהיר עם קשתות הלוגו בשתי הפינות. היו״ר במרכז, מדליון גדול עם טבעת זהב, התפקיד בתווית לבנה. החברים בכרטיסים לבנים שניים בשורה: מונוגרמה בטבעת צבע, סמל התפקיד בתג על המדליון, השם והתפקיד מתחת. שורה אחרונה קצרה מתמרכזת.',
+    trade:'מה מוותרים: הכי חגיגי, אבל הכי גבוה מהשלוש; בטלפון של 320 העמודות צרות ושם או תפקיד ארוך יורד לשתיים־שלוש שורות.',
+    body: m => { const [l, ...r] = m; return `${arcs('s')}${arcs('e')}
+      <div class="chair">${medal(l[0])}<span class="name">${l[0]}</span><span class="role">${ic(role(l[1]))}<span>${l[1]}</span></span></div>
+      <div class="rule" aria-hidden="true">חברי ההנהגה</div>
+      <ul role="list" class="gallery">${r.map(([n,p],i)=>`<li class="gal h${i%6}" data-i style="--i:${i}"><span class="mm">${av(n)}<span class="ib">${ic(role(p))}</span></span><span class="name">${n}</span><span class="pos">${p}</span></li>`).join('')}</ul>
+      ${coast}`; } },
+
+  { cls:'vC', letter:'ג', title:'תעודת כבוד',
+    note:'כמו תעודה רשמית: מסגרת כפולה בצהוב הלוגו על רקע שמנת, סמל הוועד (הטבעת, הדמויות והגלים) בראש, היו״ר במדליון, קישוט גלים, ואז החברים ממורכזים, שניים בשורה (אחד בשורה כשיש שלושה או פחות): מגן בצבע עם סמל התפקיד, השם בגופן עם סריפים, התפקיד מתחת.',
+    trade:'מה מוותרים: הכי טקסי, אבל מכניס גופן שני לאתר (Frank Ruhl Libre לשמות, החלטה חדשה מעבר ל־D-007), והכול ממורכז, כך שהעין קופצת בין שורות.',
+    body: m => { const [l, ...r] = m; const two = r.length >= 4; return `<div class="inner">
+      <svg class="emblem" aria-hidden="true"><use href="#emblem"/></svg>
+      <div class="chair">${medal(l[0])}<span class="name">${l[0]}</span><span class="role">${ic(role(l[1]))}<span>${l[1]}</span></span></div>
+      <svg class="orn" viewBox="0 0 150 22" aria-hidden="true"><path d="M2 11h40M108 11h40" stroke="#fdd30a" stroke-width="1.5" fill="none"/><path d="M50 9c6-4 12-4 15-2s10 2 16-2 13-3 19 0" stroke="#ee1c25" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/><path d="M52 15c6-4 11-4 14-2s10 2 16-2 12-3 17 0" stroke="#ee1c25" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"/></svg>
+      <ul role="list" class="roll ${two ? 'two' : ''}">${r.map(([n,p],i)=>`<li class="h${i%6} ${two && r.length%2===1 && i===r.length-1 ? 'full' : ''}" data-i style="--i:${i}"><span class="shield" aria-hidden="true"><svg class="bg" viewBox="0 0 40 44"><use href="#shield" fill="var(--hs)" stroke="var(--hb)" stroke-width="1.5"/></svg>${ic(role(p))}</span><span class="name">${n}</span><span class="pos">${p}</span></li>`).join('')}</ul>
+    </div>`; } },
+];
+
+const state = { n: 6 };
+const grid = document.getElementById('grid');
+function render(){
+  const data = members();
+  grid.innerHTML = OPTIONS.map(o => `
+    <article class="opt ${o.ref?'ref':''}">
+      <h3><span class="letter" aria-hidden="true">${o.letter}</span>${o.title}<span class="badge" data-h></span></h3>
+      <p>${o.note}</p>
+      <p class="trade">${o.trade}</p>
+      <div class="phone"><section class="${o.cls} play" aria-labelledby="t-${o.cls}">
+        ${head(o.cls)}
+        <div class="card">${o.body(data)}</div>
+      </section></div>
+    </article>`).join('');
+  requestAnimationFrame(() => {
+    const base = grid.querySelector('.v0').getBoundingClientRect().height;
+    grid.querySelectorAll('.opt').forEach(a => {
+      const h = Math.round(a.querySelector('section').getBoundingClientRect().height);
+      const w = Math.round(a.querySelector('.phone').getBoundingClientRect().width);
+      const d = Math.round(h - base);
+      a.querySelector('[data-h]').textContent = `${h}px ברוחב ${w}` + (a.classList.contains('ref') ? '' : ` · ${d >= 0 ? '+' : '−'}${Math.abs(d)} מהיום`);
+    });
+  });
+}
+function seg(id, key, fn){
+  document.querySelectorAll('#' + id + ' button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#' + id + ' button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    fn(b.dataset[key]); render();
+  }));
+}
+seg('wseg', 'w', w => document.documentElement.style.setProperty('--w', w + 'px'));
+seg('nseg', 'n', n => state.n = +n);
+document.getElementById('stress').addEventListener('change', render);
+document.getElementById('replay').addEventListener('click', render);
+const params = new URLSearchParams(location.search);
+if (params.get('w')) document.querySelector(`#wseg [data-w="${params.get('w')}"]`)?.click();
+if (params.get('n')) document.querySelector(`#nseg [data-n="${params.get('n')}"]`)?.click();
+if (params.get('long')) { document.getElementById('stress').checked = true; }
+document.fonts.ready.then(render);
+render();
+</script>
+</body>
+</html>

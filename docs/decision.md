@@ -2,6 +2,26 @@
 
 Newest first. A decision here overrides conflicting proposals in `PRD.md` and `tech-stack.md`.
 
+## D-049 — The leadership section is a certificate of honour (2026-12-04)
+
+**Decided by the owner**, who asked for the section to be redesigned ("it's a very important table"), then for it to
+be "more formal because those are cities representatives. They must be showed honorably", and chose option ג
+("תעודת כבוד") from `uiux/mockups/leadership-redesign-round2.html`.
+
+- A cream card in a double gold frame: a simple drawing of the logo, the first member in the admin's order in a
+  medallion with a gold ring, the logo's waves, then the others centred, each under a shield with the icon of their
+  role. From four members after the first they stand two to a row; a lone last one takes the row.
+- **A second font:** Frank Ruhl Libre (Google Fonts through `next/font`, not preloaded), for the names in this section
+  only. The option said it adds a font; choosing it amends D-007 for these names alone.
+- The icon comes from words in the position, which is free text; an unknown position gets a neutral icon.
+- Replaces the layout of D-033 and D-036: the section is no longer short (about 690px with six members at 375px,
+  from about 360px) and is no longer built from the shared `List`. Every name still shows whole and never fades while
+  scrolling.
+- *Claude's call, open to change:* the light round the medallion turns twice, not the mock's three times, so it is
+  done within five seconds and needs no pause control.
+
+---
+
 ## D-048 — The installed app can share itself (2026-12-04)
 
 **Asked for by the owner** ("add options to share the web app when it installed as PWA"). **The placement, options

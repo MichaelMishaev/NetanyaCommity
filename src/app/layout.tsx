@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Heebo } from 'next/font/google';
+import { Frank_Ruhl_Libre, Heebo } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { ServiceWorkerRegistration } from '@/components/common/ServiceWorkerRegistration';
 import { siteUrl } from '@/lib/site-url';
@@ -11,6 +11,15 @@ import './globals.css';
 const heebo = Heebo({
   subsets: ['hebrew', 'latin'],
   variable: '--font-heebo',
+  preload: false,
+  display: 'swap',
+});
+
+// D-049: the serif of the representatives' names in the leadership section, and nowhere else.
+const frank = Frank_Ruhl_Libre({
+  subsets: ['hebrew', 'latin'],
+  weight: ['700'],
+  variable: '--font-frank',
   preload: false,
   display: 'swap',
 });
@@ -37,7 +46,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // data-scroll-behavior: in-page anchors scroll smoothly; route changes jump to the top at once.
-    <html lang="he" dir="rtl" className={heebo.variable} data-scroll-behavior="smooth">
+    <html lang="he" dir="rtl" className={`${heebo.variable} ${frank.variable}`} data-scroll-behavior="smooth">
       <body>
         {children}
         <ServiceWorkerRegistration />

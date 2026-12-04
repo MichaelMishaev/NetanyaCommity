@@ -86,6 +86,9 @@
   /* The logo's yellow as light from the masthead's corner; the vendors card's tone-on-tone rings */
   --color-hero-glow: rgb(253 206 3 / 0.3);
   --color-ring-dark: rgb(3 40 60 / 0.3);
+  /* The leadership's certificate (D-049): cream paper, warmer at its head */
+  --color-cream: #fffefa;
+  --color-cream-glow: #fff8d6;
 
   /* Top wash, the fade under the scrolled top bar, the selected-tab pill */
   --color-wash-teal: rgb(1 164 174 / 0.28);
@@ -164,6 +167,8 @@
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Hebrew", var(--font-heebo), system-ui, "Segoe UI", Arial,
     sans-serif;
   --font-heading: var(--font-sans);
+  /* D-049: names in the leadership section only. */
+  --font-serif: var(--font-frank), "Times New Roman", serif;
 
   /* shadcn/ui theme names, mapped onto the design tokens */
   --color-background: var(--background);
