@@ -150,3 +150,15 @@ Railway proxy-header and physical iPhone checks after launch. Both checks remain
 - Four more entries were first held back: the spreadsheet gives two pairs one number each. The owner then asked to
   add them as written, and they were created the same way. Their numbers are not confirmed.
 - Checked on the live vendor list: 24 vendors and all nine types.
+
+## Release 2026-12-04 (fifth): the leadership as a certificate of honour (D-049)
+
+- Railway deployment `16520f8c-c70a-41e6-9b10-7d7d4c0f40bb` succeeded at revision `e0555fb`. No migrations.
+- Before the push: full CI in the session's worktree (lint, type check, 1946 tests, production build); the no-loss
+  check by a separate Opus agent: `NO LOSS`. The browser suite was not run.
+- Reviews: no independent code review (no critical path changed). The releasing session wrote the tests and the code.
+- Live read-only checks: home, vendors, add form, events, library, protocols and bylaws show their headings;
+  signed-out `/admin` goes to sign-in. The new section at 320 and 375px (Chromium): six members, six role icons, the
+  serif loads, no sideways scroll, no cut name, no console errors.
+- Open: a real iPhone; tablet width; large text; the browser suite against the new section. The shared list's
+  two-column and featured variants and the small avatar sizes are no longer used by any screen and were left in place.
