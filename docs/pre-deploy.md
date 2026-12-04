@@ -140,3 +140,12 @@ Railway proxy-header and physical iPhone checks after launch. Both checks remain
   headings; signed-out `/admin` goes to sign-in. The vendor list has the new rows and the shipped scripts have the
   share sheet's text. Sharing was tried only locally with installed mode emulated.
 - Open: share and the vendor card on a real iPhone and Android installed app; signed-in production checks.
+
+## Production data 2026-12-04: the committee's vendors (D-042)
+
+- **Owner asked** ("add those vendors to production and categorize as in the Excel"). 20 entries from the committee's
+  spreadsheet went in through the public add and edit forms, keeping the write limit: types added to the six vendors
+  already listed, and 14 vendors created. Each type follows the spreadsheet tab the entry sits on. No recommender
+  names. Every write has a revision.
+- Four entries stay out until the owner confirms their numbers: the spreadsheet gives two pairs one number each.
+- Checked on the live vendor list: 20 vendors and all nine types.
