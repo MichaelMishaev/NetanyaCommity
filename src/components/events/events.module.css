@@ -49,3 +49,9 @@
     }
   }
 }
+
+/* The home's calendar: its rows appear on a tap, so neither the leaf nor the ring waits for a scroll. */
+.still,
+.still::after {
+  animation: none !important;
+}

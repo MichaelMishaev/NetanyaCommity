@@ -2,6 +2,28 @@
 
 Newest first. A decision here overrides conflicting proposals in `PRD.md` and `tech-stack.md`.
 
+## D-045 — The home shows a calendar of all the events (2026-12-04)
+
+**Decided by the owner:** "on the main page must see a calendar with all those events", then option ב of
+`uiux/mockups/home-calendar-options.html`. Replaces the home's list of the next three upcoming events (design.md §7).
+
+- One month grid, Sunday first, September to August (widened if an event falls outside), days with events marked;
+  under it the events of the selected day, past and cancelled ones included. "לכל האירועים" stays.
+- It opens on today if today has an event, else on the next event's day (a cancelled one included, so it is seen). Changing month selects that month's first
+  day with an event.
+- Unchanged: with no events at all the section is not shown (D-018).
+- Without JavaScript the opening month and day are shown; the full list is at `/events`.
+
+## D-043 — An event's place is required (2026-12-04)
+
+**Decided by the owner**, on the new-event form: "Must add a location." Replaces "optional" for "מקום" in D-040.
+
+- Adding or editing an event without a place is refused on the server with `place: 'required'` and the form's existing
+  "צריך למלא את השדה." A value of only spaces or invisible characters counts as empty. The 120-character limit stays.
+- No migration: `event.place` stays nullable, so events already saved without a place are still shown without one.
+  Editing such an event requires a place before it can be saved. Cancelling and restoring it do not.
+- **Tests changed with the requirement,** by a separate test author under this ruling.
+
 ## D-042 — Vendors have types; anyone may add a type after being asked again (2026-12-04)
 
 **Decided by the owner:** the vendors page shows types first (design א of

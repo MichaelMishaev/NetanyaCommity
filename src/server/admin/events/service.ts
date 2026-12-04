@@ -78,7 +78,8 @@ function inYear(startsAt: Date, year: { startsOn: string; endsOn: string }): boo
 }
 
 /** An event's values as the audit log keeps them. */
-function auditable({ title, startsAt, place, description }: EventFields): AuditValues {
+/** Takes a stored row too, whose place may still be null (saved before D-043). */
+function auditable({ title, startsAt, place, description }: Omit<EventFields, 'place'> & { place: string | null }): AuditValues {
   return { title, startsAt: startsAt.toISOString(), place, description };
 }
 

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לוח אירועים בדף הבית: שתי אפשרויות</title>
+<style>
+  :root { --tint:#2c6890; --red:#c4000b; --bg:#f2f2f7; --card:#fff; --label:#1c1c1e; --label2:#5f5f66; --fill:#eeeeef; --line:#3c3c4326; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px 8px 40px; background:#dfe3e8; color:var(--label); font-family:Rubik, Assistant, system-ui, sans-serif; }
+  .phones { display:flex; flex-wrap:wrap; gap:24px; justify-content:center; align-items:flex-start; }
+  .phone { width:min(375px,100%); background:var(--bg); border-radius:32px; padding:20px 14px; }
+  h1 { font-size:15px; text-align:center; margin:0 0 16px; font-weight:600; }
+  h2 { font-size:20px; margin:0 4px 10px; }
+  .name { font-size:13px; color:var(--label2); margin:0 4px 12px; }
+  .card { background:var(--card); border-radius:26px; padding:12px; }
+  .bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .bar b { font-size:17px; }
+  button { font:inherit; color:inherit; border:0; background:none; cursor:pointer; }
+  .nav { width:44px; height:44px; border-radius:50%; background:var(--fill); font-size:20px; }
+  .nav:disabled { opacity:.3; cursor:default; }
+  .grid { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; }
+  .dow { font-size:12px; color:var(--label2); padding:4px 0; }
+  .day { height:44px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border-radius:14px; font-size:15px; font-variant-numeric:tabular-nums; padding:0; }
+  .day.has { background:#fff0b8; color:#6b4c00; font-weight:700; }
+  .day.today { box-shadow:inset 0 0 0 2px var(--tint); }
+  .day.sel { background:var(--tint); color:#fff; }
+  .dots { display:flex; gap:2px; height:5px; }
+  .dots i { width:5px; height:5px; border-radius:50%; background:var(--red); }
+  .day.sel .dots i { background:#fff; }
+  .list { margin-top:10px; border-top:1px solid var(--line); }
+  .ev { display:flex; gap:12px; align-items:center; padding:10px 2px; border-bottom:1px solid var(--line); }
+  .ev:last-child { border-bottom:0; }
+  .tile { width:46px; border-radius:12px; background:var(--fill); text-align:center; padding:4px 0; flex:none; }
+  .tile small { display:block; color:var(--red); font-size:11px; font-weight:700; }
+  .tile b { font-size:18px; }
+  .ev p { margin:0; font-size:13px; color:var(--label2); }
+  .ev strong { font-size:15px; }
+  .off strong { text-decoration:line-through; }
+  .empty { font-size:14px; color:var(--label2); text-align:center; padding:14px; margin:0; }
+</style>
+</head>
+<body>
+<h1>לוח אירועים בדף הבית · נתוני דוגמה</h1>
+<div class="phones">
+  <section class="phone">
+    <h2>א. לוח + אירועי החודש</h2>
+    <p class="name">כל אירועי החודש מופיעים מתחת ללוח, בלי ללחוץ. (מומלץ)</p>
+    <div class="card" data-mode="month"></div>
+  </section>
+  <section class="phone">
+    <h2>ב. לוח + היום שנבחר</h2>
+    <p class="name">קצר יותר. לוחצים על יום מסומן כדי לראות את האירועים שלו.</p>
+    <div class="card" data-mode="day"></div>
+  </section>
+</div>
+<script>
+  const TODAY = '2026-12-04';
+  const EVENTS = [
+    ['2026-09-08','18:00','פתיחת שנה','אולם לדוגמה'],
+    ['2026-11-17','19:30','ישיבת הנהגה','חדר ישיבות לדוגמה'],
+    ['2026-12-07','19:00','ישיבת ועד עירוני','אולם לדוגמה'],
+    ['2026-12-15','17:00','מפגש ועדי בתי ספר','ספרייה לדוגמה'],
+    ['2026-12-15','20:00','הרצאה להורים','אולם לדוגמה'],
+    ['2026-12-23','18:30','ועדת תרבות','חדר ישיבות לדוגמה', true],
+    ['2027-01-12','19:00','ישיבת הנהגה','חדר ישיבות לדוגמה'],
+    ['2027-03-02','10:00','אירוע קהילתי','פארק לדוגמה'],
+  ];
+  const MONTHS = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+  const SHORT = ['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'];
+  const pad = (n) => String(n).padStart(2, '0');
+
+  for (const card of document.querySelectorAll('[data-mode]')) {
+    const mode = card.dataset.mode;
+    let index = 3; // September = 0, so 3 is December
+    let selected = '2026-12-07';
+    const draw = () => {
+      const month = (8 + index) % 12, year = index < 4 ? 2026 : 2027;
+      const prefix = `${year}-${pad(month + 1)}`;
+      const days = new Date(year, month + 1, 0).getDate(), lead = new Date(year, month, 1).getDay();
+      let cells = 'אבגדהוש'.split('').map((d) => `<div class="dow">${d}׳</div>`).join('') + '<div></div>'.repeat(lead);
+      for (let d = 1; d <= days; d++) {
+        const date = `${prefix}-${pad(d)}`;
+        const count = EVENTS.filter((e) => e[0] === date).length;
+        const cls = ['day', count && 'has', date === TODAY && 'today', mode === 'day' && date === selected && 'sel'].filter(Boolean).join(' ');
+        cells += `<button class="${cls}" data-date="${date}" aria-label="${d} ב${MONTHS[month]}, ${count} אירועים">${d}<span class="dots">${'<i></i>'.repeat(count)}</span></button>`;
+      }
+      const shown = EVENTS.filter((e) => mode === 'day' ? e[0] === selected : e[0].startsWith(prefix));
+      const rows = shown.map(([date, time, title, place, off]) =>
+        `<div class="ev${off ? ' off' : ''}"><div class="tile"><small>${SHORT[+date.slice(5, 7) - 1]}</small><b>${+date.slice(8)}</b></div><div><strong>${title}</strong><p>${time} · ${place}${off ? ' · בוטל' : ''}</p></div></div>`).join('');
+      card.innerHTML = `<div class="bar"><button class="nav" data-step="-1" aria-label="החודש הקודם" ${index === 0 ? 'disabled' : ''}>›</button><b>${MONTHS[month]} ${year}</b><button class="nav" data-step="1" aria-label="החודש הבא" ${index === 11 ? 'disabled' : ''}>‹</button></div>
+        <div class="grid">${cells}</div>
+        <div class="list">${rows || `<p class="empty">${mode === 'day' ? 'אין אירועים ביום הזה.' : 'אין אירועים בחודש הזה.'}</p>`}</div>`;
+    };
+    card.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.dataset.step) {
+        index += +button.dataset.step;
+        selected = `${index < 4 ? 2026 : 2027}-${pad((8 + index) % 12 + 1)}-01`;
+      } else selected = button.dataset.date;
+      draw();
+    });
+    draw();
+  }
+</script>
+</body>
+</html>

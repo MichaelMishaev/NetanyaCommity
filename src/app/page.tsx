@@ -16,6 +16,7 @@ import { PageHead } from '@/components/home/PageHead';
 import { SchoolsView } from '@/components/home/SchoolsView';
 import { VendorsButton } from '@/components/home/VendorsButton';
 import { getDb } from '@/db/client';
+import { israelParts } from '@/lib/israel-time';
 import { home } from '@/locales/he/home';
 import { getCitywideLeadership } from '@/server/leadership';
 import { resolveMunicipality } from '@/server/municipality';
@@ -60,7 +61,7 @@ export default async function HomePage() {
           >
             <LeadershipView state={state.leadership} />
           </SectionBoundary>
-          <EventsView events={events} />
+          <EventsView events={events} today={israelParts(new Date()).date} />
           {/* "מהכיתה ועד העיר" (StructureView) is hidden for now (D-034); the component stays for when it returns. */}
           <SchoolsView schools={schools} />
         </div>

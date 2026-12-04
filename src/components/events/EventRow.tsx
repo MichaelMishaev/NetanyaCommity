@@ -40,13 +40,14 @@ type EventRowProps = {
   next?: boolean | undefined;
   /** The calendars show the description; the home leaves it out. */
   withDescription?: boolean | undefined;
+  still?: boolean | undefined;
 };
 
 /**
  * One event as one list item: the date tile (the row's `<time>`), the title, when and where, and in words whether
  * it was cancelled or changed. Not a link: there is no event page.
  */
-export function EventRow({ event, next = false, withDescription = false }: EventRowProps) {
+export function EventRow({ event, next = false, withDescription = false, still = false }: EventRowProps) {
   const day = dayParts(event.date);
   const cancelled = event.status === 'cancelled';
 
@@ -63,6 +64,7 @@ export function EventRow({ event, next = false, withDescription = false }: Event
         className={cn(
           styles.leaf,
           next && styles.next,
+          still && styles.still,
           'relative grid min-h-14 w-13 shrink-0 content-center justify-items-center rounded-tile py-1 leading-[1.1]',
           next ? 'bg-events text-white' : 'bg-fill-2',
         )}

@@ -113,11 +113,19 @@ describe('parseEventInput', () => {
     expect(parse({ startsAt })).toEqual(refused({ startsAt: 'invalid_date' }));
   });
 
-  it('turns an empty or invisible-only optional value into null', () => {
-    expect(parse({ place: ' ‏ ', description: '​\n ' })).toMatchObject({
-      ok: true,
-      fields: { place: null, description: null },
-    });
+  it('turns an empty or invisible-only description into null', () => {
+    expect(parse({ description: '\u200b\n ' })).toMatchObject({ ok: true, fields: { description: null } });
+  });
+
+  // D-043.
+  it.each(['', '   ', ' ', '\t\n', '\r\n', '‏', '​', ' ‏​⠀ ', '\u0000'])('requires a place, also not %j', (place) => {
+    expect(parse({ place })).toEqual(refused({ place: 'required' }));
+  });
+
+  it('reports a missing place together with every other bad field', () => {
+    expect(
+      parse({ title: '', startsAt: '', place: ' \u200f ', description: 'א'.repeat(1001) }),
+    ).toEqual(refused({ title: 'required', startsAt: 'required', place: 'required', description: 'too_long' }));
   });
 
   it('cleans text, and the description keeps its line breaks', () => {

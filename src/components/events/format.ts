@@ -15,3 +15,16 @@ export function dayParts(date: string): { day: number; month: string; weekday: s
   const noon = new Date(`${date}T12:00:00Z`);
   return { day: noon.getUTCDate(), month: MONTH.format(noon), weekday: WEEKDAY.format(noon), full: FULL.format(noon) };
 }
+
+const MONTH_TITLE = new Intl.DateTimeFormat('he-IL', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const DAY_MONTH = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+
+/** "דצמבר 2026" for a `YYYY-MM` month. */
+export function monthTitle(month: string): string {
+  return MONTH_TITLE.format(new Date(`${month}-01T12:00:00Z`));
+}
+
+/** "7 בדצמבר" for a `YYYY-MM-DD` day. */
+export function dayAndMonth(date: string): string {
+  return DAY_MONTH.format(new Date(`${date}T12:00:00Z`));
+}

@@ -94,6 +94,7 @@ async function seedMeetings(page: Page): Promise<void> {
     await page.goto('/admin/events/new');
     await field(page, 'כותרת').fill(title);
     await field(page, 'מועד').fill(`${date}T18:00`);
+    await field(page, 'מקום').fill('אולם לבדיקה');
     await button(page, 'שמירה').click();
     await expect(page).toHaveURL(/\/admin\/events([?#].*)?$/);
   }

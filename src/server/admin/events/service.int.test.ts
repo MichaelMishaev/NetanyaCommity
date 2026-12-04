@@ -192,9 +192,9 @@ describe('addEvent', () => {
     await expectNoContactInAudit();
   });
 
-  it('stores nulls for the empty optional values', async () => {
-    const id = idFrom(await addEvent(db, cityA, { ...INPUT, place: '', description: ' \u200f ' }));
-    expect(await eventRow(id)).toMatchObject({ place: null, description: null });
+  it('stores null for an empty description', async () => {
+    const id = idFrom(await addEvent(db, cityA, { ...INPUT, description: ' \u200f ' }));
+    expect(await eventRow(id)).toMatchObject({ place: INPUT.place, description: null });
   });
 
   it.each<[string, Partial<EventInput>, object]>([
@@ -204,6 +204,10 @@ describe('addEvent', () => {
     ['a skipped time', { startsAt: '2027-03-26T02:30' }, { startsAt: 'invalid_date' }],
     ['a long place', { place: 'א'.repeat(121) }, { place: 'too_long' }],
     ['a long description', { description: 'א'.repeat(1001) }, { description: 'too_long' }],
+    ['an empty place', { place: '' }, { place: 'required' }],
+    ['a place of spaces', { place: ' \u00a0\t ' }, { place: 'required' }],
+    ['an invisible-only place', { place: '\u200f\u200b\u2800\u0000' }, { place: 'required' }],
+    ['no place and no title', { title: '', place: '' }, { title: 'required', place: 'required' }],
   ])('refuses %s and writes nothing', async (_case, overrides, errors) => {
     const before = await snapshot();
     expect(await addEvent(db, cityA, { ...INPUT, ...overrides })).toEqual(invalid(errors));
@@ -248,7 +252,6 @@ describe('updateEvent', () => {
     ['date', { startsAt: '2027-01-06T18:00' }],
     ['time', { startsAt: '2027-01-05T17:00' }],
     ['place', { place: 'מקום אחר' }],
-    ['removed place', { place: '' }],
   ])('marks a new %s as changed', async (_case, overrides) => {
     const id = await seedEvent();
     expect(await update(id, overrides)).toEqual({ ok: true, id, changed: true });
@@ -372,6 +375,14 @@ describe('updateEvent', () => {
     ['an empty title', { title: '' }, { title: 'required' }],
     ['a skipped time', { startsAt: '2027-03-26T02:30' }, { startsAt: 'invalid_date' }],
     ['a long place', { place: 'א'.repeat(121) }, { place: 'too_long' }],
+    ['a removed place', { place: '' }, { place: 'required' }],
+    ['a place of spaces', { place: ' \u00a0\t ' }, { place: 'required' }],
+    ['an invisible-only place', { place: '\u200f\u200b\u2800\u0000' }, { place: 'required' }],
+    [
+      'no place with other bad fields',
+      { title: '', place: '', description: 'א'.repeat(1001) },
+      { title: 'required', place: 'required', description: 'too_long' },
+    ],
   ])('refuses %s and writes nothing', async (_case, overrides, errors) => {
     const id = await seedEvent({ endsAt: END });
     const before = await snapshot();
@@ -445,6 +456,47 @@ describe('setEventCancelled', () => {
     expect(results.every((result) => result.ok)).toBe(true);
     expect(changedCount(results)).toBe(1);
     await expectOneAudit('event.cancel', 'event', id);
+  });
+});
+
+// D-043: no migration, so events saved without a place stay as they are until they are edited.
+describe('an event saved without a place', () => {
+  it('still reads with a null place', async () => {
+    const id = await seedEvent({ place: null });
+    expect(await getAdminEvent(db, cityA, id, NOW)).toMatchObject({ id, place: null });
+    expect(await listAdminEvents(db, cityA, NOW)).toMatchObject([{ id, place: null }]);
+    expect(await listPublicEvents(db, cityA, NOW)).toMatchObject([{ id, place: null }]);
+  });
+
+  it('can be cancelled and restored, and keeps its null place', async () => {
+    const id = await seedEvent({ place: null });
+    expect(await setEventCancelled(db, cityA, id, true)).toEqual({ ok: true, id, changed: true });
+    expect(await eventRow(id)).toMatchObject({ place: null, status: 'cancelled' });
+    expect(await setEventCancelled(db, cityA, id, false)).toEqual({ ok: true, id, changed: true });
+    expect(await eventRow(id)).toMatchObject({ place: null, status: 'changed' });
+    expect(await listPublicEvents(db, cityA, NOW)).toMatchObject([{ id, place: null }]);
+    expect((await audits()).map((row) => row.action).sort()).toEqual(['event.cancel', 'event.restore']);
+  });
+
+  it.each<[string, Partial<EventInput>]>([
+    ['unchanged', {}],
+    ['with a new title', { title: 'כותרת חדשה' }],
+    ['with a new time', { startsAt: '2027-01-05T17:00' }],
+  ])('cannot be saved again without one, %s', async (_case, overrides) => {
+    // The end time would be cleared by any accepted save.
+    const id = await seedEvent({ place: null, endsAt: END });
+    const before = await snapshot();
+    expect(await updateEvent(db, cityA, id, { ...INPUT, ...overrides, place: '' })).toEqual(invalid({ place: 'required' }));
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it('is saved once a place is given, as a change of place', async () => {
+    const id = await seedEvent({ place: null });
+    expect(await updateEvent(db, cityA, id, INPUT)).toEqual({ ok: true, id, changed: true });
+    expect(await eventRow(id)).toMatchObject({ place: INPUT.place, status: 'changed' });
+    const entry = await expectOneAudit('event.update', 'event', id);
+    expect(entry.before).toEqual({ place: null, status: 'scheduled' });
+    expect(entry.after).toEqual({ place: INPUT.place, status: 'changed' });
   });
 });
 

@@ -1,31 +1,7 @@
-import { render, within } from '@testing-library/react';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 import type { PublicEvent } from '@/server/contracts';
 import { EventsView } from './EventsView';
-
-// jsdom has neither; an animation may ask for them.
-beforeAll(() => {
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    addListener: () => {},
-    removeListener: () => {},
-    dispatchEvent: () => false,
-  }));
-  class Observer {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-    takeRecords() {
-      return [];
-    }
-  }
-  vi.stubGlobal('IntersectionObserver', Observer);
-  vi.stubGlobal('ResizeObserver', Observer);
-});
 
 // Synthetic data only.
 function make(title: string, date: string, extra: Partial<PublicEvent> = {}): PublicEvent {
@@ -34,7 +10,7 @@ function make(title: string, date: string, extra: Partial<PublicEvent> = {}): Pu
     title,
     date,
     startTime: '18:00',
-    place: null,
+    place: 'אולם אלון',
     description: null,
     status: 'scheduled',
     past: false,
@@ -42,75 +18,86 @@ function make(title: string, date: string, extra: Partial<PublicEvent> = {}): Pu
   };
 }
 
+const TODAY = '2026-12-04';
+
 /** As `listPublicEvents` gives them: soonest first. */
 const events: PublicEvent[] = [
-  make('אירוע שעבר', '2020-01-05', { past: true }),
-  make('ראשון בתור', '2099-01-05', { startTime: '17:15', place: 'אולם אלון' }),
-  make('שני בתור', '2099-02-06', { status: 'cancelled' }),
-  make('שלישי בתור', '2099-03-07'),
-  make('רביעי בתור', '2099-04-08'),
+  make('אירוע שעבר', '2026-11-17', { past: true }),
+  make('ראשון בדצמבר', '2026-12-07', { startTime: '17:15' }),
+  make('בוקר כפול', '2026-12-15', { status: 'cancelled' }),
+  make('ערב כפול', '2026-12-15', { startTime: '20:00', status: 'changed' }),
+  make('בינואר', '2027-01-12'),
 ];
 
-function section(list: readonly PublicEvent[] = events) {
-  const { container } = render(<EventsView events={list} />);
+function section(list: readonly PublicEvent[] = events, today = TODAY) {
+  const { container } = render(<EventsView events={list} today={today} />);
   return within(container).getByRole('region', { name: 'אירועים' });
 }
 
-/** The list items that are events: each holds one event's title. */
-const rowsOf = (element: HTMLElement) =>
-  within(element)
-    .queryAllByRole('listitem')
-    .filter((row) => events.some((entry) => row.textContent?.includes(entry.title)));
+const button = (element: HTMLElement, name: RegExp | string) => within(element).getByRole('button', { name });
+const shown = (element: HTMLElement) => events.map((e) => e.title).filter((title) => element.textContent?.includes(title));
 
 describe('EventsView', () => {
   it('renders nothing without events', () => {
-    const { container } = render(<EventsView events={[]} />);
+    const { container } = render(<EventsView events={[]} today={TODAY} />);
     expect(container.innerHTML).toBe('');
   });
 
-  it('is the #events section, with one link to all the events and none to a type', () => {
+  it('is the #events section, with one link to all the events', () => {
     const element = section();
     expect(element.id).toBe('events');
     expect(within(element).getByRole('link', { name: 'לכל האירועים' }).getAttribute('href')).toBe('/events');
     expect(within(element).getAllByRole('link')).toHaveLength(1);
-    expect(element.querySelector('a[href^="/events/"]')).toBeNull();
-    expect(element.textContent).not.toContain('לוחות');
   });
 
-  it('shows the next three upcoming events, soonest first, and no past one', () => {
+  it('opens on the next event’s month with that day selected and only its events', () => {
     const element = section();
-    const rows = rowsOf(element);
-    expect(rows).toHaveLength(3);
-    for (const [index, title] of ['ראשון בתור', 'שני בתור', 'שלישי בתור'].entries()) {
-      expect(rows[index]?.textContent).toContain(title);
-    }
-    expect(element.textContent).not.toContain('אירוע שעבר');
-    expect(element.textContent).not.toContain('רביעי בתור');
-    expect(element.textContent).not.toContain('אין אירועים קרובים.');
+    expect(element.textContent).toContain('דצמבר 2026');
+    expect(button(element, /^7 בדצמבר/).getAttribute('aria-pressed')).toBe('true');
+    expect(shown(element)).toEqual(['ראשון בדצמבר']);
+    for (const text of ['17:15', 'אולם אלון']) expect(element.textContent).toContain(text);
   });
 
-  it('gives each event its date, time, title and place, and marks a cancelled or updated one', () => {
-    const [first, second, third] = rowsOf(section([...events.slice(0, 3), make('שלישי בתור', '2099-03-07', { status: 'changed' })]));
-    expect(first?.querySelector('time[datetime^="2099-01-05T17:15"]')).not.toBeNull();
-    for (const text of ['17:15', 'אולם אלון']) expect(first?.textContent).toContain(text);
-    expect(first?.textContent).not.toContain('בוטל');
+  it('names every day with its number of events, and marks today', () => {
+    const element = section();
+    expect(button(element, '4 בדצמבר, אין אירועים').getAttribute('aria-current')).toBe('date');
+    expect(button(element, '7 בדצמבר, אירוע אחד')).toBeTruthy();
+    expect(button(element, '15 בדצמבר, 2 אירועים')).toBeTruthy();
+  });
 
-    expect(second?.querySelector('time[datetime^="2099-02-06"]')).not.toBeNull();
-    for (const text of ['18:00', 'בוטל']) expect(second?.textContent).toContain(text);
-
-    expect(third?.textContent).toContain('עודכן');
-    expect(third?.textContent).not.toContain('בוטל');
+  it('shows the events of the day pressed, cancelled and changed ones marked', () => {
+    const element = section();
+    fireEvent.click(button(element, /^15 בדצמבר/));
+    expect(shown(element)).toEqual(['בוקר כפול', 'ערב כפול']);
+    for (const text of ['בוטל', 'עודכן']) expect(element.textContent).toContain(text);
+    fireEvent.click(button(element, /^8 בדצמבר/));
+    expect(shown(element)).toEqual([]);
+    expect(element.textContent).toContain('אין אירועים ביום הזה.');
   });
 
   it('shows nothing about representatives, overlaps or missing values', () => {
-    const element = section();
+    const element = section([make('בלי מקום', '2026-12-07', { place: null })]);
     for (const text of ['נציג', 'חופף', 'undefined', 'null']) expect(element.textContent).not.toContain(text);
   });
 
-  it('says so when no event is upcoming, and stays a section', () => {
-    const element = section([events[0] as PublicEvent]);
-    expect(element.textContent).toContain('אין אירועים קרובים.');
-    expect(element.textContent).not.toContain('אירוע שעבר');
-    expect(within(element).getByRole('link', { name: 'לכל האירועים' })).toBeTruthy();
+  it('moves between months, on to that month’s first event, past ones included', () => {
+    const element = section();
+    fireEvent.click(button(element, 'החודש הבא'));
+    expect(element.textContent).toContain('ינואר 2027');
+    expect(shown(element)).toEqual(['בינואר']);
+    fireEvent.click(button(element, 'החודש הקודם'));
+    fireEvent.click(button(element, 'החודש הקודם'));
+    expect(element.textContent).toContain('נובמבר 2026');
+    expect(shown(element)).toEqual(['אירוע שעבר']);
+  });
+
+  it('stops at the ends of the school year', () => {
+    const element = section([make('פתיחה', '2026-09-01')], '2026-09-01');
+    expect(button(element, 'החודש הקודם').getAttribute('aria-disabled')).toBe('true');
+    for (let i = 0; i < 11; i += 1) fireEvent.click(button(element, 'החודש הבא'));
+    expect(element.textContent).toContain('אוגוסט 2027');
+    expect(button(element, 'החודש הבא').getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(button(element, 'החודש הבא'));
+    expect(element.textContent).toContain('אוגוסט 2027');
   });
 });

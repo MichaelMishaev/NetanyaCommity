@@ -254,7 +254,8 @@ test.describe('the signed-in admin keeps the events', () => {
     await addEvent(page, { title: OLD, date: inDays(-10) });
 
     await page.goto('/');
-    await expect(page.locator('#events')).toContainText('אין אירועים קרובים.');
+    // With nothing coming, the calendar opens on today (D-045).
+    await expect(page.locator('#events')).toContainText('אין אירועים ביום הזה.');
     await expect(page.locator('#events')).not.toContainText(OLD);
 
     await addEvent(page);
@@ -297,6 +298,17 @@ test.describe('the signed-in admin keeps the events', () => {
     await expect(page.getByText('התאריך מחוץ לשנת הלימודים הנוכחית.')).toBeVisible();
     await expect(field(page, 'מועד')).toHaveValue(moment(inDays(YEAR_TO + 1)));
     await expectNoHorizontalOverflow(page);
+
+    // D-043: a place is required.
+    for (const place of ['', ' \u200f\u200b ']) {
+      await page.goto('/admin/events/new');
+      await fillEvent(page, { place });
+      await button(page, 'שמירה').click();
+      await expect(page.getByText('צריך למלא את השדה.')).toBeVisible();
+      await expect(field(page, 'מקום')).toHaveAttribute('aria-invalid', 'true');
+      await expect(field(page, 'כותרת')).toHaveValue(TITLE);
+      await expect(field(page, 'מועד')).toHaveValue(moment(inDays(10)));
+    }
     await expectHomeWithoutEvents(page);
   });
 

@@ -2,7 +2,7 @@ import { israelToUtc } from '@/lib/israel-time';
 import { EVENT_LIMITS, type EventErrors, type EventInput } from '../../contracts';
 import { clean } from '../../suppliers/validation';
 
-export type EventFields = { title: string; startsAt: Date; place: string | null; description: string | null };
+export type EventFields = { title: string; startsAt: Date; place: string; description: string | null };
 
 /** A `datetime-local` value. Browsers may add seconds, which an event does not keep. */
 const LOCAL = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?$/;
@@ -22,13 +22,12 @@ export function parseEventInput(
   if (title === '') errors.title = 'required';
   else if (title.length > EVENT_LIMITS.title) errors.title = 'too_long';
 
-  const optional = (field: 'place' | 'description'): string | null => {
-    const value = text(input[field]);
-    if (value.length > EVENT_LIMITS[field]) errors[field] = 'too_long';
-    return value === '' ? null : value;
-  };
-  const place = optional('place');
-  const description = optional('description');
+  const place = text(input.place);
+  if (place === '') errors.place = 'required';
+  else if (place.length > EVENT_LIMITS.place) errors.place = 'too_long';
+
+  const description = text(input.description);
+  if (description.length > EVENT_LIMITS.description) errors.description = 'too_long';
 
   const [, date = '', time = ''] = LOCAL.exec(input.startsAt) ?? [];
   // Null also for a wall time the spring clock change skips.
@@ -37,5 +36,5 @@ export function parseEventInput(
   else if (!startsAt) errors.startsAt = 'invalid_date';
 
   if (Object.keys(errors).length > 0 || !startsAt) return { ok: false, errors };
-  return { ok: true, fields: { title, startsAt, place, description } };
+  return { ok: true, fields: { title, startsAt, place, description: description === '' ? null : description } };
 }
