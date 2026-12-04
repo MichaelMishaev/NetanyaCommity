@@ -125,3 +125,18 @@ Railway proxy-header and physical iPhone checks after launch. Both checks remain
   screen reader hears no weekday; selected day and today may not show in forced-colors mode; without JavaScript the
   arrows and days look clickable. Waived earlier, library: the two items under D-047.
 - Open: signed-in production checks; file storage (R2) is not configured, so uploads are refused.
+
+## Release 2026-12-04 (third and fourth): vendor card, share from the installed app
+
+- Railway deployment `1a9a1cce-3f19-4d1b-81c6-c51b43a85eef` succeeded at revision `46b9128` (vendor card on the
+  shared list rows), then `a13acb55-c976-415d-a796-2f6d926d8199` at `4f96831` (D-048, share). No migrations.
+- Before each push: full CI in the session's worktree (lint, type check, tests, production build): 1926 tests for
+  `46b9128`, 1932 for `4f96831`. The browser suite was not run.
+- **Not done before the push:** both commits move or rewrite existing code, and the no-loss check that
+  `devops.md` requires for that was run only afterwards, by a separate Opus agent: `NO LOSS`.
+- Reviews: no independent code review. One Opus agent wrote the vendor card's tests and code; the share feature's
+  tests and code were written by the releasing session, against `dev-rules.md`.
+- Live read-only checks after the second: home, vendors, add form, events, library, protocols and bylaws show their
+  headings; signed-out `/admin` goes to sign-in. The vendor list has the new rows and the shipped scripts have the
+  share sheet's text. Sharing was tried only locally with installed mode emulated.
+- Open: share and the vendor card on a real iPhone and Android installed app; signed-in production checks.
