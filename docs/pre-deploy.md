@@ -147,5 +147,6 @@ Railway proxy-header and physical iPhone checks after launch. Both checks remain
   spreadsheet went in through the public add and edit forms, keeping the write limit: types added to the six vendors
   already listed, and 14 vendors created. Each type follows the spreadsheet tab the entry sits on. No recommender
   names. Every write has a revision.
-- Four entries stay out until the owner confirms their numbers: the spreadsheet gives two pairs one number each.
-- Checked on the live vendor list: 20 vendors and all nine types.
+- Four more entries were first held back: the spreadsheet gives two pairs one number each. The owner then asked to
+  add them as written, and they were created the same way. Their numbers are not confirmed.
+- Checked on the live vendor list: 24 vendors and all nine types.
