@@ -2,6 +2,31 @@
 
 Newest first. A decision here overrides conflicting proposals in `PRD.md` and `tech-stack.md`.
 
+## D-047 — Review findings on D-046: no false "saved" (2026-12-04)
+
+**The owner:** fix the four review findings. The behaviour below is Claude's design for them.
+
+- **A withheld file** (saved in a category archived before D-046): its admin edit page has no visibility control and no
+  new-version upload, and keeps the explanation. Title and description can still be edited. On the server, asking to
+  make it visible (`updateItem` with `visible: true`, or `setItemVisible(..., true)`) is refused as
+  `invalid` with `errors.visible = 'invalid_choice'` and changes and audits nothing. Hiding it is allowed. The admin
+  list shows it as "לא גלוי".
+- **A duplicate upload** (same title and content as an active file) still adds nothing. If the visibility chosen is the
+  same as the existing file's, it answers as saved, as before (a double submit). If it differs, the upload answers 303
+  to `/admin/library/<existing id>?error=duplicate`, with no saved message, and the page says the file already exists,
+  was not added, and that its visibility is unchanged. Among several matches the oldest is taken.
+- **Duplicate with another description** (added after the review of the above): the duplicate answer
+  (`?error=duplicate`, no saved message, nothing changed) also applies when the description, as it would be stored,
+  differs from the existing file's, even with the same visibility. The message says the file was not added and its
+  details were not changed.
+- **No new version of a withheld file:** `addVersion` refuses it as `invalid` with `errors.visible =
+  'invalid_choice'`, changing and auditing nothing. `/admin/library/upload/<id>` then answers 303 to
+  `/admin/library/<id>?error=withheld` with no saved message, and the page says no version was saved.
+- **Waived by the owner** (2026-12-04), from the same review: (a) with several identical files only the oldest is
+  compared, so an upload chosen as hidden can answer saved while a newer copy is public; (b) a refused visibility
+  request (stale or hand-made) shows no field message, and `setItemVisibleAction` answers not found.
+- **Rollback** of D-046: see the note under it.
+
 ## D-046 — The library has no categories (2026-12-04)
 
 **Decided by the owner,** on the "קטגוריה" field of the new-file form: "No need for categories, so remove it."
@@ -16,6 +41,26 @@ Vendor types (D-042) are a different feature and stay.
 - Claude's call, open to change: a file whose category had been archived was not public, and stays not public. The
   admin's page of such a file says so; uploading it again as a new file publishes it. There is no way left to restore
   the old category.
+
+**Rollback note.** The code from before D-046 does not show a file that has no category (public list, download and
+admin). Before reverting it, back up the database and, with the owner's approval, run this once. Keep the `drizzle/`
+files of `0008` in the revert: the database keeps the migration.
+
+- **Run it twice:** before the revert, and again once the reverted build is live. The D-046 code keeps saving files
+  without a category until then. Running it again is safe.
+- First check that no *archived* category already has the key `כללי שחזור`; the files would be moved into it and hidden.
+- After the revert, visitors see `כללי שחזור` as a category heading.
+- The next `pnpm db:generate` after the revert will propose `SET NOT NULL` again; review it before applying.
+
+```sql
+BEGIN;
+INSERT INTO file_category (municipality_id, name, name_key)
+SELECT DISTINCT municipality_id, 'כללי שחזור', 'כללי שחזור' FROM library_item WHERE category_id IS NULL
+ON CONFLICT (municipality_id, name_key) DO NOTHING;
+UPDATE library_item i SET category_id = c.id FROM file_category c
+WHERE i.category_id IS NULL AND c.municipality_id = i.municipality_id AND c.name_key = 'כללי שחזור';
+COMMIT;
+```
 
 ## D-045 — The home shows a calendar of all the events (2026-12-04)
 

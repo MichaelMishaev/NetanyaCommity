@@ -29,7 +29,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const db = getDb();
     const { id: municipalityId } = await resolveMunicipality(db);
     // Asked before the file is stored, so that an unknown item leaves nothing behind.
-    if (!(await getAdminLibraryItem(db, municipalityId, id))) return notFound();
+    const item = await getAdminLibraryItem(db, municipalityId, id);
+    if (!item) return notFound();
+    if (item.withheld) return back(page, 'withheld');
 
     const file = form.get('file');
     if (!(file instanceof File)) return back(page, 'empty');
@@ -37,7 +39,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (!stored.ok) return back(page, stored.code);
 
     const result = await addVersion(db, municipalityId, id, stored.fileId);
-    if (!result.ok) return result.reason === 'not_found' ? notFound() : back(page, 'failed');
+    if (!result.ok) {
+      if (result.reason === 'not_found') return notFound();
+      return back(page, result.errors.visible ? 'withheld' : 'failed');
+    }
     return saved(page);
   });
 }

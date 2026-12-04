@@ -73,6 +73,8 @@ export const libraryAdmin = {
     title_required: 'צריך למלא כותרת.',
     title_too_long: 'הכותרת ארוכה מדי.',
     description_too_long: 'התיאור ארוך מדי.',
+    duplicate: 'הקובץ כבר קיים בספרייה, ולכן לא נוסף. הפרטים והנראות שלו לא השתנו.',
+    withheld: 'הגרסה לא נשמרה, כי הקובץ לא מוצג לציבור.',
     unreadable: 'הטופס לא התקבל כראוי. נסו שוב.',
     failed: 'השמירה נכשלה. נסו שוב.',
   },

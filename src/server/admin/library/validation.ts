@@ -3,7 +3,7 @@ import type { UploadCode } from '../../files/store';
 import { clean } from '../../suppliers/validation';
 
 export type LibraryErrorCode = 'required' | 'too_long' | 'invalid_choice';
-export type LibraryErrors = Partial<Record<'title' | 'description' | 'fileId', LibraryErrorCode>>;
+export type LibraryErrors = Partial<Record<'title' | 'description' | 'fileId' | 'visible', LibraryErrorCode>>;
 export type LibraryResult =
   | { ok: true; id: string; changed: boolean }
   | { ok: false; reason: 'invalid'; errors: LibraryErrors }
@@ -22,6 +22,8 @@ export type LibraryUploadError =
   | 'title_required'
   | 'title_too_long'
   | 'description_too_long'
+  | 'duplicate'
+  | 'withheld'
   | 'unreadable'
   | 'failed';
 

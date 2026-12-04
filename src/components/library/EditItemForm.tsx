@@ -14,8 +14,11 @@ const IDLE: ItemFormState = { status: 'idle' };
 export function EditItemForm({
   itemId,
   saved,
+  withheld = false,
 }: {
   itemId: string;
+  /** A withheld file cannot be shown, so it has no visibility to choose (D-047). */
+  withheld?: boolean | undefined;
   saved: ItemInput & { visible: boolean };
 }) {
   const [state, action, pending] = useActionState(updateItemAction, IDLE);
@@ -26,7 +29,7 @@ export function EditItemForm({
     <form action={action} noValidate className="grid gap-4">
       <input type="hidden" name="itemId" value={itemId} />
       <ItemFields values={invalid?.values ?? saved} errors={invalid?.errors ?? {}} />
-      <VisibilityField defaultValue={visible ? 'true' : 'false'} />
+      {!withheld && <VisibilityField defaultValue={visible ? 'true' : 'false'} />}
       <Button type="submit" variant="primary" disabled={pending}>
         {t.save}
       </Button>

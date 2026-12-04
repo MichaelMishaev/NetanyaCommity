@@ -1,6 +1,6 @@
 import { getDb } from '@/db/client';
-import { addItem, checkNewItem } from '@/server/admin/library/service';
-import type { LibraryErrors, LibraryUploadError } from '@/server/admin/library/validation';
+import { addItem, checkNewItem, getAdminLibraryItem } from '@/server/admin/library/service';
+import { parseItemInput, type LibraryErrors, type LibraryUploadError } from '@/server/admin/library/validation';
 import { storeUpload } from '@/server/files/store';
 import { readUpload } from '@/server/files/upload-request';
 import { resolveMunicipality } from '@/server/municipality';
@@ -9,7 +9,8 @@ import { back, guarded, saved, text } from './respond';
 /**
  * A new library item with its file: multipart fields `title`, `description`, `visible` ('true'
  * shows it; anything else, or nothing, keeps it hidden) and `file`. Answers 303 to the library's admin page, or
- * back to the form with `?error=<LibraryUploadError>` when nothing was added.
+ * back to the form with `?error=<LibraryUploadError>` when nothing was added; to the existing file's page with
+ * `?error=duplicate` when it is there with another visibility or description.
  */
 
 const LIST = '/admin/library';
@@ -37,12 +38,19 @@ async function save(form: FormData): Promise<Response> {
   const stored = await storeUpload(db, municipalityId, file);
   if (!stored.ok) return back(FORM, stored.code);
 
-  const result = await addItem(db, municipalityId, {
-    ...input,
-    visible: form.get('visible') === 'true',
-    fileId: stored.fileId,
-  });
+  const visible = form.get('visible') === 'true';
+  const result = await addItem(db, municipalityId, { ...input, visible, fileId: stored.fileId });
   if (!result.ok) return back(FORM, result.reason === 'invalid' ? fieldError(result.errors) : 'failed');
+  // Nothing added: the file is there already. With another visibility or description than sent, say so (D-047).
+  if (!result.changed) {
+    const existing = await getAdminLibraryItem(db, municipalityId, result.id);
+    const parsed = parseItemInput(input);
+    const description = parsed.ok ? parsed.fields.description : null;
+    // A stored empty description and none are the same.
+    if (existing && (existing.visible !== visible || (existing.description || null) !== description)) {
+      return back(`${LIST}/${existing.id}`, 'duplicate');
+    }
+  }
   return saved(LIST);
 }
 

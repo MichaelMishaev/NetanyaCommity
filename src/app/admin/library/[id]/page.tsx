@@ -53,6 +53,7 @@ export default async function AdminLibraryItemPage({
           <EditItemForm
             key={item.updatedAt.getTime()}
             itemId={item.id}
+            withheld={item.withheld}
             saved={{
               title: item.title,
               description: item.description ?? '',
@@ -61,22 +62,25 @@ export default async function AdminLibraryItemPage({
           />
         </Card>
 
-        <Section id="new-version" title={t.newVersion}>
-          <Card className="p-4">
-            <form
-              method="post"
-              action={`/admin/library/upload/${item.id}`}
-              encType="multipart/form-data"
-              className="grid gap-4"
-            >
-              <p className="text-subhead">{t.newVersionText}</p>
-              <FileField />
-              <Button type="submit" variant="primary">
-                {t.upload}
-              </Button>
-            </form>
-          </Card>
-        </Section>
+        {/* A new version of a withheld file would not be public either. */}
+        {!item.withheld && (
+          <Section id="new-version" title={t.newVersion}>
+            <Card className="p-4">
+              <form
+                method="post"
+                action={`/admin/library/upload/${item.id}`}
+                encType="multipart/form-data"
+                className="grid gap-4"
+              >
+                <p className="text-subhead">{t.newVersionText}</p>
+                <FileField />
+                <Button type="submit" variant="primary">
+                  {t.upload}
+                </Button>
+              </form>
+            </Card>
+          </Section>
+        )}
 
         <Section id="versions" title={t.versions}>
           <Card>

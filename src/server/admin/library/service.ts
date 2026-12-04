@@ -162,6 +162,8 @@ async function findSameItem(tx: Tx, municipalityId: string, fields: ItemFields, 
         eq(storedFile.sha256, sha256),
       ),
     )
+    // The oldest, should old data hold several.
+    .orderBy(asc(libraryItem.createdAt), asc(libraryItem.id))
     .limit(1);
   return found?.id ?? null;
 }
@@ -207,6 +209,19 @@ async function findItem(tx: Tx, municipalityId: string, itemId: string) {
   return found ?? null;
 }
 
+/**
+ * Whether the item is withheld from the public by an archived old category (D-046). Showing it would be recorded
+ * and reported as saved, and publish nothing, so it is refused (D-047).
+ */
+async function isWithheld(tx: Tx, itemId: string): Promise<boolean> {
+  const [row] = await tx
+    .select({ withheld: inArchivedCategory })
+    .from(libraryItem)
+    .leftJoin(fileCategory, eq(fileCategory.id, libraryItem.categoryId))
+    .where(eq(libraryItem.id, itemId));
+  return row?.withheld ?? false;
+}
+
 /** Writes an item's new values and marks when. */
 async function writeItem(tx: Tx, itemId: string, values: Partial<typeof libraryItem.$inferInsert>): Promise<void> {
   await tx
@@ -228,6 +243,7 @@ export async function updateItem(
     const row = await findItem(tx, municipalityId, itemId);
     if (!row) return NOT_FOUND;
     if (!parsed.ok) return invalid(parsed.errors);
+    if (input.visible === true && (await isWithheld(tx, row.id))) return invalid({ visible: 'invalid_choice' });
 
     const next = { ...parsed.fields, visible: input.visible ?? row.visible };
     const changed = (['title', 'description', 'visible'] as const).filter((key) => row[key] !== next[key]);
@@ -250,6 +266,7 @@ export async function setItemVisible(
   return change(db, municipalityId, async (tx) => {
     const row = await findItem(tx, municipalityId, itemId);
     if (!row) return NOT_FOUND;
+    if (visible && (await isWithheld(tx, row.id))) return invalid({ visible: 'invalid_choice' });
     if (row.visible === visible) return { ok: true, id: row.id, changed: false };
     await writeItem(tx, row.id, { visible });
     await auditItem(tx, municipalityId, visible ? 'show' : 'hide', row.id, { visible: row.visible }, { visible });
@@ -288,6 +305,8 @@ export async function addVersion(
   return change(db, municipalityId, async (tx) => {
     const row = await findItem(tx, municipalityId, itemId);
     if (!row) return NOT_FOUND;
+    // A new version of a withheld file would not be public either (D-047).
+    if (await isWithheld(tx, row.id)) return invalid({ visible: 'invalid_choice' });
     const file = await findFile(tx, municipalityId, fileId);
     if (!file) return invalid({ fileId: 'invalid_choice' });
 
