@@ -1,3 +1,5 @@
+import { isIP } from 'node:net';
+
 const WINDOW_MS = 10 * 60 * 1000;
 const DEFAULT_MAX_WRITES = 10;
 /** Quiet keys are swept at most this often, so a flood of distinct keys does not make every call a full scan. */
@@ -99,11 +101,15 @@ function groupKey(address: string): string {
 }
 
 /**
- * The caller: the right-most `X-Forwarded-For` entry (the one the proxy appends; entries to its left can
- * be forged), else one shared bucket. IPv6 addresses are grouped by /64. Used only for the limit and never
- * stored.
+ * Railway supplies the visitor in `X-Real-IP`. Enable this mode only behind Railway's public edge.
+ * Other hosts use the final `X-Forwarded-For` entry from their trusted proxy. An unavailable Railway
+ * visitor address uses one shared bucket. IPv6 addresses are grouped by /64.
  */
 export function clientKey(headers: Headers): string {
+  if (process.env.TRUST_RAILWAY_CLIENT_IP === 'true') {
+    const real = headers.get('x-real-ip')?.trim();
+    return real && isIP(real) ? groupKey(real) : 'local';
+  }
   const last = headers.get('x-forwarded-for')?.split(',').at(-1)?.trim();
   return last ? groupKey(last) : 'local';
 }

@@ -3,26 +3,27 @@
 Written 2026-12-02 from the first slice's final review and UI/UX critique. Each item blocks the **first
 public deploy**. Record evidence when checking an item.
 
+On 2026-12-04 the owner approved deploying the reviewed vendor-privacy commit and completing the
+Railway proxy-header and physical iPhone checks after launch. Both checks remain open until verified.
+
 ## Infrastructure
 
-- [ ] **Migrations as a release step.** Add Railway config with a pre-deploy `db:migrate` step and one replica (the
-  rate limit is in memory). `db:migrate` must fail loudly when the migrations folder is missing (done in code) and must
-  have its runtime available in production (`tsx` is a dev dependency: compile the script or move `tsx`).
-- [ ] **Node version** on Railway matches `engines.node` in `package.json`.
-- [ ] **Seed once, before the site opens.** `db:seed` inserts the real public data (D-014) only into empty scopes;
-  suppliers are seeded only while the municipality has none, so it must run before the first public write.
+- [x] **Migrations as a release step.** Railway logged `Migrations applied` for the first release. The
+  app runs one replica with the migration pre-deploy command and the `tsx` runtime.
+- [x] **Node version.** A read-only Railway SSH command reported `v24.22.2`.
+- [x] **Seed once, before the site opens.** Railway logged six leadership memberships and six vendors
+  before starting the app. The public smoke check confirmed the data. The pre-deploy command now runs
+  migrations only for future releases.
 - [x] **Hebrew collation.** A read-only Railway query on 2026-12-03 confirmed PostgreSQL 18.7 and
   the `he-IL-x-icu` collation.
-- [ ] **`X-Forwarded-For` shape.** On a Railway preview, log the header's *shape* once (never the IP) and confirm the
-  right-most entry is the visitor. If Railway appends an internal hop, every visitor shares one rate-limit bucket;
-  if it passes the visitor's header through unchanged, the limit can be forged. Make the trusted-proxy count
-  configurable if needed.
-  **This also guards the admin sign-in** (5 attempts per address): in a shared bucket, one stranger's five wrong
-  passwords every 10 minutes keep the admin out; with an address that changes per request, the limit does nothing.
-  Reports on Railway's header differ, so measure it, and check `X-Real-IP` too.
-- [ ] **Admin secrets.** Make fresh values with `pnpm admin:hash` on your own machine (the password is the owner's
-  choice, 6 characters or more, D-031; a long one is much harder to guess), and set `ADMIN_PASSWORD_HASH` and `ADMIN_SESSION_SECRET` in Railway. Never copy the values in
-  `playwright.config.ts`: they are public.
+- [x] **Railway proxy headers.** A temporary Railway preview reported two `X-Forwarded-For` hops.
+  Only `X-Real-IP` matched the visitor address in the edge request record. The probe reported comparisons
+  without recording addresses, and its preview domain was removed. Production sets
+  `TRUST_RAILWAY_CLIENT_IP=true`; the variable is for Railway public-edge deployments only. Recheck
+  before changing the proxy path or Cloudflare proxy mode.
+- [x] **Admin secrets.** Railway has `ADMIN_PASSWORD_HASH` and `ADMIN_SESSION_SECRET`. The owner approved
+  generation of the password, which was saved and verified in the Mac login keychain as
+  `Hanhaga production admin`. Signed-in browser verification is separate.
 - [x] **Site address.** Railway service settings include `SITE_URL=https://hanhaga.netanya.club`. Cloudflare
   publishes the DNS-only CNAME and ownership TXT. Railway verified ownership and issued a valid TLS certificate.
 - [x] **Backups.** Daily backups are enabled. Railway restored snapshot `acf1831d-226f-498a-8326-a1b9bd726525`
@@ -70,6 +71,13 @@ public deploy**. Record evidence when checking an item.
   Two signed-in cases were skipped on local HTTP WebKit because it could not set the Secure cookie.
 - Railway has the generated `ADMIN_SESSION_SECRET`. The owner-chosen `ADMIN_PASSWORD_HASH` and
   live checks are pending.
+
+## First public deploy on 2026-12-04
+
+- Railway deployment `13f140d6-f55c-448b-bea2-61c8e89311b2` succeeded for GitHub `main` revision
+  `f3900b52c5bb836067c66aadc57271d79f0e079a`.
+- Live HTTPS verification loaded the Hebrew RTL home with six leaders, the list with six vendors,
+  bylaws and vendor details. Signed-out access to vendor history led to the admin sign-in page.
 
 ## Owner decisions still open
 
