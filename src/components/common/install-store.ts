@@ -24,6 +24,13 @@ export type InstallStore = {
   promptInstall(): Promise<void>;
 };
 
+/** The page runs as an installed app: `(display-mode: standalone)`, or iOS's `navigator.standalone`. */
+export function isStandalone(target: Pick<InstallWindow, 'matchMedia'> & { navigator: object }): boolean {
+  if (target.matchMedia?.('(display-mode: standalone)').matches === true) return true;
+  // iOS's own flag, which TypeScript's `Navigator` does not know.
+  return 'standalone' in target.navigator && target.navigator.standalone === true;
+}
+
 /**
  * Holds the browser's install offer for the top bar's install control (D-021). Create it at module
  * scope: Chromium may fire `beforeinstallprompt` before React has mounted, and a missed event does not
@@ -57,10 +64,8 @@ export function createInstallStore(target: InstallWindow): InstallStore {
     },
     getMode() {
       if (installed) return 'none';
-      const standalone =
-        target.matchMedia?.('(display-mode: standalone)').matches === true || target.navigator.standalone === true;
       return installMode({
-        standalone,
+        standalone: isStandalone(target),
         canPrompt: deferred !== null,
         userAgent: target.navigator.userAgent,
         maxTouchPoints: target.navigator.maxTouchPoints,

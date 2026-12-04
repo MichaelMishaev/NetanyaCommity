@@ -57,6 +57,18 @@ export const common = {
     inAppNote: 'הקישור נפתח בתוך אפליקציה אחרת? פתחו אותו קודם בספארי.',
     close: 'סגירה',
   },
+  /** Sending the site on from inside the installed app (D-048). */
+  share: {
+    button: 'שיתוף',
+    sheetTitle: 'שיתוף האפליקציה',
+    sheetLead: 'שולחים את הקישור לאפליקציה.',
+    whatsapp: 'שליחה בוואטסאפ',
+    copy: 'העתקת הקישור',
+    copied: 'הקישור הועתק',
+    copyFailed: 'לא הצלחנו להעתיק. אפשר להעתיק מכאן:',
+    more: 'אפשרויות נוספות',
+    close: 'סגירה',
+  },
   /** The page the installed app shows when there is no connection (D-021). */
   offline: {
     pageTitle: 'אין חיבור · ועד ההורים',

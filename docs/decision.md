@@ -2,6 +2,20 @@
 
 Newest first. A decision here overrides conflicting proposals in `PRD.md` and `tech-stack.md`.
 
+## D-048 — The installed app can share itself (2026-12-04)
+
+**Asked for by the owner** ("add options to share the web app when it installed as PWA"). **The placement, options
+and wording are Claude's, waiting for the owner's look.**
+
+- The installed app has no address bar, so no browser share button. Inside it only, the home's top bar holds a
+  "שיתוף" capsule where the install capsule sits in a browser.
+- It opens the same glass bottom sheet as the install steps, with: "שליחה בוואטסאפ", "העתקת הקישור", and
+  "אפשרויות נוספות" (the device's share menu, only where the browser has one).
+- What is shared is only the link, the home's address, with no text around it (owner: "remove the word of parent,
+  just share the link"). The sheet's lead says "שולחים את הקישור לאפליקציה." If copying fails, the
+  sheet shows the address to copy by hand.
+- **Not verified:** on a real installed iPhone or Android app.
+
 ## D-047 — Review findings on D-046: no false "saved" (2026-12-04)
 
 **The owner:** fix the four review findings. The behaviour below is Claude's design for them.

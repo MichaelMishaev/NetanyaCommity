@@ -9,6 +9,7 @@ import { Icon } from './Icon';
 import { InstallButton } from './InstallButton';
 import { LogoMark } from './LogoMark';
 import { MoreMenu } from './MoreMenu';
+import { ShareButton } from './ShareButton';
 
 /** A page's parent, e.g. `{ href: '/suppliers', label: 'ספקים' }` on a vendor's pages. */
 export type BackLink = { href: string; label: string };
@@ -26,8 +27,8 @@ const roundGlass = 'glass press relative grid shrink-0 place-items-center rounde
  * Top bar (design.md §7): the logo's mark (the figures and waves, without the name, which is unreadable
  * this small) in a round glass button at the start, or, on a sub-page, a back
  * button there (its chevron points to the start, as iOS draws it in RTL) and the logo at the end. On the
- * home, the end holds the install control (D-021), where the browser or device can install the site, and
- * the "⋯" menu. Once the page's h1 scrolls away, a fade appears behind the bar and the compact title (the h1's
+ * home, the end holds the install control (D-021), where the browser or device can install the site, or
+ * inside the installed app the share control (D-048), and the "⋯" menu. Once the page's h1 scrolls away, a fade appears behind the bar and the compact title (the h1's
  * text, plus `compactSubtitle`) shows in the middle. No notifications (D-026).
  */
 export function TopBar({ compactSubtitle, back }: TopBarProps) {
@@ -83,7 +84,9 @@ export function TopBar({ compactSubtitle, back }: TopBarProps) {
       {onHome && !back && (
         // 12px apart: each control's 44px touch area reaches 6px past what is drawn.
         <div className="flex items-center gap-3">
+          {/* Never both: install shows only in a browser, share only in the installed app. */}
           <InstallButton />
+          <ShareButton />
           <MoreMenu />
         </div>
       )}
