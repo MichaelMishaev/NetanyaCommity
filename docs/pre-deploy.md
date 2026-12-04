@@ -94,3 +94,34 @@ Railway proxy-header and physical iPhone checks after launch. Both checks remain
 - Whether vendors get a "what they provide" field or categories (F04).
 - Grammar of the chair's position title as stored ("יו״ר הנהגת הורים העירוני"), admin-editable data.
 - Whether invalid submissions should count toward the edit rate limit (today they do).
+
+## Release 2026-12-04: vendor types, events, library, protocols
+
+- Railway deployment `8e2d7766-33fe-4ca1-ba46-4a827b2c4b2f` succeeded at revision `1151c9d`. Migrations applied.
+- Before the push: full CI on a clean copy (1829 tests, lint, type check, build) and an independent no-loss check
+  (`NO LOSS`). The browser suite was not run.
+- Live read-only checks: home, vendors, add form, events, library, protocols and bylaws load; signed-out `/admin`
+  goes to sign-in. Signed-in checks were not made.
+- **Owner waived** (said "push" with these listed): a junk vendor type cannot be removed from the site; restoring a
+  pre-types vendor revision keeps current types; `''` can create a look-alike type; a new type can be asked about
+  again after a failed save and counts twice toward the rate limit. The three fixes made after the vendor review
+  were not re-reviewed.
+- Open: the six live vendors have no type; file storage (R2) is not configured, so uploads are refused.
+
+## Release 2026-12-04 (second): vendor page, event place, home calendar, new protocol, library without categories
+
+- Railway deployment `b49b5d3f-1261-486b-8656-16bfa3b01a22` succeeded at revision `1bcb455` (from `26c4335`).
+  The log shows `Migrations applied` (`0008`: `library_item.category_id` may be null). Rollback note: D-046.
+- Contents: D-043 to D-047, the vendor page layout (`7e00aa1`) and the Railway facts in `devops.md`.
+- Before the push: full CI on a clean copy of `main` (lint, type check, 1922 tests, production build) and an
+  independent no-loss check (`NO LOSS`). The browser suite was not run, including the specs changed that day.
+- Reviews: D-043, D-045, D-046 and D-047 were reviewed by separate agents. No code review or release record was
+  found for `7e00aa1`. The D-044 button had no independent review. For D-046 one agent wrote both tests and code,
+  against `dev-rules.md`; it was reviewed afterwards.
+- Live read-only checks: home, vendors, add form, events, library, protocols, bylaws and one vendor page load;
+  signed-out `/admin` pages go to sign-in. Production had no events, library files or published protocols, so the
+  home calendar was not seen live. Signed-in checks were not made.
+- **Owner waived** (said "push" with these listed), home calendar: day cells about 40px wide on 320px phones; a
+  screen reader hears no weekday; selected day and today may not show in forced-colors mode; without JavaScript the
+  arrows and days look clickable. Waived earlier, library: the two items under D-047.
+- Open: signed-in production checks; file storage (R2) is not configured, so uploads are refused.
