@@ -9,9 +9,7 @@ export const BYLAWS_ID = 'bylaws';
 const t = home.bylaws;
 
 /**
- * The bylaws on the home (PRD §4, F08, D-020, D-041): two rows and nothing else. The first opens the full text on
- * `/bylaws`; the second opens the original PDF, to keep. Static: the text is in `content/bylaws.ts`. The anchor is
- * `bylaws`, the id its "בקרוב באתר" row had (D-018).
+ * The bylaws card on the home (PRD §4, F08) links to the full text on `/bylaws`.
  */
 export function BylawsView() {
   return (
@@ -23,14 +21,6 @@ export function BylawsView() {
             leading={<IconSquare icon="doc" color="documents" />}
             title={t.read}
             detail={BYLAWS_SOURCE.title}
-          />
-          <ListRow
-            href={BYLAWS_SOURCE.pdfUrl}
-            external
-            chevron={false}
-            leading={<IconSquare icon="install" color="documents" />}
-            title={t.download}
-            detail={t.downloadDetail}
           />
         </List>
       </Card>

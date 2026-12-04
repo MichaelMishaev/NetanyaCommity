@@ -156,17 +156,14 @@ test.describe('information home', () => {
     await expect(links.first()).toHaveAttribute('href', '/bylaws#bylaws-school-institutions');
   });
 
-  test('the bylaws section has two rows: read the full text, and download the original PDF (D-041)', async ({ page }) => {
+  test('the bylaws section links only to the full text', async ({ page }) => {
     const section = bylawsSection(page);
     await expect(section).toContainText('תקנון ועד הורים עירוני נתניה ומוסדותיה');
-    await expect(section.getByRole('listitem')).toHaveCount(2);
+    await expect(section.getByRole('listitem')).toHaveCount(1);
+    await expect(section.getByRole('link')).toHaveCount(1);
+    await expect(section.getByRole('link', { name: /קריאת התקנון המלא/ })).toHaveAttribute('href', '/bylaws');
+    await expect(section.getByRole('link', { name: /הורדת התקנון/ })).toHaveCount(0);
     await expect(section.locator('dd')).toHaveCount(0);
-    const download = section.getByRole('link', { name: /הורדת התקנון/ });
-    await expect(download).toHaveAttribute(
-      'href',
-      'https://beeri.online/documents/netanya-municipal-parent-committee-bylaws.pdf',
-    );
-    await expect(download).toHaveAttribute('target', '_blank');
   });
 
   test('the first bylaws row opens the full text', async ({ page }) => {

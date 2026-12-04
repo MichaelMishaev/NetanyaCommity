@@ -58,10 +58,8 @@ test.describe('the bylaws page (D-020)', () => {
     await expect(pdf).toHaveAttribute('href', PDF);
     await expect(pdf).toHaveAttribute('target', '_blank');
     await expect(pdf).toHaveAttribute('rel', 'noopener noreferrer');
-    await expect(page.getByRole('link', { name: /התקנון באתר בארי/ })).toHaveAttribute(
-      'href',
-      'https://beeri.online/he/municipal-bylaws',
-    );
+    await expect(page.locator('a[href="https://beeri.online/he/municipal-bylaws"]')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /התקנון באתר בארי/ })).toHaveCount(0);
   });
 
   test('the top bar starts with a way back to the home', async ({ page }) => {

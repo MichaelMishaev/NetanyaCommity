@@ -79,7 +79,6 @@ export default function BylawsPage() {
           <p>{t.sourceNote}</p>
           <div>
             <OriginalLink to="pdf" variant="gray" />
-            <OriginalLink to="page" />
           </div>
         </footer>
       </div>

@@ -11,11 +11,11 @@ describe('BylawsView (the bylaws on the home, D-020, D-041)', () => {
     expect(within(section).getByRole('heading', { level: 2 }).textContent).toBe('תקנון ועד עירוני');
   });
 
-  it('has exactly two rows, each one link: read it, download it', () => {
+  it('has one row linking to the full bylaws', () => {
     const { container } = render(<BylawsView />);
     const view = within(container);
-    expect(view.getAllByRole('listitem')).toHaveLength(2);
-    expect(view.getAllByRole('link')).toHaveLength(2);
+    expect(view.getAllByRole('listitem')).toHaveLength(1);
+    expect(view.getAllByRole('link')).toHaveLength(1);
     // The numbers and the chapter list left the home (D-041).
     expect(container.querySelector('dl')).toBeNull();
   });
@@ -28,12 +28,9 @@ describe('BylawsView (the bylaws on the home, D-020, D-041)', () => {
     expect(read.textContent).toContain(BYLAWS_SOURCE.title);
   });
 
-  it('the second row opens the original PDF in a new tab, and says so', () => {
+  it('omits the PDF link from the homepage card', () => {
     const { container } = render(<BylawsView />);
-    const download = within(container).getByRole('link', { name: /הורדת התקנון/ });
-    expect(download.getAttribute('href')).toBe(BYLAWS_SOURCE.pdfUrl);
-    expect(download.getAttribute('target')).toBe('_blank');
-    expect(download.getAttribute('rel')).toBe('noopener noreferrer');
-    expect(download.textContent).toContain('קובץ PDF, נפתח בלשונית חדשה');
+    expect(within(container).queryByRole('link', { name: /הורדת התקנון/ })).toBeNull();
+    expect(container.querySelector(`a[href="${BYLAWS_SOURCE.pdfUrl}"]`)).toBeNull();
   });
 });
