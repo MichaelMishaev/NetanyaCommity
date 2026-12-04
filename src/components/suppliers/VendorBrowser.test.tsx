@@ -52,6 +52,17 @@ describe('VendorBrowser', () => {
     expect(view.getByRole('link', { name: 'הוספת ספק לצלמים' }).getAttribute('href')).toBe('/suppliers/new?type=t1');
   });
 
+  it('lists vendors as shared list rows: a monogram each, in the logo colours in turn, the hairline past it', () => {
+    const view = within(render(<VendorBrowser state={ok()} typeId="t2" initialQuery="" />).container);
+    const first = view.getByRole('link', { name: 'ספק אלף' });
+    const list = first.closest('ul') as HTMLElement;
+    expect(list.getAttribute('role')).toBe('list');
+    expect(list.classList).toContain('[--hairline-inset:calc(28px+2.5rem)]');
+    const monograms = within(list).getAllByText(/^ס״/);
+    expect(monograms.map((item) => item.classList.contains('bg-sky-soft'))).toEqual([true, false]);
+    expect(monograms[1]?.classList).toContain('bg-leaf-soft');
+  });
+
   it('says when nothing matches inside a type and offers the whole list', () => {
     const view = within(render(<VendorBrowser state={ok()} typeId="t1" initialQuery="אין כזה" />).container);
     expect(view.getByText('לא נמצא ספק עבור ״אין כזה״')).toBeTruthy();

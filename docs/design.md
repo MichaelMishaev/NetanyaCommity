@@ -346,7 +346,14 @@ const heebo = Heebo({ subsets: ['hebrew', 'latin'], variable: '--font-heebo', pr
 - `/suppliers`: heading with "הוספה", search, then type tiles two across (icon above the name below 360px). From
   1024px a side column of types with the vendors grouped beside it. A type with no vendor has no tile.
 - A type page lists its vendors with "גם ב:" for their other types.
-- A vendor row: name (link), note, address when known, a call button with the number, WhatsApp for mobile numbers.
+- A vendor row is a shared `ListRow` in a `List inset="avatar"` card: a monogram of the name (the logo's colours in
+  turn, as in the people lists; the colour carries no meaning), the name and the note as the link, with the chevron.
+  The monogram sits at the top of the name. Below the link (`below`, outside it): the address when known, the type
+  chips, then a call button with the number and WhatsApp for mobile numbers, or "לא צוין טלפון".
+  - Phones (320, 375): the part below the link uses the row's full width from its start edge, and call and WhatsApp sit
+    side by side, each growing to share the row (a call button alone fills it). At a larger text size they wrap to two
+    full-width lines rather than overflow.
+  - From 768px: the part below lines up with the name, and the buttons size to their words.
 - Each type has a stored icon and one of the six logo hues; a new type gets the vendors bag in amber.
 - The new-type question is a bottom sheet of submit buttons over a dimmed page; similar types come first.
 

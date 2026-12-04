@@ -20,7 +20,9 @@ type ListProps = {
 /** A list of `ListRow`s, inside a `Card`. */
 export function List({ inset = 'icon', wide = false, columns = 1, children }: ListProps) {
   return (
+    // `role="list"` keeps the list semantics Safari drops from an unstyled list.
     <ul
+      role="list"
       className={cn(
         'list-none',
         columns === 2
@@ -61,6 +63,12 @@ type ListRowProps = {
   featured?: boolean | undefined;
   /** In a two-column `List`: `full` takes the whole row. */
   span?: 'cell' | 'full';
+  /**
+   * More of the row under its link: details and actions of their own (a call button). They are not in the link, so a
+   * link is never nested in a link. On phones it uses the row's full width; from 768px it lines up with the title.
+   * For a one-column `List`.
+   */
+  below?: ReactNode;
 };
 
 const rowClass = 'flex w-full gap-3 rounded-card text-start';
@@ -91,6 +99,7 @@ export function ListRow({
   size = 'regular',
   featured = false,
   span = 'cell',
+  below,
 }: ListRowProps) {
   const compact = size === 'compact';
   const content = (
@@ -147,6 +156,13 @@ export function ListRow({
         </Link>
       ) : (
         <div className={rowClasses}>{content}</div>
+      )}
+      {below !== undefined && below !== null && (
+        // Phone first: the full width of the row from its start edge, so two buttons fit side by side at 320px. From
+        // 768px it starts where the title starts (the list's hairline inset). Tucked up under the link's padding.
+        <div className="-mt-1 grid min-w-0 gap-2 ps-4 pe-4 pb-3 md:ps-[var(--hairline-inset,1rem)]">
+          {below}
+        </div>
       )}
     </li>
   );

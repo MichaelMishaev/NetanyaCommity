@@ -6,6 +6,7 @@ import { Card } from '@/components/common/Card';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { Icon } from '@/components/common/Icon';
+import { List } from '@/components/common/ListRow';
 import { matchesVendor } from '@/lib/vendor-search';
 import { common } from '@/locales/he/common';
 import { suppliers as t } from '@/locales/he/suppliers';
@@ -70,16 +71,17 @@ export function VendorBrowser({ state, typeId, initialQuery }: VendorBrowserProp
 
   const list = (vendors: SupplierListItem[], here: string | null) => (
     <Card>
-      <ul role="list" className="list-none">
-        {vendors.map((vendor) => (
+      <List inset="avatar">
+        {vendors.map((vendor, index) => (
           <VendorRow
             key={vendor.id}
             vendor={vendor}
+            hue={index}
             types={typesOf(vendor).filter((type) => type.id !== here)}
             typesLead={here !== null && typesOf(vendor).length > 1 ? t.browse.alsoIn : undefined}
           />
         ))}
-      </ul>
+      </List>
     </Card>
   );
 

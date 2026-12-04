@@ -96,3 +96,29 @@ describe('List with two columns', () => {
     expect(outside?.getAttribute('rel')).toBe('noopener noreferrer');
   });
 });
+
+describe('ListRow with content below its link', () => {
+  it('puts the below content in the row, outside the link: full width on phones, lined up with the title from 768px', () => {
+    const { container } = render(
+      <List inset="avatar">
+        <ListRow
+          href="/suppliers/a1"
+          leading={<span />}
+          title="שם"
+          below={<a href="tel:0521234567">התקשרות</a>}
+        />
+      </List>,
+    );
+    const row = within(container).getByRole('listitem');
+    const [link, call] = Array.from(row.querySelectorAll('a'));
+    expect(link?.getAttribute('href')).toBe('/suppliers/a1');
+    expect(link?.contains(call ?? null)).toBe(false);
+    expect(call?.parentElement?.classList).toContain('ps-4');
+    expect(call?.parentElement?.classList).toContain('md:ps-[var(--hairline-inset,1rem)]');
+  });
+
+  it('keeps list semantics that Safari drops from an unstyled list', () => {
+    const { container } = twoRows();
+    expect(within(container).getByRole('list').getAttribute('role')).toBe('list');
+  });
+});
