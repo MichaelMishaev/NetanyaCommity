@@ -2,6 +2,21 @@
 
 Newest first. A decision here overrides conflicting proposals in `PRD.md` and `tech-stack.md`.
 
+## D-046 — The library has no categories (2026-12-04)
+
+**Decided by the owner,** on the "קטגוריה" field of the new-file form: "No need for categories, so remove it."
+Replaces the category in D-032's build (`admin.md` §4.8) and the configurable categories of PRD F08 for the library.
+Vendor types (D-042) are a different feature and stay.
+
+- No category on a file's forms, no category screen or actions, and no grouping: the public library and the home's
+  card count one list of files, by title.
+- A second upload of the same title and content as an active file adds nothing (before, the category counted too).
+- Nothing is dropped. The `file_category` table, its rows and `library_item.category_id` stay; migration
+  `0008_vengeful_mandrill` only makes the column nullable. New files have none, and editing leaves an old value alone.
+- Claude's call, open to change: a file whose category had been archived was not public, and stays not public. The
+  admin's page of such a file says so; uploading it again as a new file publishes it. There is no way left to restore
+  the old category.
+
 ## D-045 — The home shows a calendar of all the events (2026-12-04)
 
 **Decided by the owner:** "on the main page must see a calendar with all those events", then option ב of

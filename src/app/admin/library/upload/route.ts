@@ -7,7 +7,7 @@ import { resolveMunicipality } from '@/server/municipality';
 import { back, guarded, saved, text } from './respond';
 
 /**
- * A new library item with its file: multipart fields `title`, `categoryId`, `description`, `visible` ('true'
+ * A new library item with its file: multipart fields `title`, `description`, `visible` ('true'
  * shows it; anything else, or nothing, keeps it hidden) and `file`. Answers 303 to the library's admin page, or
  * back to the form with `?error=<LibraryUploadError>` when nothing was added.
  */
@@ -17,7 +17,6 @@ const FORM = '/admin/library/new';
 
 function fieldError(errors: LibraryErrors): LibraryUploadError {
   if (errors.title) return errors.title === 'required' ? 'title_required' : 'title_too_long';
-  if (errors.categoryId) return 'category_invalid';
   if (errors.description) return 'description_too_long';
   return 'failed';
 }
@@ -25,15 +24,14 @@ function fieldError(errors: LibraryErrors): LibraryUploadError {
 async function save(form: FormData): Promise<Response> {
   const input = {
     title: text(form, 'title'),
-    categoryId: text(form, 'categoryId'),
     description: text(form, 'description'),
   };
-  const db = getDb();
-  const { id: municipalityId } = await resolveMunicipality(db);
   // Asked before the file is stored, so that a refused form leaves nothing behind.
-  const errors = await checkNewItem(db, municipalityId, input);
+  const errors = await checkNewItem(input);
   if (errors) return back(FORM, fieldError(errors));
 
+  const db = getDb();
+  const { id: municipalityId } = await resolveMunicipality(db);
   const file = form.get('file');
   if (!(file instanceof File)) return back(FORM, 'empty');
   const stored = await storeUpload(db, municipalityId, file);

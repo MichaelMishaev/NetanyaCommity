@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: t.meta.list };
 type Props = { searchParams: Promise<{ search?: string | string[] }> };
 
 /**
- * The public library (D-032): the visible files by category, searched by title. The search is a plain GET form,
+ * The public library (D-032): the visible files by title, searched by title. The search is a plain GET form,
  * so it works without JavaScript and its result has its own address.
  */
 export default async function LibraryPage({ searchParams }: Props) {
@@ -51,7 +51,7 @@ export default async function LibraryPage({ searchParams }: Props) {
             </RefreshOnRetry>
           </Card>
         ) : state.data.length > 0 ? (
-          <LibraryList categories={state.data} />
+          <LibraryList items={state.data} />
         ) : search ? (
           <Card className="grid justify-items-start gap-2 p-4">
             <p role="status">{t.noMatches(search)}</p>

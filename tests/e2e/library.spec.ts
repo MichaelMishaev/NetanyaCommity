@@ -9,7 +9,6 @@ const PASSWORD = 'e2e-synthetic-password-1';
 const ORIGIN = 'http://localhost:3100';
 const UNKNOWN = '30000000-0000-4000-8000-000000000099';
 const LOGIN_URL = /\/admin\/login$/;
-const CATEGORY = 'טפסים לבדיקה';
 const TITLE = 'SECRET-TITLE נוהל לבדיקה';
 const FIRST = 'SECRET-BYTES-1';
 const SECOND = 'SECRET-BYTES-2';
@@ -57,19 +56,9 @@ async function sessionCookie(page: Page): Promise<string> {
   return `admin_session=${cookie?.value}`;
 }
 
-async function addCategory(page: Page): Promise<void> {
-  await page.goto('/admin/library/categories');
-  const form = page.locator('main form').filter({ has: button(page, 'הוספה') });
-  await form.locator('input[type="text"], input:not([type])').fill(CATEGORY);
-  await Promise.all([page.waitForResponse((response) => response.request().method() === 'POST'), button(page, 'הוספה').click()]);
-  await page.goto('/admin/library/categories');
-  await expect(page.locator('main')).toContainText(CATEGORY);
-}
-
 async function fillNewItem(page: Page, file: ReturnType<typeof pdf>): Promise<void> {
   await page.goto('/admin/library/new');
   await field(page, 'כותרת').fill(TITLE);
-  await field(page, 'קטגוריה').selectOption({ label: CATEGORY });
   await field(page, 'תיאור').fill('תיאור לבדיקה');
   await field(page, 'קובץ').setInputFiles(file);
 }
@@ -101,14 +90,11 @@ async function expectNotPublic(visitor: APIRequestContext, hrefs: string[]): Pro
 }
 
 /** Posts to an upload address. Without `cookie` it is a stranger; `origin` is what the browser would send. */
-async function post(visitor: APIRequestContext, url: string, origin: string, categoryId: string, cookie?: string) {
+async function post(visitor: APIRequestContext, url: string, origin: string, cookie?: string) {
   return visitor.post(url, {
     maxRedirects: 0,
     headers: { Origin: origin, ...(cookie ? { Cookie: cookie } : {}) },
-    multipart: {
-      title: TITLE, categoryId, category: categoryId, description: '', visibility: 'visible', visible: 'true',
-      file: pdf(FIRST),
-    },
+    multipart: { title: TITLE, description: '', visibility: 'visible', visible: 'true', file: pdf(FIRST) },
   });
 }
 
@@ -139,7 +125,7 @@ function postHeadersOnly(url: string, cookie: string): Promise<{ status: number;
 
 test.describe('library without a session', () => {
   test('admin pages lead to the login, the public page is empty and no file is found', async ({ page }) => {
-    for (const path of ['/admin/library', '/admin/library/categories', '/admin/library/new', `/admin/library/${UNKNOWN}`]) {
+    for (const path of ['/admin/library', '/admin/library/new', `/admin/library/${UNKNOWN}`]) {
       await page.goto(path);
       await expect(page).toHaveURL(LOGIN_URL);
       await expect(page.locator('input[type="file"]')).toHaveCount(0);
@@ -164,10 +150,10 @@ test.describe('the signed-in admin keeps the library', () => {
     test('hidden at first, then public, replaced and archived', async ({ page, playwright }) => {
       const visitor = await playwright.request.newContext({ baseURL: ORIGIN });
       await signIn(page);
-      await addCategory(page);
 
       await page.goto('/admin/library/new');
       await expect(heading(page)).toHaveText('קובץ חדש');
+      await expect(field(page, 'קטגוריה')).toHaveCount(0);
       await expect(radio(page, 'לא גלוי')).toBeChecked();
       await expectNoHorizontalOverflow(page);
       await fillNewItem(page, pdf(FIRST));
@@ -191,7 +177,6 @@ test.describe('the signed-in admin keeps the library', () => {
       await radio(page, 'גלוי לכולם').check();
       await submitUpload(page, button(page, 'שמירה'));
       await page.goto('/library');
-      await expect(page.locator('main')).toContainText(CATEGORY);
       await expect(page.locator('main')).toContainText(TITLE);
       await expectNoHorizontalOverflow(page);
       await field(page, 'חיפוש').fill('אין כזה');
@@ -230,7 +215,6 @@ test.describe('the signed-in admin keeps the library', () => {
 
   test('a file that is not what its name says is refused with a message, and nothing is added', async ({ page }) => {
     await signIn(page);
-    await addCategory(page);
     for (const [file, code] of [
       [{ name: 'a.pdf', mimeType: 'application/pdf', buffer: Buffer.from('<!DOCTYPE html><script></script>') }, 'content_mismatch'],
       [{ name: 'a.html', mimeType: 'text/html', buffer: Buffer.from('<!DOCTYPE html>') }, 'type_not_allowed'],
@@ -248,11 +232,9 @@ test.describe('the signed-in admin keeps the library', () => {
   test('the upload addresses refuse a stranger, a foreign origin and an oversized body', async ({ page, playwright }) => {
     const visitor = await playwright.request.newContext({ baseURL: ORIGIN });
     await signIn(page);
-    await addCategory(page);
     await page.goto('/admin/library/new');
     const create = (await fileForm(page).getAttribute('action')) ?? '';
     expect(create).toMatch(/^\/admin\/library\/upload/);
-    const categoryId = (await field(page, 'קטגוריה').locator('option', { hasText: CATEGORY }).getAttribute('value')) ?? '';
     await fillNewItem(page, pdf(FIRST));
     await submitUpload(page);
     await openItem(page);
@@ -262,9 +244,9 @@ test.describe('the signed-in admin keeps the library', () => {
     const cookie = await sessionCookie(page);
 
     for (const url of [create, replace]) {
-      expect((await post(visitor, url, ORIGIN, categoryId)).status(), url).toBe(401);
-      expect((await post(visitor, url, ORIGIN, categoryId, 'admin_session=1.forged')).status(), url).toBe(401);
-      expect((await post(visitor, url, 'https://evil.example', categoryId, cookie)).status(), url).toBe(403);
+      expect((await post(visitor, url, ORIGIN)).status(), url).toBe(401);
+      expect((await post(visitor, url, ORIGIN, 'admin_session=1.forged')).status(), url).toBe(401);
+      expect((await post(visitor, url, 'https://evil.example', cookie)).status(), url).toBe(403);
       const large = await postHeadersOnly(url, cookie);
       expect(large.status, url).toBe(303);
       expect(large.location, url).toContain('error=too_large');

@@ -9,8 +9,8 @@ export type Download = { storageKey: string; name: string; contentType: string; 
 
 /**
  * The stored file a caller may download, or null. Always of this municipality. The admin: any of its files. A
- * visitor: only the current file of a visible, active library item in an active category, or the file of a
- * visible, active protocol.
+ * visitor: only the current file of a public library item (`publicItem`), or the file of a visible, active
+ * protocol.
  */
 export async function findDownload(
   db: Db,
@@ -27,7 +27,7 @@ export async function findDownload(
         .select({ id: libraryItem.id })
         .from(libraryVersion)
         .innerJoin(libraryItem, eq(libraryItem.id, libraryVersion.itemId))
-        .innerJoin(fileCategory, eq(fileCategory.id, libraryItem.categoryId))
+        .leftJoin(fileCategory, eq(fileCategory.id, libraryItem.categoryId))
         .where(and(eq(libraryVersion.fileId, storedFile.id), isCurrentVersion, publicItem(municipalityId))),
     ),
     exists(

@@ -117,13 +117,13 @@ The admin adds, edits and cancels events. Visitors read them. (D-040)
 ### 4.8 File library (D-032; proposal, built after events)
 
 - **Who:** only the admin uploads, edits and archives. Nothing is deleted.
-- **Each file:** title, category (a list the admin manages), school year, a short description, and
+- **Each file:** title, school year, a short description (no category, D-046), and
   "גלוי לכולם" or "לא גלוי" (preselected: לא גלוי), as with protocols.
 - **Types:** PDF; Word, Excel and PowerPoint (`.docx .xlsx .pptx` and the older `.doc .xls .ppt`); OpenDocument;
   CSV, TXT; JPG and PNG. Not accepted: programs, HTML, SVG, archives, and Office files with macros. The server
   checks the content, not only the name. Up to 25 MB a file.
 - **Replacing a file** keeps the earlier versions.
-- **Visitors:** a "ספרייה" page with the visible files by category, search by title, and download. A hidden file's
+- **Visitors:** a "ספרייה" page with the visible files by title, search by title, and download. A hidden file's
   address answers "not found". Downloads go through the site, never a public storage address.
 - **Storage:** Cloudflare R2. Until the keys exist, files stay on the local machine for development; in production
   an upload without R2 is refused, since Railway's disk does not keep files.

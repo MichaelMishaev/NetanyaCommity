@@ -4,6 +4,8 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   academicYear, auditLog, fileCategory, libraryItem, libraryVersion, municipality, storedFile,
 } from '@/db/schema';
+import { nameKey } from '@/lib/name-key';
+import { findDownload } from '@/server/files/access';
 import { listPublicLibrary } from '@/server/library';
 import { getTestDb, resetDb } from '@/test/db';
 import * as service from './service';
@@ -14,7 +16,7 @@ const db = getTestDb();
 
 // The names and argument shapes this file assumes. Rebind here if the service differs.
 type Result = { ok: boolean; id?: string; changed?: boolean; reason?: string };
-type NewItem = { title: string; categoryId: string; description: string; visible: boolean; fileId: string };
+type NewItem = { title: string; description: string; visible: boolean; fileId: string };
 type Call = (...args: unknown[]) => Promise<Result>;
 function call(name: string, ...args: unknown[]): Promise<Result> {
   const found = (service as unknown as Record<string, Call | undefined>)[name];
@@ -22,11 +24,8 @@ function call(name: string, ...args: unknown[]): Promise<Result> {
   return found(db, ...args);
 }
 
-const addCategory = (m: string, name: string) => call('addCategory', m, name);
-const renameCategory = (m: string, id: string, name: string) => call('renameCategory', m, id, name);
-const setCategoryArchived = (m: string, id: string, archived: boolean) => call('setCategoryArchived', m, id, archived);
 const addItem = (m: string, input: NewItem) => call('addItem', m, input);
-const updateItem = (m: string, id: string, input: { title: string; categoryId: string; description: string }) =>
+const updateItem = (m: string, id: string, input: { title: string; description: string }) =>
   call('updateItem', m, id, input);
 const setItemVisible = (m: string, id: string, visible: boolean) => call('setItemVisible', m, id, visible);
 const setItemArchived = (m: string, id: string, archived: boolean) => call('setItemArchived', m, id, archived);
@@ -76,25 +75,35 @@ function idFrom(result: Result): string {
   return result.id as string;
 }
 
-async function newCategory(name = 'טפסים', m = cityA) {
-  return idFrom(await addCategory(m, name));
-}
-
 async function newItem(values: Partial<NewItem> = {}) {
-  const categoryId = values.categoryId ?? (await newCategory());
   const fileId = values.fileId ?? (await file());
-  const input = { title: 'נוהל לבדיקה', description: '', visible: false, ...values, categoryId, fileId };
-  return { id: idFrom(await addItem(cityA, input)), categoryId, fileId };
+  const input = { title: 'נוהל לבדיקה', description: '', visible: false, ...values, fileId };
+  return { id: idFrom(await addItem(cityA, input)), fileId };
 }
 
-/** The change adds exactly one audit row, of this target, in this municipality. */
-async function audited(targetType: 'file_category' | 'library_item', run: () => Promise<Result>) {
+/** A category left in the database from before D-046, with a visible item saved in it. */
+async function oldItem(status: 'active' | 'archived') {
+  const categoryId = randomUUID();
+  const name = `קטגוריה ${categoryId}`;
+  await db.insert(fileCategory).values({ id: categoryId, municipalityId: cityA, name, nameKey: nameKey(name), status });
+  const id = randomUUID();
+  const fileId = await file();
+  await db.insert(libraryItem).values({ id, municipalityId: cityA, categoryId, title: 'קובץ ישן', visible: true });
+  await db.insert(libraryVersion).values({ itemId: id, fileId, version: 1 });
+  return { id, categoryId, fileId };
+}
+
+const publicIds = async () =>
+  ((await listPublicLibrary(db, cityA)) as unknown as { id: string }[]).map((entry) => entry.id);
+
+/** The change adds exactly one audit row of this item, in this municipality. */
+async function audited(run: () => Promise<Result>) {
   const before = (await audits()).length;
   const result = await run();
   expect(result).toMatchObject({ ok: true, changed: true });
   const rows = await audits();
   expect(rows).toHaveLength(before + 1);
-  const added = rows.filter((row) => row.targetType === targetType && row.targetId === result.id);
+  const added = rows.filter((row) => row.targetType === 'library_item' && row.targetId === result.id);
   expect(added.at(-1)).toMatchObject({ municipalityId: cityA, actor: 'admin' });
 }
 
@@ -113,75 +122,105 @@ async function refused(run: () => Promise<Result>, reason?: string) {
   expect(await snapshot()).toEqual(before);
 }
 
-describe('categories', () => {
-  it('are added, renamed, archived and restored, each change audited and nothing deleted', async () => {
-    await audited('file_category', () => addCategory(cityA, 'טפסים'));
-    const [{ id } = { id: '' }] = await categories();
-    await audited('file_category', () => renameCategory(cityA, id, 'נהלים'));
-    await repeated(() => renameCategory(cityA, id, 'נהלים'));
-    await audited('file_category', () => setCategoryArchived(cityA, id, true));
-    await repeated(() => setCategoryArchived(cityA, id, true));
-    expect(await categories()).toMatchObject([{ id, name: 'נהלים', status: 'archived' }]);
-    await audited('file_category', () => setCategoryArchived(cityA, id, false));
+describe('categories are gone (D-046)', () => {
+  it('the service has no way to read or change one', () => {
+    for (const name of ['listAllFileCategories', 'addCategory', 'renameCategory', 'setCategoryArchived']) {
+      expect(Object.keys(service), name).not.toContain(name);
+    }
   });
 
-  it('refuses a duplicate name, an empty one and a long one, per municipality', async () => {
-    await newCategory('טפסים');
-    const other = await newCategory('נהלים');
-    await refused(() => addCategory(cityA, '  טפסים  '), 'invalid');
-    await refused(() => renameCategory(cityA, other, 'טפסים'), 'invalid');
-    await refused(() => addCategory(cityA, '   '), 'invalid');
-    await refused(() => addCategory(cityA, 'א'.repeat(61)), 'invalid');
-    await newCategory('טפסים', cityB);
+  it('a new item has none, and none is created for it', async () => {
+    const { id, fileId } = await newItem({ visible: true });
+    expect(await items()).toMatchObject([{ id, categoryId: null }]);
+    expect(await categories()).toEqual([]);
+    expect(await publicIds()).toEqual([id]);
+    expect(await findDownload(db, cityA, fileId, false)).not.toBeNull();
+    const [added] = await audits();
+    expect(added?.after).not.toHaveProperty('categoryId');
+  });
+
+  it('a category sent anyway is ignored', async () => {
+    const old = await oldItem('active');
+    const fileId = await file();
+    const input = { title: 'חדש', description: '', visible: false, fileId, categoryId: old.categoryId };
+    const id = idFrom(await addItem(cityA, input as NewItem));
+    expect((await items()).find((row) => row.id === id)?.categoryId).toBeNull();
+    await updateItem(cityA, id, { title: 'אחר', description: '', categoryId: old.categoryId } as never);
+    expect((await items()).find((row) => row.id === id)?.categoryId).toBeNull();
+  });
+
+  it('an item saved with a category keeps showing, and keeps it through an edit', async () => {
+    const { id, categoryId, fileId } = await oldItem('active');
+    expect(await publicIds()).toEqual([id]);
+    expect(await findDownload(db, cityA, fileId, false)).not.toBeNull();
+    expect(await service.listAdminLibrary(db, cityA)).toMatchObject([{ id, withheld: false }]);
+    await audited(() => updateItem(cityA, id, { title: 'כותרת חדשה', description: '' }));
+    expect(await items()).toMatchObject([{ id, categoryId, title: 'כותרת חדשה' }]);
+    expect(await publicIds()).toEqual([id]);
+    expect(await categories()).toHaveLength(1);
+  });
+
+  it('an item of an archived category does not become public, and the admin is told', async () => {
+    const { id, fileId } = await oldItem('archived');
+    expect(await publicIds()).toEqual([]);
+    expect(await findDownload(db, cityA, fileId, false)).toBeNull();
+    expect(await findDownload(db, cityA, fileId, true)).not.toBeNull();
+    expect(await service.listAdminLibrary(db, cityA)).toMatchObject([{ id, withheld: true }]);
+    expect(await service.getAdminLibraryItem(db, cityA, id)).toMatchObject({ id, withheld: true });
+  });
+
+  it('uploading that file again adds a new item, rather than answering with the one nobody can publish', async () => {
+    const old = await oldItem('archived');
+    const [stored] = await db.select().from(storedFile);
+    const fileId = await file(cityA, stored?.sha256);
+    const id = idFrom(await addItem(cityA, { title: 'קובץ ישן', description: '', visible: true, fileId }));
+    expect(id).not.toBe(old.id);
+    expect(await publicIds()).toEqual([id]);
   });
 });
 
 describe('items', () => {
   it('start with version 1 and the chosen visibility, and are audited', async () => {
-    const categoryId = await newCategory();
     const fileId = await file();
-    await audited('library_item', () =>
-      addItem(cityA, { title: 'נוהל', categoryId, description: '', visible: false, fileId }),
-    );
+    await audited(() => addItem(cityA, { title: 'נוהל', description: '', visible: false, fileId }));
     const [row] = await items();
-    expect(row).toMatchObject({ municipalityId: cityA, categoryId, title: 'נוהל', description: null, visible: false, status: 'active' });
+    expect(row).toMatchObject({ municipalityId: cityA, title: 'נוהל', description: null, visible: false, status: 'active' });
     expect(await versions()).toMatchObject([{ itemId: row?.id, fileId, version: 1 }]);
     expect(await listPublicLibrary(db, cityA)).toEqual([]);
   });
 
   it('are edited, shown, hidden, archived and restored; repeats change nothing', async () => {
-    const { id, categoryId } = await newItem();
-    const edit = { title: 'כותרת חדשה', categoryId, description: 'תיאור' };
-    await audited('library_item', () => updateItem(cityA, id, edit));
+    const { id } = await newItem();
+    const edit = { title: 'כותרת חדשה', description: 'תיאור' };
+    await audited(() => updateItem(cityA, id, edit));
     await repeated(() => updateItem(cityA, id, edit));
-    await audited('library_item', () => setItemVisible(cityA, id, true));
+    await audited(() => setItemVisible(cityA, id, true));
     await repeated(() => setItemVisible(cityA, id, true));
-    expect(await listPublicLibrary(db, cityA)).toMatchObject([{ items: [{ id, title: 'כותרת חדשה' }] }]);
-    await audited('library_item', () => setItemArchived(cityA, id, true));
+    expect(await listPublicLibrary(db, cityA)).toMatchObject([{ id, title: 'כותרת חדשה' }]);
+    await audited(() => setItemArchived(cityA, id, true));
     await repeated(() => setItemArchived(cityA, id, true));
     expect(await listPublicLibrary(db, cityA)).toEqual([]);
     expect(await items()).toHaveLength(1);
     expect(await versions()).toHaveLength(1);
-    await audited('library_item', () => setItemArchived(cityA, id, false));
+    await audited(() => setItemArchived(cityA, id, false));
   });
 
   it('keep earlier versions when the file is replaced', async () => {
     const { id, fileId } = await newItem({ visible: true });
     const next = await file();
-    await audited('library_item', () => addVersion(cityA, id, next));
+    await audited(() => addVersion(cityA, id, next));
     expect(await versions()).toMatchObject([
       { itemId: id, fileId, version: 1 },
       { itemId: id, fileId: next, version: 2 },
     ]);
     expect(await db.select().from(storedFile)).toHaveLength(2);
-    expect((await listPublicLibrary(db, cityA))[0]?.items[0]?.file.id).toBe(next);
+    expect(await listPublicLibrary(db, cityA)).toMatchObject([{ file: { id: next } }]);
     await repeated(() => addVersion(cityA, id, next));
   });
 
   it('refuses a missing title, a long one and a long description', async () => {
-    const categoryId = await newCategory();
     const fileId = await file();
-    const input = { title: 'נוהל', categoryId, description: '', visible: false, fileId };
+    const input = { title: 'נוהל', description: '', visible: false, fileId };
     await refused(() => addItem(cityA, { ...input, title: '  ' }), 'invalid');
     await refused(() => addItem(cityA, { ...input, title: 'א'.repeat(121) }), 'invalid');
     await refused(() => addItem(cityA, { ...input, description: 'א'.repeat(501) }), 'invalid');
@@ -190,9 +229,7 @@ describe('items', () => {
 
 describe('a double submit adds nothing', () => {
   const SHA = 'b'.repeat(64);
-  const input = (categoryId: string, fileId: string) => ({
-    title: 'נוהל', categoryId, description: '', visible: false, fileId,
-  });
+  const input = (fileId: string) => ({ title: 'נוהל', description: '', visible: false, fileId });
 
   /** The repeat answers with the item it would have doubled, and writes no item, version or audit. */
   async function nothingAdded(id: string, run: () => Promise<Result>) {
@@ -215,40 +252,33 @@ describe('a double submit adds nothing', () => {
     expect(await versions()).toHaveLength(3);
   });
 
-  it.each([false, true])('addItem with the same title, category and content (visible: %s)', async (visible) => {
-    const categoryId = await newCategory();
-    const first = { ...input(categoryId, await file(cityA, SHA)), visible };
+  it.each([false, true])('addItem with the same title and content (visible: %s)', async (visible) => {
+    const first = { ...input(await file(cityA, SHA)), visible };
     const id = idFrom(await addItem(cityA, first));
     const again = await file(cityA, SHA);
     await nothingAdded(id, () => addItem(cityA, { ...first, fileId: again }));
   });
 
-  it('addItem adds when the title, the category or the content differs', async () => {
-    const categoryId = await newCategory();
-    const other = await newCategory('נהלים');
-    const same = async () => input(categoryId, await file(cityA, SHA));
+  it('addItem adds when the title or the content differs', async () => {
     const ids = [
-      idFrom(await addItem(cityA, await same())),
-      idFrom(await addItem(cityA, { ...(await same()), title: 'אחר' })),
-      idFrom(await addItem(cityA, { ...(await same()), categoryId: other })),
-      idFrom(await addItem(cityA, input(categoryId, await file()))),
+      idFrom(await addItem(cityA, input(await file(cityA, SHA)))),
+      idFrom(await addItem(cityA, { ...input(await file(cityA, SHA)), title: 'אחר' })),
+      idFrom(await addItem(cityA, input(await file()))),
     ];
-    expect(new Set(ids).size).toBe(4);
-    expect(await items()).toHaveLength(4);
+    expect(new Set(ids).size).toBe(3);
+    expect(await items()).toHaveLength(3);
   });
 
   it('addItem adds again once the earlier item is archived', async () => {
-    const categoryId = await newCategory();
-    const id = idFrom(await addItem(cityA, input(categoryId, await file(cityA, SHA))));
+    const id = idFrom(await addItem(cityA, input(await file(cityA, SHA))));
     await setItemArchived(cityA, id, true);
-    expect(idFrom(await addItem(cityA, input(categoryId, await file(cityA, SHA))))).not.toBe(id);
+    expect(idFrom(await addItem(cityA, input(await file(cityA, SHA))))).not.toBe(id);
     expect(await items()).toHaveLength(2);
   });
 
   it('two addItem calls at the same time make one item', async () => {
-    const categoryId = await newCategory();
     const uploads = [await file(cityA, SHA), await file(cityA, SHA)];
-    const results = await Promise.all(uploads.map((fileId) => addItem(cityA, input(categoryId, fileId))));
+    const results = await Promise.all(uploads.map((fileId) => addItem(cityA, input(fileId))));
     expect(results.map((result) => result.ok)).toEqual([true, true]);
     expect(results.map((result) => result.changed).sort()).toEqual([false, true]);
     expect(results[0]?.id).toBe(results[1]?.id);
@@ -267,27 +297,22 @@ describe('a double submit adds nothing', () => {
 });
 
 describe('tenancy', () => {
-  it("never uses another municipality's category or file", async () => {
-    const { id, categoryId, fileId } = await newItem();
-    const foreignCategory = await newCategory('של עיר ב', cityB);
+  it("never uses another municipality's file", async () => {
+    const { id } = await newItem();
     const foreignFile = await file(cityB);
-    const input = { title: 'אחר', categoryId, description: '', visible: true, fileId };
-    await refused(() => addItem(cityA, { ...input, categoryId: foreignCategory }));
-    await refused(() => addItem(cityA, { ...input, fileId: foreignFile }));
-    await refused(() => updateItem(cityA, id, { title: 'אחר', categoryId: foreignCategory, description: '' }));
+    await refused(() => addItem(cityA, { title: 'אחר', description: '', visible: true, fileId: foreignFile }));
     await refused(() => addVersion(cityA, id, foreignFile));
   });
 
-  it('does not find an item or a category from another municipality, or by a bad id', async () => {
-    const { id, categoryId } = await newItem();
+  it('does not find an item from another municipality, or by a bad id', async () => {
+    const { id } = await newItem();
     const foreignFile = await file(cityB);
-    for (const [m, itemId, catId] of [
-      [cityB, id, categoryId],
-      [cityA, randomUUID(), randomUUID()],
-      [cityA, 'not-a-uuid', 'not-a-uuid'],
+    for (const [m, itemId] of [
+      [cityB, id],
+      [cityA, randomUUID()],
+      [cityA, 'not-a-uuid'],
     ] as const) {
-      await refused(() => renameCategory(m, catId, 'שם אחר'), 'not_found');
-      await refused(() => setCategoryArchived(m, catId, true), 'not_found');
+      await refused(() => updateItem(m, itemId, { title: 'אחר', description: '' }), 'not_found');
       await refused(() => setItemVisible(m, itemId, true), 'not_found');
       await refused(() => setItemArchived(m, itemId, true), 'not_found');
       await refused(() => addVersion(m, itemId, foreignFile));

@@ -25,7 +25,7 @@ const ADMIN_LINKS = [
   ['בתי ספר ונציגים', '/admin/schools', 'בתי הספר ויושבי ראש הוועדים'],
   ['אירועים', '/admin/events', 'לוח האירועים'],
   ['פרוטוקולים', '/admin/protocols', 'פרוטוקולים של ישיבות, גלויים או לא'],
-  ['ספרייה', '/admin/library', 'קבצים להורדה, לפי קטגוריות'],
+  ['ספרייה', '/admin/library', 'קבצים להורדה'],
 ] as const;
 /** Strings that only the signed-in admin page holds: a visitor must never get one. */
 const ADMIN_ONLY = ADMIN_LINKS.map(([, , description]) => description);

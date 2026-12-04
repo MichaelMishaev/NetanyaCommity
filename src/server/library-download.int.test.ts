@@ -208,6 +208,12 @@ describe('GET /files/<fileId>', () => {
     expect(await response.text()).toBe(BODY);
   });
 
+  it('serves a visible item saved without a category', async () => {
+    const fileId = await upload();
+    await item([fileId], { categoryId: null });
+    await expectServed(fileId);
+  });
+
   it.each([
     ['hidden', { visible: false }],
     ['archived', { status: 'archived' as const }],

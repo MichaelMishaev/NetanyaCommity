@@ -1,0 +1,2249 @@
+{
+  "id": "ccf2d461-a38a-404b-8e92-8c951cd6d765",
+  "prevId": "61a6f076-0c0b-4cbf-99e4-826a11d730ab",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.academic_year": {
+      "name": "academic_year",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "municipality_id": {
+          "name": "municipality_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "starts_on": {
+          "name": "starts_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ends_on": {
+          "name": "ends_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_current": {
+          "name": "is_current",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {
+        "academic_year_one_current": {
+          "name": "academic_year_one_current",
+          "columns": [
+            {
+              "expression": "municipality_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "is_current",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "academic_year_municipality_id_municipality_id_fk": {
+          "name": "academic_year_municipality_id_municipality_id_fk",
+          "tableFrom": "academic_year",
+          "tableTo": "municipality",
+          "columnsFrom": [
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "academic_year_label": {
+          "name": "academic_year_label",
+          "nullsNotDistinct": false,
+          "columns": [
+            "municipality_id",
+            "label"
+          ]
+        },
+        "academic_year_id_municipality": {
+          "name": "academic_year_id_municipality",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "municipality_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.audit_log": {
+      "name": "audit_log",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "municipality_id": {
+          "name": "municipality_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor": {
+          "name": "actor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "target_type": {
+          "name": "target_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "target_id": {
+          "name": "target_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "before": {
+          "name": "before",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "after": {
+          "name": "after",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "audit_log_target_idx": {
+          "name": "audit_log_target_idx",
+          "columns": [
+            {
+              "expression": "municipality_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "target_type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "target_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "audit_log_municipality_id_municipality_id_fk": {
+          "name": "audit_log_municipality_id_municipality_id_fk",
+          "tableFrom": "audit_log",
+          "tableTo": "municipality",
+          "columnsFrom": [
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.committee": {
+      "name": "committee",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "municipality_id": {
+          "name": "municipality_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "academic_year_id": {
+          "name": "academic_year_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "school_id": {
+          "name": "school_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "committee_one_per_school_year": {
+          "name": "committee_one_per_school_year",
+          "columns": [
+            {
+              "expression": "school_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "academic_year_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "school_id IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "committee_one_citywide": {
+          "name": "committee_one_citywide",
+          "columns": [
+            {
+              "expression": "municipality_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "academic_year_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "scope = 'citywide'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "committee_academic_year_id_idx": {
+          "name": "committee_academic_year_id_idx",
+          "columns": [
+            {
+              "expression": "academic_year_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "committee_municipality_id_municipality_id_fk": {
+          "name": "committee_municipality_id_municipality_id_fk",
+          "tableFrom": "committee",
+          "tableTo": "municipality",
+          "columnsFrom": [
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "committee_academic_year_fk": {
+          "name": "committee_academic_year_fk",
+          "tableFrom": "committee",
+          "tableTo": "academic_year",
+          "columnsFrom": [
+            "academic_year_id",
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id",
+            "municipality_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "committee_school_fk": {
+          "name": "committee_school_fk",
+          "tableFrom": "committee",
+          "tableTo": "school",
+          "columnsFrom": [
+            "school_id",
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id",
+            "municipality_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "committee_scope": {
+          "name": "committee_scope",
+          "value": "\"committee\".\"scope\" IN ('citywide', 'school')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.event": {
+      "name": "event",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "municipality_id": {
+          "name": "municipality_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "academic_year_id": {
+          "name": "academic_year_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type_id": {
+          "name": "type_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "school_id": {
+          "name": "school_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "starts_at": {
+          "name": "starts_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ends_at": {
+          "name": "ends_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "place": {
+          "name": "place",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contact": {
+          "name": "contact",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "representative": {
+          "name": "representative",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'missing'"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'scheduled'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "event_year_starts_idx": {
+          "name": "event_year_starts_idx",
+          "columns": [
+            {
+              "expression": "municipality_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "academic_year_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "starts_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "event_municipality_id_municipality_id_fk": {
+          "name": "event_municipality_id_municipality_id_fk",
+          "tableFrom": "event",
+          "tableTo": "municipality",
+          "columnsFrom": [
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "event_type_fk": {
+          "name": "event_type_fk",
+          "tableFrom": "event",
+          "tableTo": "event_type",
+          "columnsFrom": [
+            "type_id",
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id",
+            "municipality_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "event_academic_year_fk": {
+          "name": "event_academic_year_fk",
+          "tableFrom": "event",
+          "tableTo": "academic_year",
+          "columnsFrom": [
+            "academic_year_id",
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id",
+            "municipality_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "event_school_fk": {
+          "name": "event_school_fk",
+          "tableFrom": "event",
+          "tableTo": "school",
+          "columnsFrom": [
+            "school_id",
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id",
+            "municipality_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "event_id_municipality": {
+          "name": "event_id_municipality",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "municipality_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "event_ends_after_start": {
+          "name": "event_ends_after_start",
+          "value": "\"event\".\"ends_at\" > \"event\".\"starts_at\""
+        },
+        "event_representative": {
+          "name": "event_representative",
+          "value": "\"event\".\"representative\" IN ('missing', 'assigned', 'confirmed')"
+        },
+        "event_status": {
+          "name": "event_status",
+          "value": "\"event\".\"status\" IN ('scheduled', 'changed', 'cancelled')"
+        },
+        "event_title_length": {
+          "name": "event_title_length",
+          "value": "char_length(\"event\".\"title\") <= 120"
+        },
+        "event_place_length": {
+          "name": "event_place_length",
+          "value": "char_length(\"event\".\"place\") <= 120"
+        },
+        "event_description_length": {
+          "name": "event_description_length",
+          "value": "char_length(\"event\".\"description\") <= 1000"
+        },
+        "event_contact_length": {
+          "name": "event_contact_length",
+          "value": "char_length(\"event\".\"contact\") <= 120"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.event_type": {
+      "name": "event_type",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "municipality_id": {
+          "name": "municipality_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name_key": {
+          "name": "name_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "requires_protocol": {
+          "name": "requires_protocol",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "event_type_municipality_id_municipality_id_fk": {
+          "name": "event_type_municipality_id_municipality_id_fk",
+          "tableFrom": "event_type",
+          "tableTo": "municipality",
+          "columnsFrom": [
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "event_type_name_key": {
+          "name": "event_type_name_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "municipality_id",
+            "name_key"
+          ]
+        },
+        "event_type_id_municipality": {
+          "name": "event_type_id_municipality",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "municipality_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "event_type_status": {
+          "name": "event_type_status",
+          "value": "\"event_type\".\"status\" IN ('active', 'archived')"
+        },
+        "event_type_name_length": {
+          "name": "event_type_name_length",
+          "value": "char_length(\"event_type\".\"name\") <= 60"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.file_category": {
+      "name": "file_category",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "municipality_id": {
+          "name": "municipality_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name_key": {
+          "name": "name_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "file_category_municipality_id_municipality_id_fk": {
+          "name": "file_category_municipality_id_municipality_id_fk",
+          "tableFrom": "file_category",
+          "tableTo": "municipality",
+          "columnsFrom": [
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "file_category_name_key": {
+          "name": "file_category_name_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "municipality_id",
+            "name_key"
+          ]
+        },
+        "file_category_id_municipality": {
+          "name": "file_category_id_municipality",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "municipality_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "file_category_status": {
+          "name": "file_category_status",
+          "value": "\"file_category\".\"status\" IN ('active', 'archived')"
+        },
+        "file_category_name_length": {
+          "name": "file_category_name_length",
+          "value": "char_length(\"file_category\".\"name\") <= 60"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.library_item": {
+      "name": "library_item",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "municipality_id": {
+          "name": "municipality_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "category_id": {
+          "name": "category_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "academic_year_id": {
+          "name": "academic_year_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "visible": {
+          "name": "visible",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "library_item_category_idx": {
+          "name": "library_item_category_idx",
+          "columns": [
+            {
+              "expression": "municipality_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "category_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "library_item_municipality_id_municipality_id_fk": {
+          "name": "library_item_municipality_id_municipality_id_fk",
+          "tableFrom": "library_item",
+          "tableTo": "municipality",
+          "columnsFrom": [
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "library_item_category_fk": {
+          "name": "library_item_category_fk",
+          "tableFrom": "library_item",
+          "tableTo": "file_category",
+          "columnsFrom": [
+            "category_id",
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id",
+            "municipality_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "library_item_academic_year_fk": {
+          "name": "library_item_academic_year_fk",
+          "tableFrom": "library_item",
+          "tableTo": "academic_year",
+          "columnsFrom": [
+            "academic_year_id",
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id",
+            "municipality_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "library_item_status": {
+          "name": "library_item_status",
+          "value": "\"library_item\".\"status\" IN ('active', 'archived')"
+        },
+        "library_item_title_length": {
+          "name": "library_item_title_length",
+          "value": "char_length(\"library_item\".\"title\") <= 120"
+        },
+        "library_item_description_length": {
+          "name": "library_item_description_length",
+          "value": "char_length(\"library_item\".\"description\") <= 500"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.library_version": {
+      "name": "library_version",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "item_id": {
+          "name": "item_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "file_id": {
+          "name": "file_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "library_version_file_id_idx": {
+          "name": "library_version_file_id_idx",
+          "columns": [
+            {
+              "expression": "file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "library_version_item_id_library_item_id_fk": {
+          "name": "library_version_item_id_library_item_id_fk",
+          "tableFrom": "library_version",
+          "tableTo": "library_item",
+          "columnsFrom": [
+            "item_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "library_version_file_id_stored_file_id_fk": {
+          "name": "library_version_file_id_stored_file_id_fk",
+          "tableFrom": "library_version",
+          "tableTo": "stored_file",
+          "columnsFrom": [
+            "file_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "library_version_number": {
+          "name": "library_version_number",
+          "nullsNotDistinct": false,
+          "columns": [
+            "item_id",
+            "version"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.membership": {
+      "name": "membership",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "committee_id": {
+          "name": "committee_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "person_id": {
+          "name": "person_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position_title": {
+          "name": "position_title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "effective_from": {
+          "name": "effective_from",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "effective_to": {
+          "name": "effective_to",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        }
+      },
+      "indexes": {
+        "membership_committee_id_idx": {
+          "name": "membership_committee_id_idx",
+          "columns": [
+            {
+              "expression": "committee_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "membership_person_id_idx": {
+          "name": "membership_person_id_idx",
+          "columns": [
+            {
+              "expression": "person_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "membership_committee_id_committee_id_fk": {
+          "name": "membership_committee_id_committee_id_fk",
+          "tableFrom": "membership",
+          "tableTo": "committee",
+          "columnsFrom": [
+            "committee_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "membership_person_id_person_id_fk": {
+          "name": "membership_person_id_person_id_fk",
+          "tableFrom": "membership",
+          "tableTo": "person",
+          "columnsFrom": [
+            "person_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "membership_status": {
+          "name": "membership_status",
+          "value": "\"membership\".\"status\" IN ('active', 'former')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.municipality": {
+      "name": "municipality",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "municipality_slug": {
+          "name": "municipality_slug",
+          "nullsNotDistinct": false,
+          "columns": [
+            "slug"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.person": {
+      "name": "person",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "municipality_id": {
+          "name": "municipality_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "person_municipality_id_municipality_id_fk": {
+          "name": "person_municipality_id_municipality_id_fk",
+          "tableFrom": "person",
+          "tableTo": "municipality",
+          "columnsFrom": [
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.protocol": {
+      "name": "protocol",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "municipality_id": {
+          "name": "municipality_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_id": {
+          "name": "event_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "file_id": {
+          "name": "file_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "visible": {
+          "name": "visible",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "protocol_municipality_id_idx": {
+          "name": "protocol_municipality_id_idx",
+          "columns": [
+            {
+              "expression": "municipality_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "protocol_file_id_idx": {
+          "name": "protocol_file_id_idx",
+          "columns": [
+            {
+              "expression": "file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "protocol_municipality_id_municipality_id_fk": {
+          "name": "protocol_municipality_id_municipality_id_fk",
+          "tableFrom": "protocol",
+          "tableTo": "municipality",
+          "columnsFrom": [
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "protocol_event_fk": {
+          "name": "protocol_event_fk",
+          "tableFrom": "protocol",
+          "tableTo": "event",
+          "columnsFrom": [
+            "event_id",
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id",
+            "municipality_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "protocol_file_fk": {
+          "name": "protocol_file_fk",
+          "tableFrom": "protocol",
+          "tableTo": "stored_file",
+          "columnsFrom": [
+            "file_id",
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id",
+            "municipality_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "protocol_event": {
+          "name": "protocol_event",
+          "nullsNotDistinct": false,
+          "columns": [
+            "event_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "protocol_status": {
+          "name": "protocol_status",
+          "value": "\"protocol\".\"status\" IN ('active', 'archived')"
+        },
+        "protocol_body_length": {
+          "name": "protocol_body_length",
+          "value": "char_length(\"protocol\".\"body\") <= 50000"
+        },
+        "protocol_content": {
+          "name": "protocol_content",
+          "value": "\"protocol\".\"body\" IS NOT NULL OR \"protocol\".\"file_id\" IS NOT NULL"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.protocol_revision": {
+      "name": "protocol_revision",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "protocol_id": {
+          "name": "protocol_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "file_id": {
+          "name": "file_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "visible": {
+          "name": "visible",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "protocol_revision_protocol_id_protocol_id_fk": {
+          "name": "protocol_revision_protocol_id_protocol_id_fk",
+          "tableFrom": "protocol_revision",
+          "tableTo": "protocol",
+          "columnsFrom": [
+            "protocol_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "protocol_revision_file_id_stored_file_id_fk": {
+          "name": "protocol_revision_file_id_stored_file_id_fk",
+          "tableFrom": "protocol_revision",
+          "tableTo": "stored_file",
+          "columnsFrom": [
+            "file_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "protocol_revision_number": {
+          "name": "protocol_revision_number",
+          "nullsNotDistinct": false,
+          "columns": [
+            "protocol_id",
+            "revision"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "protocol_revision_status": {
+          "name": "protocol_revision_status",
+          "value": "\"protocol_revision\".\"status\" IN ('active', 'archived')"
+        },
+        "protocol_revision_body_length": {
+          "name": "protocol_revision_body_length",
+          "value": "char_length(\"protocol_revision\".\"body\") <= 50000"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.school": {
+      "name": "school",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "municipality_id": {
+          "name": "municipality_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name_key": {
+          "name": "name_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "school_municipality_id_municipality_id_fk": {
+          "name": "school_municipality_id_municipality_id_fk",
+          "tableFrom": "school",
+          "tableTo": "municipality",
+          "columnsFrom": [
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "school_name_key": {
+          "name": "school_name_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "municipality_id",
+            "name_key"
+          ]
+        },
+        "school_id_municipality": {
+          "name": "school_id_municipality",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "municipality_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "school_status": {
+          "name": "school_status",
+          "value": "\"school\".\"status\" IN ('active', 'archived')"
+        },
+        "school_name_length": {
+          "name": "school_name_length",
+          "value": "char_length(\"school\".\"name\") <= 80"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.stored_file": {
+      "name": "stored_file",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "municipality_id": {
+          "name": "municipality_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "storage_key": {
+          "name": "storage_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "original_name": {
+          "name": "original_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content_type": {
+          "name": "content_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "size": {
+          "name": "size",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sha256": {
+          "name": "sha256",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "stored_file_municipality_id_municipality_id_fk": {
+          "name": "stored_file_municipality_id_municipality_id_fk",
+          "tableFrom": "stored_file",
+          "tableTo": "municipality",
+          "columnsFrom": [
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "stored_file_storage_key": {
+          "name": "stored_file_storage_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "storage_key"
+          ]
+        },
+        "stored_file_id_municipality": {
+          "name": "stored_file_id_municipality",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "municipality_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "stored_file_original_name_length": {
+          "name": "stored_file_original_name_length",
+          "value": "char_length(\"stored_file\".\"original_name\") <= 200"
+        },
+        "stored_file_size_positive": {
+          "name": "stored_file_size_positive",
+          "value": "\"stored_file\".\"size\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.supplier": {
+      "name": "supplier",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "municipality_id": {
+          "name": "municipality_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name_key": {
+          "name": "name_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "address": {
+          "name": "address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "supplier_municipality_id_municipality_id_fk": {
+          "name": "supplier_municipality_id_municipality_id_fk",
+          "tableFrom": "supplier",
+          "tableTo": "municipality",
+          "columnsFrom": [
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "supplier_name_key": {
+          "name": "supplier_name_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "municipality_id",
+            "name_key"
+          ]
+        },
+        "supplier_id_municipality": {
+          "name": "supplier_id_municipality",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "municipality_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "supplier_note_length": {
+          "name": "supplier_note_length",
+          "value": "char_length(\"supplier\".\"note\") <= 140"
+        },
+        "supplier_status": {
+          "name": "supplier_status",
+          "value": "\"supplier\".\"status\" IN ('active', 'archived')"
+        },
+        "supplier_phone_format": {
+          "name": "supplier_phone_format",
+          "value": "\"supplier\".\"phone\" IS NULL OR \"supplier\".\"phone\" ~ '^(0[23489]-[0-9]{7}|0[57][0-9]-[0-9]{7}|1-(599|700|800|801)-[0-9]{3}-[0-9]{3}|\\*[0-9]{4})$'"
+        },
+        "supplier_name_length": {
+          "name": "supplier_name_length",
+          "value": "char_length(\"supplier\".\"name\") <= 120"
+        },
+        "supplier_address_length": {
+          "name": "supplier_address_length",
+          "value": "char_length(\"supplier\".\"address\") <= 200"
+        },
+        "supplier_phone_length": {
+          "name": "supplier_phone_length",
+          "value": "char_length(\"supplier\".\"phone\") <= 30"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.supplier_category": {
+      "name": "supplier_category",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "municipality_id": {
+          "name": "municipality_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name_key": {
+          "name": "name_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "icon": {
+          "name": "icon",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'bag'"
+        },
+        "hue": {
+          "name": "hue",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'amber'"
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "supplier_category_municipality_id_municipality_id_fk": {
+          "name": "supplier_category_municipality_id_municipality_id_fk",
+          "tableFrom": "supplier_category",
+          "tableTo": "municipality",
+          "columnsFrom": [
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "supplier_category_name_key": {
+          "name": "supplier_category_name_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "municipality_id",
+            "name_key"
+          ]
+        },
+        "supplier_category_id_municipality": {
+          "name": "supplier_category_id_municipality",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "municipality_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "supplier_category_status": {
+          "name": "supplier_category_status",
+          "value": "\"supplier_category\".\"status\" IN ('active', 'archived')"
+        },
+        "supplier_category_hue": {
+          "name": "supplier_category_hue",
+          "value": "\"supplier_category\".\"hue\" IN ('sky', 'leaf', 'lime', 'sun', 'amber', 'coral')"
+        },
+        "supplier_category_name_length": {
+          "name": "supplier_category_name_length",
+          "value": "char_length(\"supplier_category\".\"name\") <= 40"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.supplier_category_link": {
+      "name": "supplier_category_link",
+      "schema": "",
+      "columns": {
+        "supplier_id": {
+          "name": "supplier_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "category_id": {
+          "name": "category_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "municipality_id": {
+          "name": "municipality_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "supplier_category_link_category_idx": {
+          "name": "supplier_category_link_category_idx",
+          "columns": [
+            {
+              "expression": "category_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "supplier_category_link_supplier_fk": {
+          "name": "supplier_category_link_supplier_fk",
+          "tableFrom": "supplier_category_link",
+          "tableTo": "supplier",
+          "columnsFrom": [
+            "supplier_id",
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id",
+            "municipality_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "supplier_category_link_category_fk": {
+          "name": "supplier_category_link_category_fk",
+          "tableFrom": "supplier_category_link",
+          "tableTo": "supplier_category",
+          "columnsFrom": [
+            "category_id",
+            "municipality_id"
+          ],
+          "columnsTo": [
+            "id",
+            "municipality_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "supplier_category_link_pk": {
+          "name": "supplier_category_link_pk",
+          "columns": [
+            "supplier_id",
+            "category_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.supplier_revision": {
+      "name": "supplier_revision",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "supplier_id": {
+          "name": "supplier_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "address": {
+          "name": "address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "category_ids": {
+          "name": "category_ids",
+          "type": "uuid[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::uuid[]"
+        },
+        "editor_name": {
+          "name": "editor_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "supplier_revision_supplier_id_idx": {
+          "name": "supplier_revision_supplier_id_idx",
+          "columns": [
+            {
+              "expression": "supplier_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "supplier_revision_supplier_id_supplier_id_fk": {
+          "name": "supplier_revision_supplier_id_supplier_id_fk",
+          "tableFrom": "supplier_revision",
+          "tableTo": "supplier",
+          "columnsFrom": [
+            "supplier_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "supplier_revision_number": {
+          "name": "supplier_revision_number",
+          "nullsNotDistinct": false,
+          "columns": [
+            "supplier_id",
+            "revision"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "supplier_revision_action": {
+          "name": "supplier_revision_action",
+          "value": "\"supplier_revision\".\"action\" IN ('create', 'update')"
+        },
+        "supplier_revision_phone_format": {
+          "name": "supplier_revision_phone_format",
+          "value": "\"supplier_revision\".\"phone\" IS NULL OR \"supplier_revision\".\"phone\" ~ '^(0[23489]-[0-9]{7}|0[57][0-9]-[0-9]{7}|1-(599|700|800|801)-[0-9]{3}-[0-9]{3}|\\*[0-9]{4})$'"
+        },
+        "supplier_revision_name_length": {
+          "name": "supplier_revision_name_length",
+          "value": "char_length(\"supplier_revision\".\"name\") <= 120"
+        },
+        "supplier_revision_address_length": {
+          "name": "supplier_revision_address_length",
+          "value": "char_length(\"supplier_revision\".\"address\") <= 200"
+        },
+        "supplier_revision_phone_length": {
+          "name": "supplier_revision_phone_length",
+          "value": "char_length(\"supplier_revision\".\"phone\") <= 30"
+        },
+        "supplier_revision_editor_name_length": {
+          "name": "supplier_revision_editor_name_length",
+          "value": "char_length(\"supplier_revision\".\"editor_name\") <= 60"
+        },
+        "supplier_revision_note_length": {
+          "name": "supplier_revision_note_length",
+          "value": "char_length(\"supplier_revision\".\"note\") <= 140"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

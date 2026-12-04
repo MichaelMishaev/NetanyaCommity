@@ -46,7 +46,7 @@ const SECTIONS = [
     links: [
       { title: 'אירועים', href: '/admin/events', description: 'לוח האירועים' },
       { title: 'פרוטוקולים', href: '/admin/protocols', description: 'פרוטוקולים של ישיבות, גלויים או לא' },
-      { title: 'ספרייה', href: '/admin/library', description: 'קבצים להורדה, לפי קטגוריות' },
+      { title: 'ספרייה', href: '/admin/library', description: 'קבצים להורדה' },
     ],
   },
 ];

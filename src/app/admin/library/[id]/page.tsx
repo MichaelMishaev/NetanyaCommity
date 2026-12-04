@@ -13,7 +13,7 @@ import { formatDateTimeIL } from '@/lib/datetime';
 import { libraryAdmin as t } from '@/locales/he/library';
 import { requireAdmin } from '@/server/admin/guard';
 import { archiveItemAction } from '@/server/admin/library/actions';
-import { getAdminLibraryItem, listAllFileCategories } from '@/server/admin/library/service';
+import { getAdminLibraryItem } from '@/server/admin/library/service';
 import { resolveMunicipality } from '@/server/municipality';
 
 export const metadata: Metadata = { title: t.editMetaTitle, robots: { index: false, follow: false } };
@@ -33,10 +33,6 @@ export default async function AdminLibraryItemPage({
   const municipality = await resolveMunicipality(db);
   const item = await getAdminLibraryItem(db, municipality.id, id);
   if (!item) notFound();
-  const all = await listAllFileCategories(db, municipality.id);
-  // The file keeps its own category even once that is archived.
-  const categories = all.filter((category) => !category.archived || category.id === item.categoryId);
-  const categoryArchived = all.some((category) => category.id === item.categoryId && category.archived);
 
   return (
     <PageShell back={{ href: '/admin/library', label: t.back }}>
@@ -49,18 +45,16 @@ export default async function AdminLibraryItemPage({
         {item.archived && (
           <p className="rounded-tile bg-bad-bg px-4 py-3 text-subhead font-semibold text-bad">{t.isArchived}</p>
         )}
-        {categoryArchived && (
-          <p className="rounded-tile bg-warn-bg px-4 py-3 text-subhead font-semibold text-warn">{t.categoryArchived}</p>
+        {item.withheld && (
+          <p className="rounded-tile bg-warn-bg px-4 py-3 text-subhead font-semibold text-warn">{t.withheld}</p>
         )}
         <Card className="p-4">
           {/* A new key after a save: the form shows what is stored. */}
           <EditItemForm
             key={item.updatedAt.getTime()}
             itemId={item.id}
-            categories={categories.map(({ id, name }) => ({ id, name }))}
             saved={{
               title: item.title,
-              categoryId: item.categoryId,
               description: item.description ?? '',
               visible: item.visible,
             }}

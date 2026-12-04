@@ -68,7 +68,7 @@ export default async function HomePage() {
         <div className="flex min-w-0 flex-col gap-5.5 lg:flex-1">
           <BylawsView />
           <ProtocolsCard count={protocols.length} />
-          <LibraryCard categories={library} />
+          <LibraryCard items={library} />
           <VendorsButton />
           <ComingSoon hasSchools={schools.length > 0} hasEvents={events.length > 0} />
         </div>

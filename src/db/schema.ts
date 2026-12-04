@@ -355,7 +355,7 @@ export const event = pgTable(
   ],
 );
 
-/** Admin-managed data, never a code enum. */
+/** No longer written or shown (D-046). An archived one still keeps its old items from the public. */
 export const fileCategory = pgTable(
   'file_category',
   {
@@ -409,7 +409,8 @@ export const libraryItem = pgTable(
     municipalityId: uuid('municipality_id')
       .notNull()
       .references(() => municipality.id),
-    categoryId: uuid('category_id').notNull(),
+    /** Only on items saved before D-046, which removed the library's categories; new items have none. */
+    categoryId: uuid('category_id'),
     /** Null: not tied to one year. */
     academicYearId: uuid('academic_year_id'),
     title: text('title').notNull(),

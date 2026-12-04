@@ -27,13 +27,11 @@ function ItemList({ items }: { items: readonly AdminLibraryItem[] }) {
               {item.title}
             </Link>
             <p className="text-subhead wrap-anywhere text-label-3">
-              {item.categoryName}
-              {' · '}
               <span dir="ltr">{fileKind(item.file.name)}</span>
               {' · '}
               <span dir="ltr">{fileSize(item.file.size)}</span>
             </p>
-            <p className="text-subhead font-semibold">{item.visible ? t.visible : t.hidden}</p>
+            <p className="text-subhead font-semibold">{item.visible && !item.withheld ? t.visible : t.hidden}</p>
           </li>
         ))}
       </ul>
@@ -54,14 +52,9 @@ export default async function AdminLibraryPage() {
     <PageShell back={{ href: '/admin', label: admin.home.title }}>
       <div className="grid w-full max-w-tablet gap-5.5 self-center">
         <h1 className="text-large-title font-bold">{t.title}</h1>
-        <div className="grid gap-3 md:grid-cols-2">
-          <LinkButton href="/admin/library/new" variant="primary">
-            {t.add}
-          </LinkButton>
-          <LinkButton href="/admin/library/categories" variant="gray" className="min-h-[50px]">
-            {t.categories}
-          </LinkButton>
-        </div>
+        <LinkButton href="/admin/library/new" variant="primary">
+          {t.add}
+        </LinkButton>
 
         {active.length > 0 ? (
           <ItemList items={active} />

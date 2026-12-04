@@ -8,11 +8,11 @@ import type { PublicLibrary } from './data';
 export const LIBRARY_ID = 'library';
 
 /**
- * The home's way into the library (D-032): one row that says how many files there are. `categories` comes as
+ * The home's way into the library (D-032): one row that says how many files there are. `items` comes as
  * `listPublicLibrary` gives it, so only visible files are counted; with none, nothing is rendered.
  */
-export function LibraryCard({ categories }: { categories: PublicLibrary }) {
-  const count = categories.reduce((total, category) => total + category.items.length, 0);
+export function LibraryCard({ items }: { items: PublicLibrary }) {
+  const count = items.length;
   if (count === 0) return null;
   return (
     <Section id={LIBRARY_ID} title={t.title}>

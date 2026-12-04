@@ -43,9 +43,9 @@ async function file(name: string, municipalityId = cityA): Promise<string> {
   return id;
 }
 
-/** An item with one version per file name, the last one current. */
+/** An item with one version per file name, the last one current. `categoryId` is null for one saved after D-046. */
 async function item(
-  categoryId: string,
+  categoryId: string | null,
   title: string,
   values: Partial<typeof libraryItem.$inferInsert> = {},
   names = [`${title}.pdf`],
@@ -62,21 +62,22 @@ async function item(
   return { id, files };
 }
 
-const titles = async (search?: string) =>
-  (await listPublicLibrary(db, cityA, search)).flatMap((group) => group.items.map((entry) => entry.title)).sort();
+const titles = async (search?: string) => (await listPublicLibrary(db, cityA, search)).map((entry) => entry.title).sort();
 
 describe('listPublicLibrary', () => {
   it('is empty at first', async () => {
     expect(await listPublicLibrary(db, cityA)).toEqual([]);
   });
 
-  it('shows only visible active items of active categories of this municipality', async () => {
+  it('shows only visible active items of this municipality, none of an archived old category', async () => {
     const shown = await category('טפסים');
     const onlyHidden = await category('פנימי');
     await category('ריק');
     const archived = await category('ישן', { status: 'archived' });
     const foreign = await category('של עיר ב', { municipalityId: cityB });
     await item(shown, 'גלוי');
+    await item(null, 'ללא קטגוריה');
+    await item(null, 'SECRET-hidden-uncategorised', { visible: false });
     await item(shown, 'SECRET-hidden', { visible: false });
     await item(shown, 'SECRET-archived', { status: 'archived' });
     await item(onlyHidden, 'SECRET-only-hidden', { visible: false });
@@ -92,35 +93,28 @@ describe('listPublicLibrary', () => {
       expect(text).not.toContain('SECRET-foreign');
       expect(text).not.toContain('SECRET-KEY');
     }
-    const result = await listPublicLibrary(db, cityA);
-    expect(result.map((group) => group.name)).toEqual(['טפסים']);
-    expect(await titles()).toEqual(['גלוי']);
+    expect(await titles()).toEqual(['גלוי', 'ללא קטגוריה']);
+    expect(JSON.stringify(await listPublicLibrary(db, cityA))).not.toContain('טפסים');
   });
 
-  it('gives the current version only, with its public fields, and categories by name', async () => {
-    const second = await category('ב קטגוריה');
-    const first = await category('א קטגוריה');
-    const versioned = await item(second, 'נוהל', { academicYearId: yearA, description: 'תיאור' }, ['ישן.pdf', 'חדש.pdf']);
-    await item(first, 'ללא שנה');
+  it('is one list by title, each item with its public fields and current version only, and no category', async () => {
+    const old = await category('קטגוריה ישנה');
+    const versioned = await item(null, 'ב נוהל', { academicYearId: yearA, description: 'תיאור' }, ['ישן.pdf', 'חדש.pdf']);
+    const first = await item(old, 'א ללא שנה');
 
     const result = await listPublicLibrary(db, cityA);
-    expect(result.map((group) => group.name)).toEqual(['א קטגוריה', 'ב קטגוריה']);
+    expect(result.map((entry) => entry.id)).toEqual([first.id, versioned.id]);
     expect(result[1]).toEqual({
-      id: second,
-      name: 'ב קטגוריה',
-      items: [
-        {
-          id: versioned.id,
-          title: 'נוהל',
-          description: 'תיאור',
-          yearLabel: 'שנה לבדיקה',
-          file: { id: versioned.files[1], name: 'חדש.pdf', contentType: 'application/pdf', size: 123 },
-          updatedAt: expect.anything(),
-        },
-      ],
+      id: versioned.id,
+      title: 'ב נוהל',
+      description: 'תיאור',
+      yearLabel: 'שנה לבדיקה',
+      file: { id: versioned.files[1], name: 'חדש.pdf', contentType: 'application/pdf', size: 123 },
+      updatedAt: expect.anything(),
     });
-    expect(result[0]?.items[0]).toMatchObject({ yearLabel: null, description: null });
+    expect(result[0]).toMatchObject({ yearLabel: null, description: null });
     expect(JSON.stringify(result)).not.toContain(versioned.files[0]);
+    expect(JSON.stringify(result)).not.toContain('קטגוריה');
   });
 
   it('searches titles without regard to case, taking the term literally', async () => {

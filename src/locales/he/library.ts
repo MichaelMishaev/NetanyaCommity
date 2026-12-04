@@ -1,7 +1,7 @@
 /** Strings of the file library: the public page, the home's card and the admin's screens (D-032). */
 export const library = {
   title: 'ספרייה',
-  intro: 'קבצים ומסמכים לוועדי ההורים, לפי קטגוריה.',
+  intro: 'קבצים ומסמכים לוועדי ההורים.',
   search: 'חיפוש',
   searchSubmit: 'חיפוש',
   clearSearch: 'לכל הקבצים',
@@ -26,19 +26,15 @@ export const libraryAdmin = {
   title: 'ספרייה',
   back: 'ספרייה',
   add: 'קובץ חדש',
-  categories: 'קטגוריות',
   empty: 'אין עדיין קבצים בספרייה.',
   visible: 'גלוי לכולם',
   hidden: 'לא גלוי',
   archivedTitle: 'בארכיון',
-  categoryArchived: 'הקטגוריה בארכיון, ולכן הקובץ לא מוצג לציבור.',
+  withheld: 'הקובץ לא מוצג לציבור, כי הוא הוסתר כשעוד היו קטגוריות. כדי לפרסם אותו, העלו אותו מחדש כקובץ חדש, ואת הישן העבירו לארכיון.',
 
   newMetaTitle: 'קובץ חדש · ניהול',
   newTitle: 'קובץ חדש',
-  needCategory: 'קודם צריך להוסיף קטגוריה.',
   itemTitle: 'כותרת',
-  category: 'קטגוריה',
-  chooseCategory: 'בחרו מהרשימה',
   description: 'תיאור',
   file: 'קובץ',
   fileHint: 'PDF, Word, Excel (xlsx), PowerPoint (pptx), OpenDocument, CSV, TXT, JPG או PNG. עד 25 MB.',
@@ -62,20 +58,9 @@ export const libraryAdmin = {
   isArchived: 'הקובץ בארכיון ואינו מוצג לציבור.',
   restore: 'שחזור הקובץ',
 
-  categoriesMetaTitle: 'קטגוריות · ניהול',
-  noCategories: 'אין עדיין קטגוריות.',
-  categoryName: 'שם הקטגוריה',
-  addCategory: 'הוספה',
-  renameStep: 'שינוי שם',
-  newName: 'שם חדש',
-  saveName: 'שמירת השם',
-  categoryArchiveWarning: 'הקטגוריה והקבצים שבה לא יוצגו לציבור. שום מידע לא נמחק.',
-  restoreCategory: (name: string) => `החזרת ${name}`,
-
   errors: {
     required: 'צריך למלא את השדה.',
     too_long: (limit: number) => `עד ${limit} תווים.`,
-    duplicate: 'קטגוריה בשם הזה כבר קיימת.',
     invalid_choice: 'צריך לבחור מהרשימה.',
   },
   uploadErrors: {
@@ -87,7 +72,6 @@ export const libraryAdmin = {
     no_storage: 'אחסון הקבצים לא מוגדר, ולכן אי אפשר להעלות קבצים.',
     title_required: 'צריך למלא כותרת.',
     title_too_long: 'הכותרת ארוכה מדי.',
-    category_invalid: 'צריך לבחור קטגוריה מהרשימה.',
     description_too_long: 'התיאור ארוך מדי.',
     unreadable: 'הטופס לא התקבל כראוי. נסו שוב.',
     failed: 'השמירה נכשלה. נסו שוב.',

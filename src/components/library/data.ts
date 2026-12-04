@@ -12,7 +12,7 @@ async function read(search?: string): Promise<PublicLibrary> {
   return listPublicLibrary(db, id, search);
 }
 
-/** The visible files by category. Callers first `await connection()`, so `next build` reads no database. */
+/** The visible files. Callers first `await connection()`, so `next build` reads no database. */
 export function loadLibrary(search?: string): Promise<LoadState<PublicLibrary>> {
   return loadState('library.list.load_failed', () => read(search));
 }

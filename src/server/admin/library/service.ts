@@ -1,12 +1,10 @@
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, not, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { academicYear, fileCategory, libraryItem, libraryVersion, storedFile } from '@/db/schema';
-import { nameKey } from '@/lib/name-key';
 import type { FileInfo } from '../../contracts';
-import { isCurrentVersion } from '../../library';
+import { inArchivedCategory, isCurrentVersion } from '../../library';
 import { currentYear, lockMunicipality, writeAudit, type AuditValues, type Tx } from '../changes';
 import {
-  parseCategoryName,
   parseItemInput,
   type ItemFields,
   type ItemInput,
@@ -20,10 +18,11 @@ import {
  * transaction, and changes in one municipality run one at a time. Callers check the session first.
  */
 
-export type FileCategory = { id: string; name: string; archived: boolean };
 export type AdminLibraryItem = {
-  id: string; title: string; description: string | null; categoryId: string; categoryName: string;
+  id: string; title: string; description: string | null;
   yearLabel: string | null; visible: boolean; archived: boolean; file: FileInfo; updatedAt: Date;
+  /** Not public whatever `visible` says: saved in a category that was archived before D-046. */
+  withheld: boolean;
 };
 export type AdminLibraryVersion = { version: number; file: FileInfo; createdAt: Date };
 /** `versions` are newest first; the first is the current file. */
@@ -34,22 +33,11 @@ export type NewItemInput = ItemInput & { visible: boolean; fileId: string };
 export type ItemChanges = ItemInput & { visible?: boolean | undefined };
 
 const NOT_FOUND = { ok: false, reason: 'not_found' } as const;
-const DUPLICATE = { ok: false, reason: 'invalid', errors: { name: 'duplicate' } } as const;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function invalid(errors: LibraryErrors) {
   return { ok: false, reason: 'invalid', errors } as const;
-}
-
-/** The categories by name in Hebrew order, active and archived. */
-export async function listAllFileCategories(db: Db, municipalityId: string): Promise<FileCategory[]> {
-  const rows = await db
-    .select({ id: fileCategory.id, name: fileCategory.name, status: fileCategory.status })
-    .from(fileCategory)
-    .where(eq(fileCategory.municipalityId, municipalityId))
-    .orderBy(sql`${fileCategory.name} COLLATE "he-IL-x-icu"`, asc(fileCategory.id));
-  return rows.map(({ id, name, status }) => ({ id, name, archived: status === 'archived' }));
 }
 
 const FILE_COLUMNS = {
@@ -65,16 +53,15 @@ function readItems(db: Db, municipalityId: string, itemId?: string) {
       id: libraryItem.id,
       title: libraryItem.title,
       description: libraryItem.description,
-      categoryId: libraryItem.categoryId,
-      categoryName: fileCategory.name,
       yearLabel: academicYear.label,
       visible: libraryItem.visible,
       status: libraryItem.status,
       updatedAt: libraryItem.updatedAt,
+      withheld: inArchivedCategory,
       ...FILE_COLUMNS,
     })
     .from(libraryItem)
-    .innerJoin(fileCategory, eq(fileCategory.id, libraryItem.categoryId))
+    .leftJoin(fileCategory, eq(fileCategory.id, libraryItem.categoryId))
     .innerJoin(libraryVersion, and(eq(libraryVersion.itemId, libraryItem.id), isCurrentVersion))
     .innerJoin(storedFile, eq(storedFile.id, libraryVersion.fileId))
     .leftJoin(academicYear, eq(academicYear.id, libraryItem.academicYearId))
@@ -133,18 +120,6 @@ function change(db: Db, municipalityId: string, run: (tx: Tx) => Promise<Library
   });
 }
 
-function auditCategory(
-  tx: Tx,
-  municipalityId: string,
-  action: 'add' | 'rename' | 'archive' | 'restore',
-  targetId: string,
-  before: AuditValues | null,
-  after: AuditValues,
-): Promise<void> {
-  const entry = { municipalityId, action: `file_category.${action}`, targetType: 'file_category' as const };
-  return writeAudit(tx, { ...entry, targetId, before, after });
-}
-
 function auditItem(
   tx: Tx,
   municipalityId: string,
@@ -155,92 +130,6 @@ function auditItem(
 ): Promise<void> {
   const entry = { municipalityId, action: `library_item.${action}`, targetType: 'library_item' as const };
   return writeAudit(tx, { ...entry, targetId, before, after });
-}
-
-async function findCategory(tx: Db | Tx, municipalityId: string, categoryId: string) {
-  if (!UUID.test(categoryId)) return null;
-  const [found] = await tx
-    .select({ id: fileCategory.id, name: fileCategory.name, status: fileCategory.status })
-    .from(fileCategory)
-    .where(and(eq(fileCategory.municipalityId, municipalityId), eq(fileCategory.id, categoryId)));
-  return found ?? null;
-}
-
-/** Whether a category other than `exceptId`, archived or not, has this name after normalization. */
-async function nameTaken(tx: Tx, municipalityId: string, key: string, exceptId?: string): Promise<boolean> {
-  const [found] = await tx
-    .select({ id: fileCategory.id })
-    .from(fileCategory)
-    .where(and(eq(fileCategory.municipalityId, municipalityId), eq(fileCategory.nameKey, key)));
-  return found !== undefined && found.id !== exceptId;
-}
-
-export async function addCategory(db: Db, municipalityId: string, value: string): Promise<LibraryResult> {
-  const parsed = parseCategoryName(value);
-  if (!parsed.ok) return invalid(parsed.errors);
-  const { name } = parsed;
-  const key = nameKey(name);
-
-  return change(db, municipalityId, async (tx) => {
-    if (await nameTaken(tx, municipalityId, key)) return DUPLICATE;
-    const [created] = await tx
-      .insert(fileCategory)
-      .values({ municipalityId, name, nameKey: key })
-      .returning({ id: fileCategory.id });
-    if (!created) throw new Error('file category insert returned no row');
-    await auditCategory(tx, municipalityId, 'add', created.id, null, { name });
-    return { ok: true, id: created.id, changed: true };
-  });
-}
-
-export async function renameCategory(
-  db: Db,
-  municipalityId: string,
-  categoryId: string,
-  value: string,
-): Promise<LibraryResult> {
-  const parsed = parseCategoryName(value);
-  if (!parsed.ok) return invalid(parsed.errors);
-  const { name } = parsed;
-  const key = nameKey(name);
-
-  return change(db, municipalityId, async (tx) => {
-    const found = await findCategory(tx, municipalityId, categoryId);
-    if (!found) return NOT_FOUND;
-    if (found.name === name) return { ok: true, id: found.id, changed: false };
-    if (await nameTaken(tx, municipalityId, key, found.id)) return DUPLICATE;
-    await tx.update(fileCategory).set({ name, nameKey: key }).where(eq(fileCategory.id, found.id));
-    await auditCategory(tx, municipalityId, 'rename', found.id, { name: found.name }, { name });
-    return { ok: true, id: found.id, changed: true };
-  });
-}
-
-/** An archived category and its items are no longer public; the items themselves are left as they are. */
-export async function setCategoryArchived(
-  db: Db,
-  municipalityId: string,
-  categoryId: string,
-  archived: boolean,
-): Promise<LibraryResult> {
-  const status = archived ? 'archived' : 'active';
-  return change(db, municipalityId, async (tx) => {
-    const found = await findCategory(tx, municipalityId, categoryId);
-    if (!found) return NOT_FOUND;
-    if (found.status === status) return { ok: true, id: found.id, changed: false };
-    await tx.update(fileCategory).set({ status }).where(eq(fileCategory.id, found.id));
-    const action = archived ? 'archive' : 'restore';
-    await auditCategory(tx, municipalityId, action, found.id, { status: found.status }, { status });
-    return { ok: true, id: found.id, changed: true };
-  });
-}
-
-/**
- * The category an item may be in: the municipality's active ones, or the item's own even when archived since
- * (`current`). Its id as stored, or null.
- */
-async function allowedCategory(tx: Db | Tx, municipalityId: string, categoryId: string, current?: string) {
-  const found = await findCategory(tx, municipalityId, categoryId);
-  return found && (found.status === 'active' || found.id === current) ? found.id : null;
 }
 
 /** A stored file of this municipality. */
@@ -254,8 +143,8 @@ async function findFile(tx: Tx, municipalityId: string, fileId: string) {
 }
 
 /**
- * An active item that already is what is being added: the same title and category, and a current file of the same
- * content. Its id, or null.
+ * An active item that already is what is being added: the same title, and a current file of the same content. Its
+ * id, or null. A withheld item does not count: adding its file again is how it gets published.
  */
 async function findSameItem(tx: Tx, municipalityId: string, fields: ItemFields, sha256: string) {
   const [found] = await tx
@@ -263,10 +152,11 @@ async function findSameItem(tx: Tx, municipalityId: string, fields: ItemFields, 
     .from(libraryItem)
     .innerJoin(libraryVersion, and(eq(libraryVersion.itemId, libraryItem.id), isCurrentVersion))
     .innerJoin(storedFile, eq(storedFile.id, libraryVersion.fileId))
+    .leftJoin(fileCategory, eq(fileCategory.id, libraryItem.categoryId))
     .where(
       and(
         eq(libraryItem.municipalityId, municipalityId),
-        eq(libraryItem.categoryId, fields.categoryId),
+        not(inArchivedCategory),
         eq(libraryItem.title, fields.title),
         eq(libraryItem.status, 'active'),
         eq(storedFile.sha256, sha256),
@@ -277,15 +167,9 @@ async function findSameItem(tx: Tx, municipalityId: string, fields: ItemFields, 
 }
 
 /** What is wrong with a new item's fields, asked before its file is stored; null when nothing is. */
-export async function checkNewItem(
-  db: Db,
-  municipalityId: string,
-  input: ItemInput,
-): Promise<LibraryErrors | null> {
+export async function checkNewItem(input: ItemInput): Promise<LibraryErrors | null> {
   const parsed = parseItemInput(input);
-  if (!parsed.ok) return parsed.errors;
-  const category = await allowedCategory(db, municipalityId, parsed.fields.categoryId);
-  return category ? null : { categoryId: 'invalid_choice' };
+  return parsed.ok ? null : parsed.errors;
 }
 
 /** A new item with its first version, in the current academic year. A repeat of a double submit adds none. */
@@ -293,13 +177,11 @@ export async function addItem(db: Db, municipalityId: string, input: NewItemInpu
   const parsed = parseItemInput(input);
   if (!parsed.ok) return invalid(parsed.errors);
   const { visible } = input;
+  const { fields } = parsed;
 
   return change(db, municipalityId, async (tx) => {
-    const categoryId = await allowedCategory(tx, municipalityId, parsed.fields.categoryId);
-    if (!categoryId) return invalid({ categoryId: 'invalid_choice' });
     const file = await findFile(tx, municipalityId, input.fileId);
     if (!file) return invalid({ fileId: 'invalid_choice' });
-    const fields: ItemFields = { ...parsed.fields, categoryId };
     const same = await findSameItem(tx, municipalityId, fields, file.sha256);
     if (same) return { ok: true, id: same, changed: false };
     const fileId = file.id;
@@ -346,11 +228,9 @@ export async function updateItem(
     const row = await findItem(tx, municipalityId, itemId);
     if (!row) return NOT_FOUND;
     if (!parsed.ok) return invalid(parsed.errors);
-    const categoryId = await allowedCategory(tx, municipalityId, parsed.fields.categoryId, row.categoryId);
-    if (!categoryId) return invalid({ categoryId: 'invalid_choice' });
 
-    const next = { ...parsed.fields, categoryId, visible: input.visible ?? row.visible };
-    const changed = (['title', 'categoryId', 'description', 'visible'] as const).filter((key) => row[key] !== next[key]);
+    const next = { ...parsed.fields, visible: input.visible ?? row.visible };
+    const changed = (['title', 'description', 'visible'] as const).filter((key) => row[key] !== next[key]);
     if (changed.length === 0) return { ok: true, id: row.id, changed: false };
 
     await writeItem(tx, row.id, next);

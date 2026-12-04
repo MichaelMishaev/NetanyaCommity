@@ -25,7 +25,7 @@ const { session, jarSet, services, storeUpload } = vi.hoisted(() => {
       schools: fns('addSchool', 'renameSchool', 'setSchoolArchived', 'addChair', 'updateChair', 'replaceChair', 'endChair'),
       events: fns('addEvent', 'updateEvent', 'setEventCancelled'),
       library: fns(
-        'addCategory', 'renameCategory', 'setCategoryArchived', 'updateItem', 'setItemVisible', 'setItemArchived',
+        'updateItem', 'setItemVisible', 'setItemArchived',
         'checkNewItem', 'addItem', 'getAdminLibraryItem', 'addVersion',
       ),
       protocols: fns('setProtocolArchived', 'refuseProtocolSave', 'saveProtocol'),
@@ -115,9 +115,6 @@ const CASES: Case[] = [
   { action: events.addEventAction, write: E.addEvent, stateful: true },
   { action: events.updateEventAction, write: E.updateEvent, stateful: true },
   { action: events.cancelEventAction, write: E.setEventCancelled, flag: 'cancelled' },
-  { action: library.addCategoryAction, write: B.addCategory, stateful: true },
-  { action: library.renameCategoryAction, write: B.renameCategory, stateful: true },
-  { action: library.archiveCategoryAction, write: B.setCategoryArchived, flag: 'archived' },
   { action: library.updateItemAction, write: B.updateItem, stateful: true },
   { action: library.setItemVisibleAction, write: B.setItemVisible, flag: 'visible' },
   { action: library.archiveItemAction, write: B.setItemArchived, flag: 'archived' },
