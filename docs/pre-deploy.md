@@ -171,3 +171,12 @@ Railway proxy-header and physical iPhone checks after launch. Both checks remain
 - Live checks: two then three members at 320, 375 and 720px (Chromium), no sideways scroll, no page errors; the main
   pages answer 200; signed-out `/admin` goes to sign-in.
 - Open: a real device.
+
+## Release 2026-12-05: the vendors shelf (D-051) and local checks only (D-050)
+
+- Railway deployment `dbacd7b3-5d22-41c1-adf0-b3a61f0bf60d` succeeded at revision `942ae75`. No migrations.
+- Before the push, locally: related tests, lint on touched files and type check; the no-loss check by a separate Opus
+  agent: `NO LOSS`. It found one browser test measuring the wrong element, fixed in `942ae75`.
+- Live checks: the shelf shows 24 vendors, five types and "עוד 4 סוגים" at 375px, no sideways scroll, no console
+  errors; the main pages answer 200; signed-out `/admin` goes to sign-in.
+- Open: a real device; the browser suite (updated for the shelf, not run).
