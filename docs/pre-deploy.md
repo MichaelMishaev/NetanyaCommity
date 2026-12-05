@@ -162,3 +162,12 @@ Railway proxy-header and physical iPhone checks after launch. Both checks remain
   serif loads, no sideways scroll, no cut name, no console errors.
 - Open: a real iPhone; tablet width; large text; the browser suite against the new section. The shared list's
   two-column and featured variants and the small avatar sizes are no longer used by any screen and were left in place.
+
+## Release 2026-12-05: three on the leadership's closing row (D-049)
+
+- Railway deployment `b5264082-ca58-43cb-932f-aa084611d72e` succeeded at revision `0ee8063`. No migrations.
+- Before the push: lint, type check and tests locally; the no-loss check by a separate Opus agent: `NO LOSS`. A full
+  `pnpm run ci` also ran and passed; the owner then said not to run CI for this project, local checks only.
+- Live checks: two then three members at 320, 375 and 720px (Chromium), no sideways scroll, no page errors; the main
+  pages answer 200; signed-out `/admin` goes to sign-in.
+- Open: a real device.
