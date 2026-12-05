@@ -204,7 +204,7 @@ test.describe('information home', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'ספקים' })).toBeVisible();
   });
 
-  test('the vendors button leads to /suppliers', async ({ page }) => {
+  test('the vendors shelf leads to /suppliers', async ({ page }) => {
     await expect(vendorsCard(page)).toHaveAttribute('href', '/suppliers');
   });
 
@@ -221,7 +221,7 @@ test.describe('information home', () => {
     await page.setViewportSize({ width: 1024, height: 768 });
     const leadership = await page.locator('#leadership').boundingBox();
     const bylaws = await page.locator('#bylaws').boundingBox();
-    const vendors = await vendorsCard(page).boundingBox();
+    const vendors = await page.locator('#vendors').boundingBox();
     const soon = await page.locator('#soon').boundingBox();
     expect(leadership && bylaws && vendors && soon).toBeTruthy();
     if (!leadership || !bylaws || !vendors || !soon) return;
@@ -231,7 +231,7 @@ test.describe('information home', () => {
     expect(Math.abs(bylaws.y - leadership.y)).toBeLessThanOrEqual(1);
     expect(bylaws.x + bylaws.width).toBeLessThanOrEqual(leadership.x + 1);
     // Each column stacks with the 22px section gap: whatever follows the leadership in its column sits right under
-    // it; the vendors button under the bylaws, then "בקרוב באתר".
+    // it; the vendors shelf under the bylaws, then "בקרוב באתר".
     const underLeadership = await page.evaluate(() => {
       const next = document.getElementById('leadership')?.nextElementSibling?.getBoundingClientRect();
       return next ? { y: next.y + window.scrollY } : null;
