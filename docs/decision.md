@@ -2,6 +2,18 @@
 
 Newest first. A decision here overrides conflicting proposals in `PRD.md` and `tech-stack.md`.
 
+## D-051 — The home shows the vendors as a shelf of types (2026-12-05)
+
+**Decided by the owner**, who asked for a better design for the blue vendors card and chose option א
+("המדף") from `uiux/mockups/vendors-card-options.html` ("Build א").
+
+- A section "ספקים" with the number of vendors; a white card with the biggest types as coloured tiles, each opening
+  its type; "עוד N סוגים" for the rest; then "לכל הספקים" (blue) and "הוספת ספק" (gray).
+- All numbers are counted from the live list on each request.
+- Replaces the blue "Suppliers button" (D-019). The home no longer has one solid surface: this amends design.md
+  principle 5.
+- The card is much taller (about 410px at 375px with today's list, from 94px) and the home now reads the vendors list.
+
 ## D-050 — Focused local checks only, no CI (2026-12-05)
 
 **Decided by the owner**: "do not run ci for this project, never on git, run local onlu", then agreed to change the

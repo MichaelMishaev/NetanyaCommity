@@ -11,9 +11,9 @@ import { matchesVendor } from '@/lib/vendor-search';
 import { common } from '@/locales/he/common';
 import { suppliers as t } from '@/locales/he/suppliers';
 import type { SupplierCategory, SupplierListItem } from '@/server/contracts';
-import { categoryStyle } from './category-style';
 import type { LoadState } from './load-state';
-import { TypeNav, TypeTiles, type TypeEntry } from './TypeTiles';
+import { typeEntries } from './type-entries';
+import { TypeNav, TypeTiles } from './TypeTiles';
 import { VendorRow } from './VendorRow';
 
 type Directory = { suppliers: SupplierListItem[]; categories: SupplierCategory[] };
@@ -53,13 +53,7 @@ export function VendorBrowser({ state, typeId, initialQuery }: VendorBrowserProp
   const inType = (id: string) =>
     suppliers.filter((vendor) => (id === 'other' ? typesOf(vendor).length === 0 : vendor.categoryIds.includes(id)));
 
-  const entries: TypeEntry[] = categories
-    .map((type) => ({ id: type.id, name: type.name, ...categoryStyle(type), count: inType(type.id).length }))
-    .filter((entry) => entry.count > 0);
-  const untyped = inType('other').length;
-  if (untyped > 0) {
-    entries.push({ id: 'other', name: t.browse.other, ...categoryStyle({ icon: 'bag', hue: 'amber' }), count: untyped });
-  }
+  const entries = typeEntries(suppliers, categories);
 
   function search(value: string) {
     setQuery(value);

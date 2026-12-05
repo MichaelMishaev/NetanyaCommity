@@ -23,8 +23,8 @@ The specification of the platform's interface. The look was approved by the owne
 3. **Nothing hidden or sideways.** No horizontal scrolling; no action that needs a swipe, drag or hover.
 4. **Say the state.** Loading, empty, error and past-year views are designed. Missing data says it is missing.
 5. **One action colour.** Blue (`tint`, the deep version of the logo's blue figure, D-023) on a control means "you can act here". Other colours mark categories and status.
-   The home's colour comes from the logo's palette, as decoration and soft fills (D-022); the vendors card is the
-   page's one solid surface, in the action colour.
+   The home's colour comes from the logo's palette, as decoration and soft fills (D-022); it has no solid surface
+   beyond its buttons (D-051).
 
 ## 2. Colour
 
@@ -88,8 +88,8 @@ bright colour is decoration only (arcs, ribbon, rims); text goes on the soft fil
   `tint-ink` and the city is `events` red (6.3).
 - **Where the hues go:** topic shortcuts (sky, sun, amber), the four number tiles (sky, sun, amber, coral), and, as
   small accents, the monograms and the five ladder nodes in the logo's order. No large surface is green or lime (D-023).
-- **Vendors card:** `tint` to `tint-deep`, with `ring-dark` (`rgb(3 40 60 / .30)`) rings, darker than the surface so
-  text over a ring gains contrast. White 5.6 to 7.1; `on-tint-2` (`#e3f2fa`) 4.9 or better.
+- **Vendors shelf (D-051):** each type tile takes its type's stored hue: the soft fill, a rim, and the hue's ink for the
+  icon and count.
 
 **Top wash.** Three soft radial gradients behind the first 460px of the page, full width:
 teal `rgb(1 164 174 / .28)`, yellow `rgb(253 206 3 / .30)`, green `rgb(5 168 34 / .10)`.
@@ -132,9 +132,9 @@ Sizes are in `rem` so the reader's text size applies. Line height 1.45; Hebrew p
 - Page gutter 16px (24px from 1024px). 22px between sections.
 - Column width: 440px on phones, 720px from 768px, 1040px from 1024px.
 - From 1024px, two columns that still read in page order: page head spans both; leadership, events (D-028)
-  and schools in the first column ("מהכיתה ועד העיר" is hidden, D-034); the purchase, bylaws and suppliers button in the second.
+  and schools in the first column ("מהכיתה ועד העיר" is hidden, D-034); the purchase, bylaws and vendors shelf in the second.
   **While sections have no data (D-018, D-020):** the page head spans both; the leadership is
-  the first column (the people); the bylaws, the suppliers button and the "בקרוב באתר" card are the second
+  the first column (the people); the bylaws, the vendors shelf and the "בקרוב באתר" card are the second
   (the documents). Each column is its own flex stack, so neither leaves a hole.
 - **Bylaws page:** one reading column, 720px at most from 1024px, so a line of legal text stays readable.
 - **Radii:** card 26; masthead 34; topic shortcut 20; buttons, chips and capsules fully round; tab bar 34;
@@ -188,7 +188,7 @@ Sizes are in `rem` so the reader's text size applies. Line height 1.45; Hebrew p
 - **Home (D-019), all in CSS:**
   - *On load, once:* the masthead's ribbon, organisation line, title, lead and shortcuts rise 16px and fade in,
     70ms apart, .72s each; the arcs open ring by ring from .72 over 1.2s, innermost first, 90ms apart. The cards
-    below follow in the same order. The vendors card only fades: a layout test measures where it sits.
+    below follow in the same order. The vendors tiles rise on scroll like other rows (D-051).
   - *Always (D-024):* every 6s a swell runs outward through the masthead's arcs: each ring grows to 1.06 and settles
     (swell curve, .72s up, 1.08s back), 140ms after the ring inside it. The first starts 1.4s after load. At 1.06 a
     ring still stops short of the next, and the arcs and the logo mark are the only things on the page that keep moving.
@@ -197,11 +197,11 @@ Sizes are in `rem` so the reader's text size applies. Line height 1.45; Hebrew p
     pointer or focus. With the arcs, it is the only thing that keeps moving.
   - *While scrolling:* each list row rises as it enters, finishing 140px above the screen's bottom edge, clear of
     the tab bar, except in the leadership, whose members never fade, so every name is readable at all times (D-033); the bylaws' number tiles do the same. The line of "מהכיתה ועד העיר" draws downward rung by rung.
-    The masthead's rings drift up as it leaves; the vendors card's rings grow as it crosses.
+    The masthead's rings drift up as it leaves.
   - Keyframes name the hidden state only, so the resting state is the finished one. With reduced motion, in print,
     without scroll timelines (Firefox) or without JavaScript, everything is simply there.
   - **No scroll-linked light behind text.** A band tied to scrolling can stop behind a line and lowers its
-    contrast for as long as it rests (measured: 3.97:1 on the vendors card). Scroll-linked decoration must be
+    contrast for as long as it rests (measured: 3.97:1 on the former vendors card). Scroll-linked decoration must be
     darker than the surface.
   - A view timeline is inset by the page's `scroll-padding` unless told otherwise; the home sets `0px`.
 - A popup leaves the way it came.
@@ -224,7 +224,7 @@ Sizes are in `rem` so the reader's text size applies. Line height 1.45; Hebrew p
 | "מהכיתה ועד העיר" (D-020; hidden from the home, D-034) | Section title; one card: a line saying it is a summary, then an ordered ladder of the five institutions. Each rung: a 36px numbered node, the name, a chip for where it sits (בכיתה, בבית הספר, בעיר), one line. The nodes take the logo's five colours in its order, and the last has the monogram's yellow ring. Under a hairline, links to the two chapters it summarises | The joining line draws as the reader scrolls. The numbers are decoration: the list is an `ol` |
 | Bylaws on the home (D-020, D-041) | Section title; one card with two 60px rows. First: documents square, "קריאת התקנון המלא", the document's name under it, chevron. Second: documents square with the download arrow, "הורדת התקנון", "קובץ PDF, נפתח בלשונית חדשה" under it, no chevron | The first row opens `/bylaws`. The second opens the original PDF on beeri.online in a new tab; its second line says so |
 | Bylaws page (D-020) | Back button to the home; the document's name as the title and whose it is; a wrapping row of gray chips, one per chapter; a section and card per chapter with its clauses (teal marker column, 17px text, line 1.6, sub-clauses nested); a note that this is a copy, then the original PDF (gray button) and the source page | Chips jump to their chapter. Markers follow the page's direction. No tab is marked current |
-| Suppliers button (D-019) | Full-width card (radius 26) in the action colour, with darker rings in its end corner: icon in a white circle, name as a headline, one line, round chevron | The chevron nudges forward on hover |
+| Vendors shelf (D-051) | Section "ספקים" with the count; one card: a line, up to six tiles (the biggest types in their own colours with icon, name and count; "עוד N סוגים" last when more than six), three across, two on a narrow card, six from 560px; then "לכל הספקים" (primary) and "הוספת ספק" (gray) | No tiles with fewer than two types; with no vendors it says the list is empty; a failed read shows no numbers. Tiles rise as they scroll into view |
 | "בקרוב באתר" card (D-018) | Section title, one card, a 60px row per topic without data: icon square in the topic's colour, title, one line, no chevron | Keeps the topic's id (`schools`, `events`, `bylaws`, purchase) so old links land; a row becomes its real section once data exists |
 | Back button (sub-pages) | 44px round glass button at the top bar's start, chevron toward the start | Named by its destination ("ספקים" on vendor sub-pages, "בית" on the bylaws page) |
 | Tab bar | Floating glass capsule: בית, בתי ספר, אירועים, ספקים, חיפוש. Filled 24px icons, 12px labels | A pill sits behind the section being read and slides between tabs (`aria-current`) |

@@ -14,7 +14,8 @@ import { LEADERSHIP_ID, LeadershipView } from '@/components/home/LeadershipView'
 import { loadSchools } from '@/components/home/load-schools';
 import { PageHead } from '@/components/home/PageHead';
 import { SchoolsView } from '@/components/home/SchoolsView';
-import { VendorsButton } from '@/components/home/VendorsButton';
+import { VendorsShelf } from '@/components/home/VendorsShelf';
+import { loadDirectory } from '@/components/suppliers/data';
 import { getDb } from '@/db/client';
 import { israelParts } from '@/lib/israel-time';
 import { home } from '@/locales/he/home';
@@ -24,7 +25,7 @@ import { listPublicSchools } from '@/server/schools';
 
 /**
  * The information home (spec §6, D-015, D-018, D-020): the masthead; who leads (the citywide leadership);
- * "מהכיתה ועד העיר" is hidden for now (D-034); then the bylaws, the vendors card, and one
+ * "מהכיתה ועד העיר" is hidden for now (D-034); then the bylaws, the vendors shelf, and one
  * "בקרוב באתר" card for the sections without data; the schools and their chairpersons once the admin has entered
  * any. Read per request and rendered fully on the server,
  * with no streaming, so the leaders, the city and the year are in the HTML even without JavaScript. A
@@ -49,6 +50,8 @@ export default async function HomePage() {
   const events = await loadHomeEvents();
   const protocols = await loadHomeProtocols();
   const library = await loadHomeLibrary();
+  // A failed read leaves the card with its two links and no numbers.
+  const vendors = await loadDirectory();
 
   return (
     <PageShell compactSubtitle={state.yearLabel === null ? undefined : home.head.year(state.yearLabel)}>
@@ -69,7 +72,7 @@ export default async function HomePage() {
           <BylawsView />
           <ProtocolsCard count={protocols.length} />
           <LibraryCard items={library} />
-          <VendorsButton />
+          <VendorsShelf state={vendors} />
           <ComingSoon hasSchools={schools.length > 0} hasEvents={events.length > 0} />
         </div>
       </div>

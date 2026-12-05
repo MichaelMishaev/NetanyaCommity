@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>כרטיס הספקים בדף הבית: ארבע הצעות</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Mock for the vendors card on the home (src/components/home/VendorsButton.tsx). Tokens from design.md §2 and
+   globals.css. The type names are the real ones (src/db/seed/data.ts). Every number is an example. No vendor
+   names or contact details: the repository is public. */
+:root{
+  --page:#f2f2f7;--card:#fff;--label:#1c1c1e;--label-2:#48484a;--label-3:#636366;
+  --sep:rgb(60 60 67 / .2);--fill:rgb(118 118 128 / .12);--fill-2:rgb(118 118 128 / .08);
+  --tint:#0a6f96;--tint-deep:#095f82;--tint-ink:#084f6d;--tint-soft:#dff0f8;--on-tint-2:#e3f2fa;
+  --ring-dark:rgb(3 40 60 / .3);--documents:#3d6300;--purchases:#a14a00;
+  --sh-primary:inset 0 1px 0 rgb(255 255 255 / .38),inset 0 0 0 .5px rgb(255 255 255 / .22),0 4px 14px rgb(10 111 150 / .22);
+  --spring:cubic-bezier(.34,1.28,.64,1);--sheet:cubic-bezier(.32,.72,0,1);
+  --w:375px;
+}
+.sky{--hs:#dcf3f8;--hi:#06586a;--hb:#14b1cc}.leaf{--hs:#ddf3e1;--hi:#0a5c18;--hb:#12a52b}.lime{--hs:#eff7cf;--hi:#445200;--hb:#b4d512}
+.sun{--hs:#fff4bf;--hi:#6b4c00;--hb:#fdd30a}.amber{--hs:#fde8d2;--hi:#8a3f00;--hb:#f6860f}.coral{--hs:#fde2e3;--hi:#a4000a;--hb:#ee1c25}
+*{box-sizing:border-box}
+body{margin:0;background:#e5e5ea;color:var(--label);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Hebrew",Heebo,system-ui,sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+ul{list-style:none;margin:0;padding:0}
+h2,h3,p{margin:0}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
+svg{display:block;inline-size:24px;block-size:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{fill:currentColor;stroke:none}
+:focus-visible{outline:3px solid var(--label);outline-offset:2px}
+.sr{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- the mock's own controls ---------- */
+header.top{position:sticky;top:0;z-index:5;background:rgb(255 255 255 / .92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding-block:10px;padding-inline:16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border-block-end:.5px solid var(--sep)}
+header.top h1{margin:0;font-size:1.125rem;line-height:1.3;flex-basis:100%}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.875rem;color:var(--label-2)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--fill);border-radius:10px;padding:2px}
+.seg button{border:0;background:none;font-size:.875rem;min-height:44px;padding-inline:11px;border-radius:8px;cursor:pointer;color:var(--label)}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .15);font-weight:700}
+.replay{border:0;background:var(--fill);color:var(--tint-ink);font-weight:600;font-size:.875rem;min-height:44px;padding-inline:14px;border-radius:999px;cursor:pointer}
+.intro{max-width:760px;margin-inline:auto;padding:16px 16px 0;font-size:.9375rem;color:var(--label-2)}
+.intro p{margin:0 0 6px}
+.grid{display:flex;flex-wrap:wrap;gap:36px 28px;padding:20px 16px 64px;justify-content:center;align-items:flex-start}
+.opt{display:flex;flex-direction:column;gap:8px;inline-size:var(--w);max-inline-size:100%}
+.opt>h3{font-size:1.125rem;line-height:1.3;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.letter{display:inline-grid;place-items:center;inline-size:28px;block-size:28px;border-radius:50%;background:var(--tint);color:#fff;font-size:.9375rem}
+.opt.ref .letter{background:var(--label-3)}
+.opt>p{font-size:.875rem;color:var(--label-2);line-height:1.45}
+.opt>p.trade,.opt>p.needs{color:var(--label-3)}
+.opt>p b{color:var(--label)}
+.badge{display:inline-flex;align-items:center;min-height:24px;font-size:.75rem;font-weight:700;padding-inline:9px;border-radius:999px;background:var(--tint-soft);color:var(--tint-ink)}
+.phone{inline-size:100%;background:var(--page);border-radius:30px;padding:14px 16px 20px;box-shadow:0 0 0 1px rgb(0 0 0 / .08),0 10px 30px rgb(0 0 0 / .08);display:flex;flex-direction:column;gap:22px}
+@media (max-width:440px){
+  header.top{position:static}
+  .grid{padding-inline:0}
+  .opt>h3,.opt>p{padding-inline:16px}
+  .phone{border-radius:0;box-shadow:none}
+}
+
+/* ---------- shared pieces, as in the app ---------- */
+.gh{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-height:44px;padding-inline:4px;margin-block-end:4px}
+.gh h2{font-size:1.375rem;font-weight:700;line-height:1.2}
+.count{display:inline-flex;align-items:center;min-height:24px;padding-inline:9px;border-radius:999px;background:var(--fill);font-size:.8125rem;font-weight:700;color:var(--label-2);font-style:normal}
+.card{background:var(--card);border-radius:26px;overflow:hidden;position:relative}
+.row{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px}
+.row .sq{display:grid;place-items:center;inline-size:32px;block-size:32px;border-radius:9px;color:#fff;flex:none}
+.row .sq svg{inline-size:18px;block-size:18px}
+.row .t{flex:1;min-inline-size:0}
+.row b{display:block;font-size:1.0625rem;font-weight:600;line-height:1.3}
+.row small{display:block;font-size:.9375rem;color:var(--label-3);line-height:1.35}
+.row>svg{inline-size:16px;block-size:16px;color:#8e8e93}
+.nb{opacity:.92}
+.press{transition:transform .4s var(--spring)}
+.rings{position:absolute;z-index:-1;inline-size:360px;block-size:360px;border-radius:50%;pointer-events:none;
+  background:repeating-radial-gradient(circle,transparent 0,transparent 33px,var(--ring-dark) 34px,var(--ring-dark) 35.5px,transparent 36.5px,transparent 37px);
+  -webkit-mask-image:radial-gradient(circle closest-side,#000 30%,transparent 72%);mask-image:radial-gradient(circle closest-side,#000 30%,transparent 72%)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding-inline:18px;border-radius:999px;font-size:1.0625rem;font-weight:600;text-align:center}
+.btn svg{inline-size:18px;block-size:18px;stroke-width:2.4}
+.btn.primary{background:linear-gradient(var(--tint),var(--tint-deep));color:#fff;box-shadow:var(--sh-primary)}
+.btn.gray{background:var(--fill);color:var(--tint-ink)}
+
+/* ---------- 0. today (reference) ---------- */
+.v0{position:relative;isolation:isolate;display:flex;min-height:80px;align-items:center;gap:14px;overflow:hidden;border-radius:26px;background:linear-gradient(var(--tint),var(--tint-deep));padding-block:14px;padding-inline:16px 14px;color:#fff;box-shadow:var(--sh-primary)}
+.v0 .rings{inset-inline-end:-180px;inset-block-end:-180px}
+.v0 .ic{display:grid;place-items:center;inline-size:48px;block-size:48px;border-radius:50%;background:#fff;color:var(--tint);flex:none}
+.v0 .t{flex:1;min-inline-size:0}
+.v0 b{display:block;font-size:1.25rem;line-height:1.25}
+.v0 small{display:block;font-size:.9375rem;line-height:1.35;color:var(--on-tint-2)}
+.go{display:grid;place-items:center;inline-size:36px;block-size:36px;border-radius:50%;background:rgb(255 255 255 / .15);flex:none;transition:transform .3s var(--spring)}
+.go svg{inline-size:16px;block-size:16px}
+a:hover .go{transform:translateX(-4px)}
+
+/* ---------- A. the shelf: the types themselves, each a way in ---------- */
+.vA .card{container-type:inline-size;background:
+  radial-gradient(70% 60px at 100% 0,rgb(20 177 204 / .13),transparent 70%),
+  radial-gradient(60% 60px at 0 0,rgb(253 211 10 / .16),transparent 70%),#fff}
+.vA .lead{padding:14px 16px 0;font-size:.9375rem;color:var(--label-2)}
+.vA .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px}
+@container (max-width:270px){ .vA .tiles{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@container (min-width:560px){ .vA .tiles{grid-template-columns:repeat(6,minmax(0,1fr))} }
+.vA .tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:6px;block-size:100%;min-block-size:112px;padding:10px 4px 8px;border-radius:20px;background:var(--hs);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hb) 28%,transparent)}
+.vA .tile .ic{display:grid;place-items:center;inline-size:40px;block-size:40px;border-radius:50%;background:#fff;color:var(--hi);box-shadow:0 2px 6px rgb(0 0 0 / .06);transition:transform .35s var(--spring)}
+.vA .tile .ic svg{inline-size:22px;block-size:22px}
+.vA .tile:hover .ic{transform:scale(1.1) rotate(-6deg)}
+.vA .tn{font-size:.8125rem;font-weight:700;line-height:1.25;color:var(--label);text-wrap:balance}
+.vA .tc{font-size:.75rem;font-weight:600;line-height:1.25;color:var(--hi);margin-block-start:auto}
+.vA .tile.more{background:var(--fill-2);box-shadow:inset 0 0 0 1px var(--sep);justify-content:center}
+.vA .tile.more .ic{color:var(--tint-ink)}
+.vA .tile.more .tn{color:var(--tint-ink)}
+.vA .foot{display:flex;flex-wrap:wrap;gap:8px;padding:4px 12px 12px}
+.vA .foot .btn{flex:1 1 auto}
+.vA .foot .primary{flex-grow:3}
+@container (max-width:300px){ .vA .foot .btn{font-size:.9375rem;padding-inline:10px} }
+
+/* ---------- B. the number: the blue card, grown into a statement ---------- */
+.vB{position:relative;isolation:isolate;display:flex;flex-direction:column;overflow:hidden;border-radius:26px;background:linear-gradient(var(--tint),var(--tint-deep));color:#fff;box-shadow:var(--sh-primary)}
+.vB .rings{inset-inline-end:-150px;inset-block-start:-150px}
+.vB .head{display:flex;align-items:center;gap:10px;padding:14px 14px 0 16px;padding-inline:16px 14px}
+.vB .bagc{display:grid;place-items:center;inline-size:40px;block-size:40px;border-radius:50%;background:#fff;color:var(--tint);flex:none}
+.vB .bagc svg{inline-size:20px;block-size:20px}
+.vB .ttl{flex:1;font-size:1.25rem;font-weight:700;line-height:1.25}
+.vB .mid{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;padding:10px 16px 14px}
+.vB .stat{display:flex;align-items:center;gap:10px}
+.vB .num{font-size:3.5rem;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.vB .unit{font-size:1.0625rem;font-weight:600;line-height:1.25}
+.vB .unit span{display:block;font-weight:400;font-size:.9375rem;color:var(--on-tint-2)}
+.vB .stack{display:flex;align-items:center;padding-inline-start:8px}
+.vB .stack i{display:grid;place-items:center;inline-size:40px;block-size:40px;border-radius:50%;background:#fff;color:var(--hi);box-shadow:0 0 0 2.5px var(--tint-deep);margin-inline-start:-8px;font-style:normal}
+.vB .stack i svg{inline-size:20px;block-size:20px}
+.vB .stack i.more{background:#063f57;color:#fff;font-size:.8125rem;font-weight:700}
+.vB .names{padding:0 16px 14px;font-size:.9375rem;line-height:1.4;color:var(--on-tint-2)}
+.vB .strip{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 16px;background:var(--ring-dark);font-size:.9375rem;font-weight:600;line-height:1.35}
+.vB .strip svg{inline-size:18px;block-size:18px;stroke-width:2.6}
+.vB .strip .pl{display:grid;place-items:center;inline-size:28px;block-size:28px;border-radius:50%;background:#fff;color:var(--tint-ink);flex:none}
+
+/* ---------- C. the question: search first, types as chips ---------- */
+.vC .card{padding:16px 14px 6px;background:
+  radial-gradient(120% 80% at 100% 0,var(--tint-soft),transparent 62%),#fff}
+.vC .arcs{position:absolute;inset-block-start:-56px;inset-inline-end:-56px;inline-size:112px;block-size:112px;pointer-events:none}
+.vC .arcs i{position:absolute;inset:calc(var(--n) * 9px);border-radius:50%;border:5px solid var(--hb)}
+.vC .eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:.8125rem;font-weight:700;color:var(--tint-ink)}
+.vC .eyebrow svg{inline-size:16px;block-size:16px}
+.vC h2{font-size:1.375rem;line-height:1.2;margin-block:4px 2px;padding-inline-end:56px;text-wrap:balance}
+.vC .sub{font-size:.9375rem;color:var(--label-2);padding-inline-end:40px}
+.vC form{margin-block:12px 10px}
+.vC .field{position:relative;display:flex;align-items:center;gap:8px;min-height:52px;padding-inline:14px 4px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--tint),0 6px 16px rgb(10 111 150 / .12)}
+.vC .field>svg{inline-size:20px;block-size:20px;color:var(--tint-ink);stroke-width:2.4}
+.vC input{flex:1;min-inline-size:0;block-size:44px;border:0;background:none;font-size:1.0625rem;color:var(--label);outline:0;-webkit-appearance:none;appearance:none}
+.vC .field:focus-within{outline:3px solid var(--label);outline-offset:2px}
+.vC .send{display:grid;place-items:center;inline-size:44px;block-size:44px;border:0;border-radius:50%;background:linear-gradient(var(--tint),var(--tint-deep));color:#fff;cursor:pointer;flex:none}
+.vC .send svg{inline-size:18px;block-size:18px;stroke-width:2.6}
+/* The hint over the empty field: three examples pass once, then the real hint rests. Hidden once anything is typed. */
+.vC .ph{position:absolute;inset-inline:42px 52px;inset-block:0;pointer-events:none;font-size:1.0625rem;color:var(--label-3)}
+.vC .ph span{position:absolute;inset:0;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.vC .ph .ex{opacity:0}
+.vC input:not(:placeholder-shown)~.ph{display:none}
+.vC .or{font-size:.8125rem;font-weight:600;color:var(--label-3);margin-block-end:6px;padding-inline:2px}
+.vC .chips{display:flex;flex-wrap:wrap;gap:8px}
+.vC .chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding-inline:10px 14px;border-radius:999px;background:var(--hs);color:var(--hi);font-size:.9375rem;font-weight:600;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hb) 30%,transparent)}
+.vC .chip svg{inline-size:18px;block-size:18px}
+.vC .chip.all{background:var(--fill);color:var(--tint-ink);box-shadow:none;padding-inline:14px}
+.vC .addline{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-height:48px;margin-block-start:10px;padding-inline:2px;border-block-start:.5px solid var(--sep);font-size:.9375rem;color:var(--label-2)}
+.vC .addline b{display:inline-flex;align-items:center;gap:4px;color:var(--tint-ink);font-weight:600}
+.vC .addline svg{inline-size:16px;block-size:16px;stroke-width:2.6}
+
+/* ---------- D. two doors: looking for one, or know one ---------- */
+.vD .card{padding:14px 12px 4px;background:
+  radial-gradient(90% 70% at 0 0,rgb(253 211 10 / .18),transparent 60%),
+  radial-gradient(90% 70% at 100% 0,rgb(20 177 204 / .16),transparent 60%),#fff}
+.vD .head{display:flex;align-items:center;gap:10px;padding-inline:4px;margin-block-end:12px}
+.vD .head .ic{display:grid;place-items:center;inline-size:40px;block-size:40px;border-radius:50%;background:var(--tint-soft);color:var(--tint-ink);flex:none}
+.vD .head .ic svg{inline-size:20px;block-size:20px}
+.vD h2{font-size:1.25rem;line-height:1.25}
+.vD .head small{display:block;font-size:.9375rem;color:var(--label-2);line-height:1.35}
+.vD .doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vD .door{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:4px;min-block-size:156px;padding:12px;border-radius:20px}
+.vD .door .ic{display:grid;place-items:center;inline-size:44px;block-size:44px;border-radius:50%;margin-block-end:6px;flex:none;transition:transform .35s var(--spring)}
+.vD .door b{font-size:1.0625rem;line-height:1.25;text-wrap:balance}
+.vD .door small{font-size:.8125rem;line-height:1.35;text-wrap:balance}
+.vD .door .end{margin-block-start:auto;padding-block-start:6px;display:flex;align-items:center;gap:4px;font-size:.8125rem;font-weight:700}
+.vD .door .end svg{inline-size:14px;block-size:14px;stroke-width:2.8}
+.vD .find{background:linear-gradient(var(--tint),var(--tint-deep));color:#fff;box-shadow:var(--sh-primary)}
+.vD .find .rings{inset-inline-end:-180px;inset-block-end:-180px}
+.vD .find .ic{background:#fff;color:var(--tint)}
+.vD .find .ic svg{stroke-width:2.6;inline-size:22px;block-size:22px}
+.vD .find small{color:var(--on-tint-2)}
+.vD .add{background:#fff;color:var(--label)}
+.vD .add::before{content:"";position:absolute;inset:0;border-radius:inherit;border:2px dashed #c9690c;opacity:.7;pointer-events:none}
+.vD .add .ic{background:#fde8d2;color:#8a3f00}
+.vD .add .ic svg{stroke-width:2.8}
+.vD .add small{color:var(--label-2)}
+.vD .add .end{color:#8a3f00}
+.vD .door:hover .ic{transform:scale(1.08)}
+.vD .add:hover .ic{transform:rotate(90deg)}
+.vD .trust{display:flex;align-items:center;gap:6px;min-height:40px;padding:8px 4px 6px;line-height:1.35;font-size:.8125rem;color:var(--label-3)}
+.vD .trust svg{inline-size:16px;block-size:16px;color:#17692a;stroke-width:2.6}
+
+/* ---------- motion: once, on load or on "הפעלה חוזרת"; transform and opacity only; never tied to scrolling ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .press:active{transform:scale(.975);transition-duration:80ms}
+  .play .rings{animation:ringin 1.2s var(--sheet) both}
+  .play.vA .tile,.play .vA .tile{animation:rise .55s var(--sheet) both;animation-delay:calc(.1s + var(--i) * 70ms)}
+  .play.vB .num{animation:rise .6s var(--sheet) .1s both}
+  .play.vB .stack i{animation:pop .5s var(--spring) both;animation-delay:calc(.3s + var(--i) * 80ms)}
+  .play.vB .strip .pl{animation:pop .5s var(--spring) .9s both}
+  .play .vC .arcs i{animation:pop .9s var(--spring) both;animation-delay:calc(.1s + (4 - var(--n)) * 90ms)}
+  .play .vC .chip{animation:rise .5s var(--sheet) both;animation-delay:calc(.25s + var(--i) * 60ms)}
+  .play .vC .ph .ex{animation:hint 1.3s ease-in-out both;animation-delay:calc(.5s + var(--i) * 1.3s)}
+  .play .vC .ph .rest{animation:fadein .5s ease-out 4.4s both}
+  .play .vD .door{animation:rise .6s var(--sheet) both;animation-delay:calc(.1s + var(--i) * 110ms)}
+  .play .vD .door .ic{animation:pop .5s var(--spring) both;animation-delay:calc(.35s + var(--i) * 110ms)}
+}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes pop{from{opacity:0;transform:scale(.5)}}
+@keyframes fadein{from{opacity:0}}
+@keyframes ringin{from{opacity:0;transform:scale(.72)}}
+@keyframes hint{0%{opacity:0;transform:translateY(8px)}18%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M8 7V6a4 4 0 0 1 8 0v1h2.6a1 1 0 0 1 1 .9l1.2 12.5A1.5 1.5 0 0 1 19.3 22H4.7a1.5 1.5 0 0 1-1.5-1.6L4.4 7.9a1 1 0 0 1 1-.9zm2 0h4V6a2 2 0 0 0-4 0z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2h7v5a2 2 0 0 0 2 2h5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm9 .6L19.4 7H15z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m20.5 20.5-5-5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6M2.5 21h19"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-balloon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 1 6 6c0 4-3 7-6 7s-6-3-6-7a6 6 0 0 1 6-6zM11 18h2l-1-2zM12 18c0 2-2 2-2 3.5"/></symbol>
+  <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-2 1.5-3 4-3 7.5h3"/></symbol>
+</svg>
+
+<header class="top">
+  <h1>כרטיס הספקים בדף הבית: ארבע הצעות</h1>
+  <div class="ctl"><span id="wl">רוחב:</span>
+    <div class="seg" role="group" aria-labelledby="wl">
+      <button type="button" data-w="320px" aria-pressed="false">320</button>
+      <button type="button" data-w="375px" aria-pressed="true">375</button>
+      <button type="button" data-w="516px" aria-pressed="false">עמודה במחשב</button>
+      <button type="button" data-w="720px" aria-pressed="false">טאבלט</button>
+    </div>
+  </div>
+  <button type="button" class="replay" id="replay">הפעלה חוזרת של התנועה</button>
+</header>
+
+<div class="intro">
+  <p><b>מה חסר בכרטיס של היום:</b> פס כחול כללי שרובו ריק. הוא לא אומר מה יש ברשימה, כמה יש בה, ולא מזמין להוסיף ספק. הוא גם היחיד בעמודה בלי כותרת, אז הוא נראה כמו מודעה ולא כמו חלק מהדף.</p>
+  <p><b>כל המספרים כאן הם לדוגמה</b> (26 ספקים, 9 סוגים, והמספר לכל סוג). שמות הסוגים והסמלים שלהם אמיתיים. אין כאן שמות ספקים או פרטי קשר. מעל ומתחת לכל הצעה: הכרטיסים השכנים בדף הבית, כדי לשפוט אותה במקומה.</p>
+  <p>בכל ההצעות: התנועה רצה פעם אחת בטעינה, רק הזזה ושקיפות, ואינה קשורה לגלילה; עם "הפחתת תנועה" הכול פשוט מופיע. כל אזור לחיצה 44 פיקסלים לפחות, ואין גלילה לצדדים.</p>
+</div>
+
+<template id="nb-top">
+  <div class="nb" aria-hidden="true"><div class="gh"><h2>ספרייה</h2></div>
+    <div class="card"><div class="row"><span class="sq" style="background:var(--documents)"><svg class="f"><use href="#i-doc"/></svg></span><span class="t"><b>לקבצים בספרייה</b><small>קובץ אחד להורדה</small></span><svg><use href="#i-chev"/></svg></div></div></div>
+</template>
+<template id="nb-bottom">
+  <div class="nb" aria-hidden="true"><div class="gh"><h2>בקרוב באתר</h2></div>
+    <div class="card"><div class="row"><span class="sq" style="background:var(--purchases)"><svg class="f"><use href="#i-bag"/></svg></span><span class="t"><b>רכישות קבוצתיות</b><small>רכישות משותפות יופיעו כאן כשייפתחו</small></span></div></div></div>
+</template>
+
+<main class="grid" id="grid">
+
+  <!-- ===== today ===== -->
+  <article class="opt ref">
+    <h3><span class="letter" aria-hidden="true">0</span>היום (להשוואה)</h3>
+    <p>פס כחול: שקית בעיגול לבן, "ספקים", שורה אחת, חץ.</p>
+    <p class="trade">קצר וברור כקישור, אבל ריק: אין רמז למה שבפנים, ואין לו כותרת כמו לשכנים.</p>
+    <div class="phone"><div data-nb="top"></div>
+      <a href="/suppliers" class="v0 press play"><span class="rings" aria-hidden="true"></span>
+        <span class="ic"><svg class="f" aria-hidden="true"><use href="#i-bag"/></svg></span>
+        <span class="t"><b>ספקים</b><small>רשימה פתוחה: כל אחד יכול להוסיף ולעדכן</small></span>
+        <span class="go"><svg aria-hidden="true"><use href="#i-chev"/></svg></span></a>
+      <div data-nb="bottom"></div></div>
+  </article>
+
+  <!-- ===== A ===== -->
+  <article class="opt">
+    <h3><span class="letter" aria-hidden="true">א</span>המדף<span class="badge">מראה מה בפנים</span></h3>
+    <p><b>הרעיון:</b> הכרטיס הוא כבר תחילת הרשימה. חמשת הסוגים עם הכי הרבה ספקים מוצגים כאריחים צבעוניים, וכל אריח נכנס ישר לסוג שלו. למטה: כפתור לכל הספקים וכפתור הוספה.</p>
+    <p class="trade"><b>המחיר:</b> גבוה (כ־370 עד 390 פיקסלים בטלפון, מול 94 היום), חוזר על ראש דף הספקים, ואין עוד משטח כחול מלא בדף: שינוי בעיקרון 5 של design.md.</p>
+    <p class="needs"><b>לבנייה:</b> מספר הספקים הפעילים לכל סוג (דף הספקים כבר מחשב אותו), מיון לפי המספר, ומספר הסוגים שנותרו. עם פחות משני סוגים: לחזור לכרטיס פשוט.</p>
+    <div class="phone"><div data-nb="top"></div>
+      <section class="vA play" aria-labelledby="tA">
+        <div class="gh"><h2 id="tA">ספקים</h2><em class="count"><span class="sr">מספר: </span>26</em></div>
+        <div class="card">
+          <p class="lead">ספקים שוועדי ההורים עבדו איתם. מה צריך?</p>
+          <ul class="tiles" role="list">
+            <li><a href="/suppliers/types/1" class="tile press sky" style="--i:0"><span class="ic"><svg aria-hidden="true"><use href="#i-building"/></svg></span><span class="tn">מתנ״סים ואולמות</span><span class="tc">6 ספקים</span></a></li>
+            <li><a href="/suppliers/types/2" class="tile press coral" style="--i:1"><span class="ic"><svg aria-hidden="true"><use href="#i-camera"/></svg></span><span class="tn">צלמים ומגנטים</span><span class="tc">5 ספקים</span></a></li>
+            <li><a href="/suppliers/types/3" class="tile press amber" style="--i:2"><span class="ic"><svg aria-hidden="true"><use href="#i-speaker"/></svg></span><span class="tn">הגברה</span><span class="tc">4 ספקים</span></a></li>
+            <li><a href="/suppliers/types/4" class="tile press lime" style="--i:3"><span class="ic"><svg aria-hidden="true"><use href="#i-balloon"/></svg></span><span class="tn">הפנינג ומתנפחים</span><span class="tc">3 ספקים</span></a></li>
+            <li><a href="/suppliers/types/5" class="tile press amber" style="--i:4"><span class="ic"><svg aria-hidden="true"><use href="#i-utensils"/></svg></span><span class="tn">אוכל וקייטרינג</span><span class="tc">3 ספקים</span></a></li>
+            <li><a href="/suppliers" class="tile press more" style="--i:5"><span class="ic"><svg aria-hidden="true"><use href="#i-grid"/></svg></span><span class="tn">עוד 4 סוגים</span></a></li>
+          </ul>
+          <div class="foot">
+            <a href="/suppliers" class="btn primary press">לכל הספקים</a>
+            <a href="/suppliers/new" class="btn gray press"><svg aria-hidden="true"><use href="#i-plus"/></svg>הוספת ספק</a>
+          </div>
+        </div>
+      </section>
+      <div data-nb="bottom"></div></div>
+  </article>
+
+  <!-- ===== B ===== -->
+  <article class="opt">
+    <h3><span class="letter" aria-hidden="true">ב</span>המספר<span class="badge">הכרטיס הכחול, מלא</span></h3>
+    <p><b>הרעיון:</b> נשאר המשטח הכחול היחיד בדף, אבל עכשיו הוא אומר משהו: מספר גדול, סמלי הסוגים בשורה, שמות שלושת הסוגים הגדולים, ופס תחתון שמזמין להוסיף. כל הכרטיס הוא קישור אחד.</p>
+    <p class="trade"><b>המחיר:</b> ההוספה נשארת משפט ולא כפתור; מספר קטן (למשל 6) נראה דל באותיות גדולות; אין כניסה ישירה לסוג.</p>
+    <p class="needs"><b>לבנייה:</b> מספר הספקים הפעילים, מספר הסוגים שיש בהם ספק, ושלושת הסוגים הגדולים עם הסמל והצבע השמורים שלהם. השינוי הקטן ביותר בקוד ובבדיקות.</p>
+    <div class="phone"><div data-nb="top"></div>
+      <a href="/suppliers" class="vB press play" aria-label="ספקים: 26 ספקים ב־9 סוגים. רשימה פתוחה: כל אחד יכול להוסיף ולעדכן">
+        <span class="rings" aria-hidden="true"></span>
+        <span class="head"><span class="bagc"><svg class="f" aria-hidden="true"><use href="#i-bag"/></svg></span><span class="ttl">ספקים</span><span class="go"><svg aria-hidden="true"><use href="#i-chev"/></svg></span></span>
+        <span class="mid">
+          <span class="stat"><span class="num">26</span><span class="unit">ספקים<span>ב־9 סוגים</span></span></span>
+          <span class="stack" aria-hidden="true">
+            <i class="sky" style="--i:0"><svg><use href="#i-building"/></svg></i>
+            <i class="coral" style="--i:1"><svg><use href="#i-camera"/></svg></i>
+            <i class="amber" style="--i:2"><svg><use href="#i-speaker"/></svg></i>
+            <i class="more" style="--i:3">6+</i>
+          </span>
+        </span>
+        <span class="names">מתנ״סים ואולמות, צלמים ומגנטים, הגברה ועוד 6 סוגים</span>
+        <span class="strip"><span class="pl"><svg aria-hidden="true"><use href="#i-plus"/></svg></span>רשימה פתוחה: כל אחד יכול להוסיף ולעדכן</span>
+      </a>
+      <div data-nb="bottom"></div></div>
+  </article>
+
+  <!-- ===== C ===== -->
+  <article class="opt">
+    <h3><span class="letter" aria-hidden="true">ג</span>השאלה<span class="badge">מתחילים בחיפוש</span></h3>
+    <p><b>הרעיון:</b> הכרטיס שואל "מה צריך?" ונותן לענות מיד: שדה חיפוש אמיתי ששולח לדף הספקים, ותחתיו שלושה סוגים כקיצורים. שורת ההוספה פונה למי שלא מצא.</p>
+    <p class="trade"><b>המחיר:</b> הגבוה מכולם בטלפון צר (כ־350 ב־375, כ־450 ב־320); שדה הקלדה בדף הבית (המקלדת נפתחת בנגיעה); והדוגמאות המתחלפות בשדה הן טקסט שצריך לתחזק.</p>
+    <p class="needs"><b>לבנייה:</b> טופס GET אל <span dir="ltr">/suppliers?q=</span> (כבר עובד, גם בלי JavaScript), מספר הספקים, ושלושת הסוגים הגדולים. הדוגמאות בשדה: שמות סוגים מהנתונים, לא טקסט קבוע.</p>
+    <div class="phone play"><div data-nb="top"></div>
+      <section class="vC" aria-labelledby="tC">
+        <div class="card">
+          <span class="arcs" aria-hidden="true"><i class="sky" style="--n:0"></i><i class="leaf" style="--n:1"></i><i class="lime" style="--n:2"></i><i class="sun" style="--n:3"></i><i class="amber" style="--n:4"></i></span>
+          <span class="eyebrow"><svg class="f" aria-hidden="true"><use href="#i-bag"/></svg>ספקים</span>
+          <h2 id="tC">מה צריך לאירוע הבא?</h2>
+          <p class="sub">26 ספקים שוועדי ההורים עבדו איתם</p>
+          <form action="/suppliers" method="get" role="search">
+            <label class="sr" for="qC">חיפוש ספק: שם, סוג או מה צריך</label>
+            <div class="field">
+              <svg aria-hidden="true"><use href="#i-search"/></svg>
+              <input id="qC" name="q" type="search" placeholder=" " enterkeyhint="search" autocomplete="off">
+              <span class="ph" aria-hidden="true">
+                <span class="ex" style="--i:0">הגברה</span><span class="ex" style="--i:1">צלמים ומגנטים</span><span class="ex" style="--i:2">אוכל וקייטרינג</span>
+                <span class="rest">שם, סוג או מה צריך</span>
+              </span>
+              <button type="submit" class="send press" aria-label="חיפוש"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+            </div>
+          </form>
+          <p class="or">או לפי סוג:</p>
+          <ul class="chips" role="list">
+            <li><a href="/suppliers/types/1" class="chip press sky" style="--i:0"><svg aria-hidden="true"><use href="#i-building"/></svg>מתנ״סים ואולמות</a></li>
+            <li><a href="/suppliers/types/2" class="chip press coral" style="--i:1"><svg aria-hidden="true"><use href="#i-camera"/></svg>צלמים ומגנטים</a></li>
+            <li><a href="/suppliers/types/3" class="chip press amber" style="--i:2"><svg aria-hidden="true"><use href="#i-speaker"/></svg>הגברה</a></li>
+            <li><a href="/suppliers" class="chip press all" style="--i:3">כל 9 הסוגים</a></li>
+          </ul>
+          <a href="/suppliers/new" class="addline">מכירים ספק שלא ברשימה? <b><svg aria-hidden="true"><use href="#i-plus"/></svg>הוספת ספק</b></a>
+        </div>
+      </section>
+      <div data-nb="bottom"></div></div>
+  </article>
+
+  <!-- ===== D ===== -->
+  <article class="opt">
+    <h3><span class="letter" aria-hidden="true">ד</span>שתי דלתות<span class="badge">מזמין להוסיף</span></h3>
+    <p><b>הרעיון:</b> הרשימה פתוחה, אז הכרטיס מציג את שני הדברים שאפשר לעשות בה באותו גודל: "מחפשים ספק?" (כחול מלא) ו"מכירים ספק?" (מסגרת מקווקוות, כמו מקום ריק שמחכה). שורה אחת מרגיעה שכל שינוי נשמר.</p>
+    <p class="trade"><b>המחיר:</b> ההוספה מקבלת חצי מהכרטיס, אף שרוב המבקרים באים לחפש; לא רואים אילו סוגים יש; ודלת בולטת להוספה עלולה למשוך גם רישומים לא רציניים.</p>
+    <p class="needs"><b>לבנייה:</b> מספר הספקים ומספר הסוגים בלבד. שני קישורים קיימים (<span dir="ltr">/suppliers</span>, <span dir="ltr">/suppliers/new</span>). הקל ביותר לבנות אחרי ב.</p>
+    <div class="phone play"><div data-nb="top"></div>
+      <section class="vD" aria-labelledby="tD">
+        <div class="card">
+          <div class="head"><span class="ic"><svg class="f" aria-hidden="true"><use href="#i-bag"/></svg></span>
+            <div><h2 id="tD">ספקים</h2><small>רשימה פתוחה של ההורים בעיר</small></div></div>
+          <div class="doors">
+            <a href="/suppliers" class="door find press" style="--i:0"><span class="rings" aria-hidden="true"></span>
+              <span class="ic"><svg aria-hidden="true"><use href="#i-search"/></svg></span>
+              <b>מחפשים ספק?</b><small>26 ספקים ב־9 סוגים</small>
+              <span class="end">לרשימה<svg aria-hidden="true"><use href="#i-chev"/></svg></span></a>
+            <a href="/suppliers/new" class="door add press" style="--i:1">
+              <span class="ic"><svg aria-hidden="true"><use href="#i-plus"/></svg></span>
+              <b>מכירים ספק?</b><small>הוסיפו אותו, וכל ההורים ימצאו אותו</small>
+              <span class="end">הוספת ספק<svg aria-hidden="true"><use href="#i-chev"/></svg></span></a>
+          </div>
+          <p class="trust"><svg aria-hidden="true"><use href="#i-check"/></svg>כל אחד יכול לעדכן, וכל שינוי נשמר בהיסטוריה</p>
+        </div>
+      </section>
+      <div data-nb="bottom"></div></div>
+  </article>
+
+</main>
+
+<script>
+/* The neighbours of the card on the home, the same above and below every option. */
+for (const slot of document.querySelectorAll('[data-nb]'))
+  slot.replaceWith(document.getElementById('nb-' + slot.dataset.nb).content.cloneNode(true));
+
+/* Width of the frames. On a real phone the frame is the screen, so the buttons change nothing there. */
+const grid = document.getElementById('grid');
+for (const b of document.querySelectorAll('.seg button')) b.addEventListener('click', () => {
+  grid.style.setProperty('--w', b.dataset.w);
+  for (const o of document.querySelectorAll('.seg button')) o.setAttribute('aria-pressed', String(o === b));
+});
+
+document.getElementById('replay').addEventListener('click', () => {
+  const played = [...document.querySelectorAll('.play')];
+  for (const el of played) el.classList.remove('play');
+  void grid.offsetWidth;
+  for (const el of played) el.classList.add('play');
+});
+
+/* A mock: links and the search form go nowhere. */
+grid.addEventListener('click', e => { if (e.target.closest('a')) e.preventDefault(); });
+grid.addEventListener('submit', e => e.preventDefault());
+</script>
+</body>
+</html>

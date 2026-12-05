@@ -28,9 +28,9 @@ function bylawsSection(page: Page) {
   return page.getByRole('region', { name: 'תקנון ועד עירוני', exact: true });
 }
 
-/** The vendors card, by its name and line; the tab and the shortcut are named "ספקים" alone. */
+/** The vendors shelf's way into the whole list. */
 function vendorsCard(page: Page) {
-  return page.getByRole('link', { name: /^ספקים\s*רשימה פתוחה/ });
+  return page.getByRole('region', { name: 'ספקים', exact: true }).getByRole('link', { name: 'לכל הספקים' });
 }
 
 test.describe('information home', () => {
@@ -75,14 +75,14 @@ test.describe('information home', () => {
     expect(cut).toEqual([]);
   });
 
-  test('the page reads: head, leadership, bylaws, vendors button, then "בקרוב באתר"', async ({ page }) => {
+  test('the page reads: head, leadership, bylaws, vendors shelf, then "בקרוב באתר"', async ({ page }) => {
     const order = await page.evaluate(() => {
       const main = document.querySelector('main');
       const parts = [
         main?.querySelector('h1'),
         document.getElementById('leadership'),
         document.getElementById('bylaws'),
-        main?.querySelector('a[href="/suppliers"]:not(nav a)'),
+        document.getElementById('vendors'),
         document.getElementById('soon'),
       ];
       return parts.every((part, i) => {
@@ -124,6 +124,7 @@ test.describe('information home', () => {
       COMMITTEE_NAME,
       'מהכיתה ועד העיר',
       'תקנון ועד עירוני',
+      'ספקים',
       'בקרוב באתר',
     ]);
   });

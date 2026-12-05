@@ -83,9 +83,11 @@
   --color-coral: #ee1c25;
   --color-coral-soft: #fde2e3;
   --color-coral-ink: #a4000a;
-  /* The logo's yellow as light from the masthead's corner; the vendors card's tone-on-tone rings */
+  /* The logo's yellow as light from the masthead's corner */
   --color-hero-glow: rgb(253 206 3 / 0.3);
-  --color-ring-dark: rgb(3 40 60 / 0.3);
+  /* The vendors shelf's two corners (D-051): faint sky and sun on the white card */
+  --color-shelf-sky: rgb(20 177 204 / 0.13);
+  --color-shelf-sun: rgb(253 211 10 / 0.16);
   /* The leadership's certificate (D-049): cream paper, warmer at its head */
   --color-cream: #fffefa;
   --color-cream-glow: #fff8d6;
@@ -465,14 +467,11 @@
   }
 }
 
-@keyframes ring-grow {
-  from {
-    scale: 0.78;
-  }
-
-  to {
-    scale: 1.18;
-  }
+/* The light in the top corners of the vendors shelf (D-051). */
+@utility shelf-glow {
+  background-image:
+    radial-gradient(70% 60px at 100% 0, var(--color-shelf-sky), transparent 70%),
+    radial-gradient(60% 60px at 0 0, var(--color-shelf-sun), transparent 70%);
 }
 
 /* Entrance on load: rise and fade once, in the order given by --enter-i. */
@@ -615,23 +614,6 @@
   }
 }
 
-/* Concentric rings, tone on tone and darker than the surface, fading outward: the vendors card's texture. */
-@utility rings {
-  border-radius: 9999px;
-  pointer-events: none;
-  background: repeating-radial-gradient(
-    circle,
-    transparent 0,
-    transparent 33px,
-    var(--color-ring-dark) 34px,
-    var(--color-ring-dark) 35.5px,
-    transparent 36.5px,
-    transparent 37px
-  );
-  -webkit-mask-image: radial-gradient(circle closest-side, #000 30%, transparent 72%);
-  mask-image: radial-gradient(circle closest-side, #000 30%, transparent 72%);
-}
-
 /*
  * The arcs' motion (D-019, D-024): on load they open ring by ring, innermost first; from then on, every 6s a
  * swell runs outward through them. The set drifts up while the masthead scrolls away (--hero is its view
@@ -743,16 +725,6 @@
     var(--color-sun) 60% 80%,
     var(--color-amber) 80%
   );
-}
-
-/* The vendors card's rings grow while the card crosses the screen (--card is its view timeline). */
-@utility rings-scroll {
-  @supports (animation-timeline: view()) {
-    @media screen and (prefers-reduced-motion: no-preference) {
-      animation: ring-grow linear both;
-      animation-timeline: --card;
-    }
-  }
 }
 
 /* No backdrop blur available: glass controls go to .97 */
