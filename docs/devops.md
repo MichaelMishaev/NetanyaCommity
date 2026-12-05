@@ -15,7 +15,7 @@ environment, promotion step or worktree, this file wins.
 | Git remote | `origin` = https://github.com/MichaelMishaev/NetanyaCommity (**public**) |
 | Branches | `main` only, locally and on GitHub (D-013) |
 | Hosting platform | Railway ([decision D-001](decision.md)), connected and live: project `NetanyaCommity`, environment `production`, one app service and PostgreSQL 18 |
-| Production service and site | Service `NetanyaCommity`, https://hanhaga.netanya.club. Deploys from `main`; build `pnpm run build`, **pre-deploy `pnpm run db:migrate`**, start `pnpm run start`. Railway does not wait for CI checks |
+| Production service and site | Service `NetanyaCommity`, https://hanhaga.netanya.club. Deploys from `main`; build `pnpm run build`, **pre-deploy `pnpm run db:migrate`**, start `pnpm run start`. No CI on GitHub (D-050) |
 | Smoke check | Over HTTPS: home, vendors, add form, events, library, protocols and bylaws show their content (a status code alone is not enough); signed-out `/admin` goes to sign-in |
 | Watch patterns | None: every push to `main` deploys, documentation included |
 | Pre-push gate | Critical changes, see "Pre-push gate"; tooling not installed |
@@ -56,8 +56,8 @@ Everything committed is public, **history included**: a file removed later can s
 5. Never `--force`, never rewrite pushed history, never `git reset --hard` over someone's work.
 6. Shared checkout: other agents may have uncommitted files. Never stage, stash, reset or clean files you did
    not write.
-7. Run focused checks for each commit. Before every push that changes code, run full CI (lint, typecheck,
-   all tests); it must pass.
+7. Run focused local checks for each commit and before each push: the related tests, lint on touched files
+   and typecheck. They must pass. Do not run the full `pnpm run ci`, and do not add CI on GitHub (D-050).
 8. Verify every deploy: success for the pushed SHA, smoke check, and the real affected flow.
 9. Never delete or reset production data. Any database deletion needs explicit permission and a verified
    backup.
@@ -68,7 +68,7 @@ Everything committed is public, **history included**: a file removed later can s
 ## Push
 
 1. Remove debug output and orphaned imports. Commit.
-2. Code changes: run full CI; critical changes also pass the pre-push gate.
+2. Code changes: run the focused local checks (rule 7); critical changes also pass the pre-push gate.
 3. `git fetch origin`. If `origin/main` moved, `git pull --rebase origin main` (this rewrites only your
    unpushed commits), then rerun the checks the rebase touched.
 4. If the push deletes files or removes code, run the no-loss check (below) first.

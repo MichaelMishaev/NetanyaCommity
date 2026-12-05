@@ -10,7 +10,7 @@ Commands (pnpm 11, pinned by `packageManager`). If a global `pnpm` shim fails, r
 
 - Setup: `pnpm install`, copy `.env.example` to `.env.local`, then `pnpm db:up` (Postgres 18 in Docker on port 5433, with `netanya_test` and `netanya_e2e` databases) and `pnpm db:migrate`.
 - Run: `pnpm dev`, `pnpm build`, `pnpm start`. Both serve on port **4310** by default (3000 is taken by another app on the owner's machine); a `PORT` variable overrides it, as Railway sets one.
-- Check: `pnpm lint`, `pnpm typecheck`, `pnpm test` (all Vitest projects), `pnpm test:unit`, `pnpm test:int` (needs the database), `pnpm test:e2e` (builds and serves on port 3100 against `netanya_e2e`), `pnpm ci` (lint, typecheck, test, build).
+- Check: `pnpm lint`, `pnpm typecheck`, `pnpm test` (all Vitest projects), `pnpm test:unit`, `pnpm test:int` (needs the database), `pnpm test:e2e` (builds and serves on port 3100 against `netanya_e2e`), `pnpm run ci` (lint, typecheck, test, build). Agents do not run the full `ci` script: focused local checks only, and no CI on GitHub (D-050).
 - Database: `pnpm db:generate` (new migration from `src/db/schema.ts`), `pnpm db:migrate`, `pnpm db:seed`.
 - One unit test: `pnpm vitest run src/lib/phone.test.ts`. One integration test: `pnpm vitest run --project int src/server/suppliers/service.int.test.ts`. One browser test: `pnpm playwright test tests/e2e/home.spec.ts --project=chromium-320`.
 

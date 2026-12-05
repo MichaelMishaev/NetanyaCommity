@@ -76,8 +76,8 @@ TypeScript is approved for the first slice (D-009).
   D-014 (D-015).
 - **Run what changed.** While developing and at push: smallest relevant tests, lint on touched files,
   typecheck of the affected package.
-- **Full CI** (lint, typecheck, all tests) runs before every push that changes code, and must pass. There is
-  one branch, `main`, and a push can be a production deploy (D-013). Otherwise only when the user asks.
+- **No full CI** (D-050). Do not run `pnpm run ci`, before a push or otherwise, and do not add CI on GitHub.
+  The focused local checks above must pass; a push to `main` deploys production (D-013).
 - **Design for unit tests.** Business logic is pure functions/services that receive time, randomness, IO
   and DB as inputs. Controllers, handlers and UI stay thin. If a rule can't be tested with plain objects,
   move the logic; don't mock the framework.

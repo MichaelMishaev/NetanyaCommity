@@ -2,6 +2,17 @@
 
 Newest first. A decision here overrides conflicting proposals in `PRD.md` and `tech-stack.md`.
 
+## D-050 — Focused local checks only, no CI (2026-12-05)
+
+**Decided by the owner**: "do not run ci for this project, never on git, run local onlu", then agreed to change the
+written rules to match.
+
+- Before a commit and a push: the related tests, lint on touched files and typecheck, run locally.
+- The full `pnpm run ci` is not run, and no CI is added on GitHub.
+- Overrides the "full CI first" line of D-013. The pre-push gate for critical changes stays (`devops.md`).
+- Consequence: nothing runs the whole test suite or a production build before a push. Railway builds each push,
+  so after one, check that the deploy succeeded.
+
 ## D-049 — The leadership section is a certificate of honour (2026-12-04)
 
 **Decided by the owner**, who asked for the section to be redesigned ("it's a very important table"), then for it to
