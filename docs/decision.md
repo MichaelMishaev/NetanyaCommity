@@ -10,7 +10,8 @@ be "more formal because those are cities representatives. They must be showed ho
 
 - A cream card in a double gold frame: a simple drawing of the logo, the first member in the admin's order in a
   medallion with a gold ring, the logo's waves, then the others centred, each under a shield with the icon of their
-  role. From four members after the first they stand two to a row; a lone last one takes the row.
+  role. From four members after the first they stand two to a row; an odd count ends with three on a row (the
+  owner, on seeing the last one alone: "this badge should be same row as" the two above it).
 - **A second font:** Frank Ruhl Libre (Google Fonts through `next/font`, not preloaded), for the names in this section
   only. The option said it adds a font; choosing it amends D-007 for these names alone.
 - The icon comes from words in the position, which is free text; an unknown position gets a neutral icon.

@@ -62,26 +62,28 @@ describe('LeadershipView', () => {
     for (const row of others) expect(row.querySelector('[data-role]')?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('ok: up to three members after the first stand one to a row; from four, two, and a lone last one takes the row', () => {
+  it('ok: up to three members after the first stand one to a row; from four, two, and an odd count ends with three on a row', () => {
     const withMembers = (total: number): Leadership => ({
       ...leadership,
       members: Array.from({ length: total }, (_, i) => ({ id: `m${i}`, fullName: `חבר ${i}`, positionTitle: 'תפקיד לדוגמה' })),
     });
+    // The share of the row each member after the first takes: of six columns, 3 is a half and 2 a third.
     const layout = (total: number) => {
       const { container, unmount } = render(<LeadershipView state={{ kind: 'ok', leadership: withMembers(total) }} />);
       const [first, ...others] = within(container).getAllByRole('listitem');
       const result = {
-        twoColumns: container.querySelector('ul')?.classList.contains('grid-cols-2'),
+        sixColumns: container.querySelector('ul')?.classList.contains('grid-cols-6'),
         chairSpans: first?.classList.contains('col-span-full'),
-        othersSpan: others.map((row) => row.classList.contains('col-span-full')),
+        spans: others.map((row) => (row.classList.contains('col-span-2') ? 2 : row.classList.contains('col-span-3') ? 3 : null)),
       };
       unmount();
       return result;
     };
 
-    expect(layout(4)).toEqual({ twoColumns: false, chairSpans: false, othersSpan: [false, false, false] });
-    expect(layout(5)).toEqual({ twoColumns: true, chairSpans: true, othersSpan: [false, false, false, false] });
-    expect(layout(6)).toEqual({ twoColumns: true, chairSpans: true, othersSpan: [false, false, false, false, true] });
+    expect(layout(4)).toEqual({ sixColumns: false, chairSpans: false, spans: [null, null, null] });
+    expect(layout(5)).toEqual({ sixColumns: true, chairSpans: true, spans: [3, 3, 3, 3] });
+    expect(layout(6)).toEqual({ sixColumns: true, chairSpans: true, spans: [3, 3, 2, 2, 2] });
+    expect(layout(8)).toEqual({ sixColumns: true, chairSpans: true, spans: [3, 3, 3, 3, 2, 2, 2] });
   });
 
   it('ok: the members never fade while scrolling, so every name is readable at all times (D-033)', () => {

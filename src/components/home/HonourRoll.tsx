@@ -61,15 +61,18 @@ function Shield({ position, index }: { position: string; index: number }) {
  * The citywide leadership as a certificate of honour (D-049): a cream card in a double gold frame, the emblem, the
  * first member in the admin's order in a gold-ringed medallion, the waves, then everyone else centred with a role
  * shield. One list, so a screen reader hears one count. From four members after the first they stand two to a row,
- * and a lone last one takes the row. Names are set in the serif (D-049) and always show whole.
+ * and an odd count ends with three on a row, so nobody stands alone. Names are set in the serif (D-049) and always
+ * show whole.
  */
 export function HonourRoll({ members }: { members: Member[] }) {
   const [lead, ...rest] = members;
   const pairs = rest.length >= 4;
+  // Six columns: a pair's member takes three, one of the closing three takes two.
+  const thirdsFrom = rest.length % 2 === 1 ? rest.length - 3 : rest.length;
   return (
     <div className={cn(styles.frame, 'px-[22px] pt-7 pb-[26px] text-center')}>
       <Emblem />
-      <ul role="list" className={cn('grid list-none', pairs ? 'grid-cols-2 gap-x-3 gap-y-5' : 'gap-[18px]')}>
+      <ul role="list" className={cn('grid list-none', pairs ? 'grid-cols-6 gap-x-2 gap-y-5' : 'gap-[18px]')}>
         {lead && (
           <li className={cn('min-w-0', pairs && 'col-span-full')}>
             {/* A div, not a span: its ring reaches outside it, which is not a cut-off name. */}
@@ -92,7 +95,7 @@ export function HonourRoll({ members }: { members: Member[] }) {
             className={cn(
               styles.member,
               'flex min-w-0 flex-col items-center',
-              pairs && rest.length % 2 === 1 && index === rest.length - 1 && 'col-span-full',
+              pairs && (index >= thirdsFrom ? 'col-span-2' : 'col-span-3'),
             )}
             style={{ animationDelay: `${350 + index * 80}ms` }}
           >
