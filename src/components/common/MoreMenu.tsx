@@ -1,7 +1,6 @@
 'use client';
 
 import { Menu } from '@base-ui/react/menu';
-import Link from 'next/link';
 import { common } from '@/locales/he/common';
 import { Icon } from './Icon';
 
@@ -23,9 +22,10 @@ export function MoreMenu() {
       <Menu.Portal>
         <Menu.Positioner align="end" sideOffset={10} collisionPadding={8} className="z-50 outline-none">
           <Menu.Popup className="glass relative w-68 max-w-[calc(100vw-16px)] origin-(--transform-origin) rounded-menu p-2 text-label outline-none [--glass-a:var(--glass-menu-a)] [transition:scale_.38s_var(--ease-sheet),opacity_.18s] data-starting-style:scale-45 data-starting-style:opacity-0 data-ending-style:scale-45 data-ending-style:opacity-0 motion-reduce:transition-none">
+            {/* A native link keeps the public analytics runtime out of the admin document. */}
             <Menu.LinkItem
               closeOnClick
-              render={<Link href="/admin" prefetch={false} />}
+              href="/admin"
               className="flex min-h-12 items-center gap-3 rounded-[18px] px-3 py-1.5 outline-none data-highlighted:bg-fill"
             >
               <Icon name="lock" className="size-5.5 text-tint-ink" />

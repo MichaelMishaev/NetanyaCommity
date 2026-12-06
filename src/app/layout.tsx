@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Frank_Ruhl_Libre, Heebo } from 'next/font/google';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
+import { GoogleAnalytics } from '@/components/common/GoogleAnalytics';
 import { ServiceWorkerRegistration } from '@/components/common/ServiceWorkerRegistration';
 import { siteUrl } from '@/lib/site-url';
 import { common } from '@/locales/he/common';
@@ -50,6 +51,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         {children}
         <ServiceWorkerRegistration />
+        <Suspense fallback={null}>
+          <GoogleAnalytics />
+        </Suspense>
       </body>
     </html>
   );
