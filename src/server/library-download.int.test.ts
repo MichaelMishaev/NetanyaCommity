@@ -148,7 +148,7 @@ async function meetingProtocol(
   await db.insert(event).values({
     id: eventId, municipalityId: cityA, academicYearId: yearA, typeId, title: 'ישיבה', startsAt: new Date('2026-10-01T16:00:00Z'),
   });
-  await db.insert(protocol).values({ municipalityId: cityA, eventId, fileId, ...values });
+  await db.insert(protocol).values({ municipalityId: cityA, eventId, title: 'פרוטוקול', heldOn: '2026-10-01', fileId, ...values });
 }
 
 /** `notFound()` in a route handler throws; Next answers 404. */

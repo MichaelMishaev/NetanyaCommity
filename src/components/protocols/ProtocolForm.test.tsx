@@ -14,7 +14,9 @@ type Props = Partial<Parameters<typeof ProtocolForm>[0]>;
 function open(props: Props = {}) {
   const view = render(
     <ProtocolForm
-      eventId="event-for-test"
+      protocolId="protocol-for-test"
+      title="כותרת"
+      date="2026-11-10"
       body={STORED}
       visible={false}
       version={1}

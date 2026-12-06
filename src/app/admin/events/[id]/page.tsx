@@ -1,33 +1,21 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { EventForm } from '@/components/admin/EventForm';
-import { Button, buttonVariants, LinkButton } from '@/components/common/Button';
+import { Button, buttonVariants } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
 import { PageShell } from '@/components/common/PageShell';
-import { Section } from '@/components/common/Section';
 import { getDb } from '@/db/client';
 import { admin } from '@/locales/he/admin';
-import { protocols } from '@/locales/he/protocols';
 import { currentYear } from '@/server/admin/changes';
 import { cancelEventAction } from '@/server/admin/events/actions';
 import { getAdminEvent } from '@/server/admin/events/service';
 import { requireAdmin } from '@/server/admin/guard';
-import { getMeeting, type MeetingDetail } from '@/server/admin/protocols/service';
 import { resolveMunicipality } from '@/server/municipality';
 
 const t = admin.events;
-const p = protocols.admin;
-
-/** What there is to say about the event's protocol. An archived one is not public, whatever its checkbox says. */
-function protocolState({ protocol, missing }: MeetingDetail): string {
-  if (protocol?.archived) return p.archived;
-  if (protocol) return protocol.visible ? p.visible : p.hidden;
-  return missing ? p.missing : p.notWritten;
-}
-
 export const metadata: Metadata = { title: t.editMetaTitle, robots: { index: false, follow: false } };
 
-/** One event of the current year: editing, its protocol, cancelling and restoring. Any other id is not found. */
+/** One event of the current year: editing, cancelling and restoring. Any other id is not found. */
 export default async function AdminEventPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;
@@ -38,7 +26,6 @@ export default async function AdminEventPage({ params }: { params: Promise<{ id:
   // There is one: an event is found only within the current year.
   const year = await currentYear(db, municipality.id);
   const cancelled = event.status === 'cancelled';
-  const meeting = await getMeeting(db, municipality.id, event.id, new Date());
 
   return (
     <PageShell back={{ href: '/admin/events', label: t.back }}>
@@ -59,22 +46,6 @@ export default async function AdminEventPage({ params }: { params: Promise<{ id:
             }}
           />
         </Card>
-
-        {meeting && (
-          <Section id="protocol" title={p.oneTitle}>
-            <Card className="grid gap-3 p-4">
-              <p className={`text-subhead font-semibold ${meeting.missing ? 'text-warn' : ''}`}>
-                {protocolState(meeting)}
-              </p>
-              {/* A cancelled event accepts no new protocol; one it already has stays within reach. */}
-              {(!cancelled || meeting.protocol) && (
-                <LinkButton href={`/admin/protocols/${event.id}`} variant="gray">
-                  {meeting.protocol ? p.edit : p.upload}
-                </LinkButton>
-              )}
-            </Card>
-          </Section>
-        )}
 
         {cancelled ? (
           <form action={cancelEventAction} className="grid">

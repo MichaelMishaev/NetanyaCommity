@@ -2,6 +2,21 @@
 
 Newest first. A decision here overrides conflicting proposals in `PRD.md` and `tech-stack.md`.
 
+## D-052 — Protocols stand on their own: a file with a short title and a date (2026-12-06)
+
+**Decided by the owner**, seeing `/admin/events` and `/admin/protocols` list the same events: "its a bug! protocols used
+for file storage with short text what is it and date". Replaces "a protocol belongs to exactly one event" (D-039, D-044).
+
+- A protocol has a title (1 to 120 characters), a day, and text, a file or both; visibility, archive and history as
+  before. It is chosen and edited on `/admin/protocols` ("פרוטוקול חדש" opens `/admin/protocols/new`; each opens
+  `/admin/protocols/[id]`, by the protocol's own id).
+- The event's admin page has no protocol section; "חסר פרוטוקול" and the cancelled-meeting rule are gone.
+- **Migration `0009`:** `protocol` and `protocol_revision` get `title` and `held_on`; `protocol.event_id` is nullable
+  and stays (nothing is dropped). Existing protocols take their event's title and its day in Asia/Jerusalem.
+- The public list and pages show the protocol's own title and day. Their addresses (`/protocols/[id]`) are unchanged.
+- **Tests changed with the requirement:** the admin service tests (`service`, `rulings`, `visibility`) were rewritten
+  as one `service.int.test.ts` for protocols without events; the e2e spec adds protocols from `/admin/protocols/new`.
+
 ## D-051 — The home shows the vendors as a shelf of types (2026-12-05)
 
 **Decided by the owner**, who asked for a better design for the blue vendors card and chose option א

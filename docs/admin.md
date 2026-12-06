@@ -73,12 +73,13 @@ The admin adds, edits and cancels events. Visitors read them. (D-040)
 - **No** event types, end time, hosting school, contact person or citywide representative.
 - **Home section:** right after the leadership: the next upcoming events, and a link to all of them (`/events`).
 
-### 4.3 Meetings and protocols
+### 4.3 Protocols
 
-- **Meeting:** every event can have a protocol (D-039). There is no separate meetings list and no type setting.
-- **Protocol:** belongs to one event; one protocol per event.
-- **"Every event must have a protocol":** an event is saved before its protocol is written, since the protocol comes
-  after it. A past event without one is flagged "חסר פרוטוקול" to the admin.
+- **Protocol (D-052):** a stored file with a short title saying what it is and a date. It stands on its own: it
+  belongs to no event, and the events list and the protocols list are separate. Text, a file, or both; one of them is
+  required. Old protocols that belonged to an event kept that event's title and day.
+- **Adding:** "פרוטוקול חדש" on `/admin/protocols` opens the form (`/admin/protocols/new`); the list shows each
+  protocol's title, day and state, newest day first. There is no "missing protocol" flag.
 - **Visibility:** one checkbox, "להציג לציבור", chosen when creating the protocol and changeable later. It is
   unchecked by default, so nothing is published by accident.
 - **Not visible** means admin only. The server filters it out of lists, pages and direct links. A visitor

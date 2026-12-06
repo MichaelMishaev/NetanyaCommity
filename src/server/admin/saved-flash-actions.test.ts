@@ -77,7 +77,7 @@ const FLAG_OPTIONS = { path: '/admin', maxAge: 60, sameSite: 'lax', httpOnly: fa
 function formWith(overrides: Record<string, string> = {}): FormData {
   const data = new FormData();
   const fields = {
-    membershipId: ID, schoolId: ID, chairId: ID, eventId: ID, categoryId: ID, itemId: ID,
+    membershipId: ID, schoolId: ID, chairId: ID, eventId: ID, id: ID, categoryId: ID, itemId: ID,
     name: 'שם לבדיקה', fullName: 'דנה בדיקה', positionTitle: 'תפקיד לדוגמה', title: 'כותרת לבדיקה',
     date: '2098-01-01', startsAt: '2098-01-01T18:00', endDate: '2098-01-01', direction: 'up', archived: 'true', cancelled: 'true',
     visible: 'true', version: '1',
@@ -315,10 +315,9 @@ const ROUTES: Route[] = [
     refusals: [
       ['a stale version', () => P.refuseProtocolSave.mockResolvedValue({ ok: false, reason: 'conflict' }), 303, '?error=conflict'],
       ['a refused text', () => P.refuseProtocolSave.mockResolvedValue({ ok: false, reason: 'invalid', errors: { body: 'required' } }), 303, '?error=required'],
-      ['an unknown meeting', () => P.refuseProtocolSave.mockResolvedValue(NOT_FOUND), 404, null],
+      ['an unknown protocol', () => P.refuseProtocolSave.mockResolvedValue(NOT_FOUND), 404, null],
       ['a refused file', STORE_REFUSES, 303, '?error=empty'],
       ['a conflict at the write', () => P.saveProtocol.mockResolvedValue({ ok: false, reason: 'conflict' }), 303, '?error=conflict'],
-      ['a cancelled meeting', () => P.saveProtocol.mockResolvedValue({ ok: false, reason: 'cancelled' }), 303, '?error=cancelled'],
       ['a failed write', THROWS(P.saveProtocol), 303, '?error=failed'],
     ],
   },

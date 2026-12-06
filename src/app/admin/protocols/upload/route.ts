@@ -15,20 +15,21 @@ import { resolveMunicipality } from '@/server/municipality';
 import { withSavedFlash } from '@/server/saved-flash';
 
 /**
- * Saves a meeting's protocol, with or without a file: multipart fields `eventId`, `body`, `visible` (the checkbox:
+ * Saves a protocol, with or without a file: multipart fields `id` (empty for a new one), `title`, `date`
+ * (`YYYY-MM-DD`), `body`, `visible` (the checkbox:
  * 'true' publishes, anything else or nothing hides), `version` (empty for a new protocol) and `file`. Answers 303
- * back to the meeting's admin page: with
- * `?saved=<stored version>` on success, `?error=<ProtocolUploadError>` when nothing was saved.
+ * to the protocol's admin page (`/new` when a new one was refused): with `?saved=<stored version>` on success,
+ * `?error=<ProtocolUploadError>` when nothing was saved.
  */
 
 const LIST = '/admin/protocols';
-const MEETING_PAGE = /^\/admin\/protocols\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PROTOCOL_PAGE = /^\/admin\/protocols\/(new|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
-/** The page to go back to when the body, and with it the meeting's id, was not read. */
+/** The page to go back to when the body, and with it the protocol's id, was not read. */
 function pageSentFrom(request: Request): string {
   const referer = request.headers.get('referer');
   const path = referer && URL.canParse(referer) ? new URL(referer).pathname : '';
-  return MEETING_PAGE.test(path) ? path : LIST;
+  return PROTOCOL_PAGE.test(path) ? path : LIST;
 }
 
 function text(form: FormData, name: string): string {
@@ -45,17 +46,26 @@ function chosenFile(form: FormData): File | null {
 function refused(page: string, result: Exclude<ProtocolResult, { ok: true }>): Response {
   if (result.reason === 'not_found') return new Response(null, { status: 404 });
   if (result.reason !== 'invalid') return seeOther(page, result.reason);
+  const { title, date, body } = result.errors;
   const code: ProtocolUploadError =
-    result.errors.body === 'too_long' ? 'body_too_long' : result.errors.body === 'required' ? 'required' : 'failed';
+    title === 'required' ? 'title_required'
+    : title === 'too_long' ? 'title_too_long'
+    : date === 'required' ? 'date_required'
+    : date === 'invalid' ? 'date_invalid'
+    : body === 'too_long' ? 'body_too_long'
+    : body === 'required' ? 'required'
+    : 'failed';
   return seeOther(page, code);
 }
 
 async function save(form: FormData): Promise<Response> {
-  const eventId = text(form, 'eventId');
-  const page = `${LIST}/${encodeURIComponent(eventId)}`;
+  const protocolId = text(form, 'id') || null;
+  const page = `${LIST}/${protocolId === null ? 'new' : encodeURIComponent(protocolId)}`;
   const version = parseShownVersion(text(form, 'version'));
   // An unchecked checkbox is not sent at all: absent means hidden, never "as it was" (D-039).
   const input: ProtocolInput = {
+    title: text(form, 'title'),
+    date: text(form, 'date'),
     body: text(form, 'body'),
     visible: form.get('visible') === 'true',
   };
@@ -64,7 +74,7 @@ async function save(form: FormData): Promise<Response> {
   const db = getDb();
   const { id: municipalityId } = await resolveMunicipality(db);
   // Asked before the file is stored, so that a refused save leaves nothing behind.
-  const refusal = await refuseProtocolSave(db, municipalityId, eventId, input, version, file !== null);
+  const refusal = await refuseProtocolSave(db, municipalityId, protocolId, input, version, file !== null);
   if (refusal) return refused(page, refusal);
 
   if (file) {
@@ -72,13 +82,13 @@ async function save(form: FormData): Promise<Response> {
     if (!stored.ok) return seeOther(page, stored.code);
     input.fileId = stored.fileId;
   }
-  const result = await saveProtocol(db, municipalityId, eventId, input, version);
+  const result = await saveProtocol(db, municipalityId, protocolId, input, version);
   if (!result.ok) return refused(page, result);
 
   revalidatePath('/');
   revalidatePath('/protocols', 'layout');
   // The proof of success on which the form forgets what was typed.
-  return withSavedFlash(seeOther(`${page}?saved=${result.version}`));
+  return withSavedFlash(seeOther(`${LIST}/${result.id}?saved=${result.version}`));
 }
 
 export async function POST(request: Request): Promise<Response> {

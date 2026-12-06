@@ -34,21 +34,21 @@ function revalidate(): void {
 }
 
 /**
- * Fields `eventId`, `archived` ('true' or 'false') and `version`, the version the page showed. Goes back to the
+ * Fields `id` (the protocol's), `archived` ('true' or 'false') and `version`, the version the page showed. Goes back to the
  * meeting's page, with `?error=conflict` when that version is stale and `?error=failed` when the write failed.
  */
 export async function setProtocolArchivedAction(formData: FormData): Promise<void> {
   await requireAdmin();
   const archived = text(formData, 'archived');
   if (archived !== 'true' && archived !== 'false') return;
-  const eventId = text(formData, 'eventId');
+  const protocolId = text(formData, 'id');
   // A form without a version was showing none, which no stored protocol matches.
   const version = parseShownVersion(text(formData, 'version')) ?? 0;
-  const page = `/admin/protocols/${encodeURIComponent(eventId)}`;
+  const page = `/admin/protocols/${encodeURIComponent(protocolId)}`;
   const { db, municipalityId } = await scope();
   let result;
   try {
-    result = await setProtocolArchived(db, municipalityId, eventId, archived === 'true', version);
+    result = await setProtocolArchived(db, municipalityId, protocolId, archived === 'true', version);
   } catch (error) {
     // A query error quotes its parameters, the protocol's text among them: only its code is logged.
     logError(

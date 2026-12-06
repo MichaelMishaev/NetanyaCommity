@@ -6,11 +6,10 @@ import { Card } from '@/components/common/Card';
 import { PageShell } from '@/components/common/PageShell';
 import { errorMessage } from '@/components/protocols/error-message';
 import { ProtocolForm } from '@/components/protocols/ProtocolForm';
-import { RefusedDraft } from '@/components/protocols/RefusedDraft';
 import { getDb } from '@/db/client';
 import { protocols } from '@/locales/he/protocols';
 import { setProtocolArchivedAction } from '@/server/admin/protocols/actions';
-import { getMeeting } from '@/server/admin/protocols/service';
+import { getProtocol } from '@/server/admin/protocols/service';
 import { parseShownVersion } from '@/server/admin/protocols/validation';
 import { requireAdmin } from '@/server/admin/guard';
 import { resolveMunicipality } from '@/server/municipality';
@@ -20,22 +19,22 @@ const t = protocols.admin;
 export const metadata: Metadata = { title: t.oneMetaTitle, robots: { index: false, follow: false } };
 
 type Props = {
-  params: Promise<{ eventId: string }>;
+  params: Promise<{ id: string }>;
   searchParams: Promise<{ error?: string | string[]; saved?: string | string[] }>;
 };
 
-/** One meeting's protocol: writing, editing, archiving and restoring. Any other id is not found. */
+/** One protocol: editing, archiving and restoring. Any other id is not found. */
 export default async function AdminProtocolPage({ params, searchParams }: Props) {
   await requireAdmin();
-  const { eventId } = await params;
+  const { id } = await params;
   const { error: code, saved: savedParam } = await searchParams;
   // Only a version number is proof of a save.
   const saved = (typeof savedParam === 'string' && parseShownVersion(savedParam)) || null;
   const db = getDb();
   const municipality = await resolveMunicipality(db);
-  const meeting = await getMeeting(db, municipality.id, eventId, new Date());
-  if (!meeting) notFound();
-  const { protocol, cancelled, body, file } = meeting;
+  const protocol = await getProtocol(db, municipality.id, id);
+  if (!protocol) notFound();
+  const { body, file } = protocol;
   const error = errorMessage(code);
 
   return (
@@ -43,9 +42,9 @@ export default async function AdminProtocolPage({ params, searchParams }: Props)
       <div className="grid w-full max-w-tablet min-w-0 gap-5.5 self-center">
         <div className="grid min-w-0 gap-1">
           <h1 className="text-large-title font-bold">{t.oneTitle}</h1>
-          <p className="text-body font-semibold wrap-anywhere">{meeting.title}</p>
+          <p className="text-body font-semibold wrap-anywhere">{protocol.title}</p>
           <p className="text-subhead wrap-anywhere text-label-2">
-            <time dateTime={`${meeting.date}T${meeting.startTime}`}>{day(meeting.date)}</time>
+            <time dateTime={protocol.date}>{day(protocol.date)}</time>
           </p>
         </div>
 
@@ -54,10 +53,10 @@ export default async function AdminProtocolPage({ params, searchParams }: Props)
             <p className="font-semibold">
               {t.notSaved} {error}
             </p>
-            {!cancelled && <p>{t.chooseFileAgain}</p>}
+            <p>{t.chooseFileAgain}</p>
           </div>
         )}
-        {code === 'conflict' && protocol && (
+        {code === 'conflict' && (
           <div className="grid min-w-0 gap-2">
             <p className="text-subhead font-semibold">{t.currently(protocol.visible ? t.visible : t.hidden)}</p>
             {body && (
@@ -70,34 +69,28 @@ export default async function AdminProtocolPage({ params, searchParams }: Props)
             )}
           </div>
         )}
-        {protocol?.archived && (
+        {protocol.archived && (
           <p className="rounded-tile bg-warn-bg px-4 py-3 text-subhead font-semibold text-warn">{t.isArchived}</p>
         )}
 
-        {cancelled ? (
-          <>
-            <p className="rounded-tile bg-bad-bg px-4 py-3 text-subhead font-semibold text-bad">{t.cancelledNote}</p>
-            {saved === null && <RefusedDraft eventId={meeting.eventId} stored={body ?? ''} />}
-          </>
-        ) : (
-          <Card className="p-4">
-            <ProtocolForm
-              key={protocol?.version ?? 'new'}
-              eventId={meeting.eventId}
-              body={body ?? ''}
-              visible={protocol?.visible ?? false}
-              version={protocol?.version ?? null}
-              file={file}
-              refused={code === undefined ? null : code === 'conflict' ? 'conflict' : 'other'}
-              saved={saved}
-            />
-          </Card>
-        )}
+        <Card className="p-4">
+          <ProtocolForm
+            key={protocol.version}
+            protocolId={protocol.id}
+            title={protocol.title}
+            date={protocol.date}
+            body={body ?? ''}
+            visible={protocol.visible}
+            version={protocol.version}
+            file={file}
+            refused={code === undefined ? null : code === 'conflict' ? 'conflict' : 'other'}
+            saved={saved}
+          />
+        </Card>
 
-        {protocol &&
-          (protocol.archived ? (
+        {protocol.archived ? (
             <form action={setProtocolArchivedAction} className="grid">
-              <input type="hidden" name="eventId" value={meeting.eventId} />
+              <input type="hidden" name="id" value={protocol.id} />
               <input type="hidden" name="archived" value="false" />
               <input type="hidden" name="version" value={protocol.version} />
               <Button type="submit" variant="gray">
@@ -110,7 +103,7 @@ export default async function AdminProtocolPage({ params, searchParams }: Props)
                 {t.archiveStep}
               </summary>
               <form action={setProtocolArchivedAction} className="grid gap-3 pt-3">
-                <input type="hidden" name="eventId" value={meeting.eventId} />
+                <input type="hidden" name="id" value={protocol.id} />
                 <input type="hidden" name="archived" value="true" />
                 <input type="hidden" name="version" value={protocol.version} />
                 <p className="text-subhead">{t.archiveWarning}</p>
@@ -119,7 +112,7 @@ export default async function AdminProtocolPage({ params, searchParams }: Props)
                 </Button>
               </form>
             </details>
-          ))}
+          )}
       </div>
     </PageShell>
   );

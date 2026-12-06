@@ -83,6 +83,6 @@ export type EventResult =
 export const LIBRARY_LIMITS = {
   category: 60, title: 120, description: 500, fileName: 200, bytes: 25 * 1024 * 1024,
 } as const;
-export const PROTOCOL_LIMITS = { body: 50000 } as const;
+export const PROTOCOL_LIMITS = { body: 50000, title: 120 } as const;
 /** An uploaded file as a page shows it; `size` is in bytes. */
 export type FileInfo = { id: string; name: string; contentType: string; size: number };

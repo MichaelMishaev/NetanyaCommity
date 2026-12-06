@@ -2,14 +2,14 @@ import { render, screen } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import AdminProtocolsPage from './page';
 
-const { listMeetings } = vi.hoisted(() => ({ listMeetings: vi.fn() }));
+const { listProtocols } = vi.hoisted(() => ({ listProtocols: vi.fn() }));
 
 vi.mock('server-only', () => ({}));
 vi.mock('next/navigation', () => ({ usePathname: () => '/admin/protocols', useRouter: () => ({}) }));
 vi.mock('@/db/client', () => ({ getDb: () => ({}) }));
 vi.mock('@/server/admin/guard', () => ({ requireAdmin: async () => {} }));
 vi.mock('@/server/municipality', () => ({ resolveMunicipality: async () => ({ id: 'city' }) }));
-vi.mock('@/server/admin/protocols/service', () => ({ listMeetings }));
+vi.mock('@/server/admin/protocols/service', () => ({ listProtocols }));
 
 beforeAll(() => {
   vi.stubGlobal('matchMedia', (query: string) => ({
@@ -29,53 +29,43 @@ beforeAll(() => {
   vi.stubGlobal('ResizeObserver', Observer);
 });
 
-describe('the admin protocols list without events', () => {
-  it('says there are none and links to a new event, not to the types', async () => {
-    listMeetings.mockResolvedValue([]);
-    const { container } = render(await AdminProtocolsPage({ searchParams: Promise.resolve({}) }));
-
-    expect(screen.getByText('אין אירועים להצגה.')).toBeTruthy();
-    expect(container.querySelector('a[href="/admin/events/new"]')).not.toBeNull();
-    expect(container.querySelector('a[href="/admin/events/types"]')).toBeNull();
-    expect(document.body.textContent).not.toContain('דורש פרוטוקול');
-  });
-});
-
-const meeting = (eventId: string, title: string, over: Record<string, unknown> = {}) => ({
-  eventId,
+const item = (id: string, title: string, over: Record<string, unknown> = {}) => ({
+  id,
   title,
-  yearLabel: 'תשפ״ז',
   date: '2026-12-04',
-  startTime: '18:00',
-  past: false,
-  cancelled: false,
-  protocol: null,
-  missing: false,
+  visible: false,
+  archived: false,
+  version: 1,
+  hasFile: false,
   ...over,
 });
 
-/** The "new protocol" disclosure, found by its summary. */
-async function renderNewProtocol(meetings: ReturnType<typeof meeting>[]) {
-  listMeetings.mockResolvedValue(meetings);
-  render(await AdminProtocolsPage({ searchParams: Promise.resolve({}) }));
-  const details = screen.getByText('פרוטוקול חדש', { selector: 'summary' }).closest('details');
-  return [...(details?.querySelectorAll('a') ?? [])].map((a) => a.getAttribute('href'));
+async function renderList(list: ReturnType<typeof item>[]) {
+  listProtocols.mockResolvedValue(list);
+  return render(await AdminProtocolsPage({ searchParams: Promise.resolve({}) }));
 }
 
-describe('a new protocol (D-044)', () => {
-  it('offers the events that have no protocol and are not cancelled, then a new event', async () => {
-    const protocol = { id: 'p', visible: false, archived: false, version: 1, hasFile: false };
-    const hrefs = await renderNewProtocol([
-      meeting('free', 'אסיפה'),
-      meeting('written', 'ישיבה', { protocol }),
-      meeting('archived', 'ישיבה ישנה', { protocol: { ...protocol, archived: true } }),
-      meeting('off', 'ישיבה שבוטלה', { cancelled: true }),
-    ]);
-
-    expect(hrefs).toEqual(['/admin/protocols/free', '/admin/events/new']);
+describe('the admin protocols list (D-052)', () => {
+  it('says there are none, and still offers a new protocol', async () => {
+    const { container } = await renderList([]);
+    expect(screen.getByText('אין פרוטוקולים להצגה.')).toBeTruthy();
+    expect(container.querySelector('a[href="/admin/protocols/new"]')).not.toBeNull();
   });
 
-  it('is there without any event, and leads to adding one', async () => {
-    expect(await renderNewProtocol([])).toEqual(['/admin/events/new']);
+  it('lists protocols by their own title and day, not events, each with its state', async () => {
+    const { container } = await renderList([
+      item('p1', 'תקנון חדש', { visible: true, hasFile: true }),
+      item('p2', 'סיכום שנה', { archived: true, visible: true }),
+      item('p3', 'טיוטה'),
+    ]);
+    expect(container.querySelector('a[href="/admin/protocols/p1"]')?.textContent).toBe('תקנון חדש');
+    const text = document.body.textContent ?? '';
+    expect(text).toContain('04.12.2026');
+    expect(text).toContain('גלוי לכולם · עם קובץ');
+    // An archived one is not public, whatever its checkbox says.
+    expect(text).toContain('בארכיון');
+    expect(text).toContain('לא גלוי');
+    for (const gone of ['חסר פרוטוקול', 'טרם נכתב', 'אירוע חדש']) expect(text).not.toContain(gone);
+    expect(container.querySelector('a[href="/admin/events/new"]')).toBeNull();
   });
 });

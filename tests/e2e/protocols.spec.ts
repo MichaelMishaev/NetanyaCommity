@@ -11,8 +11,7 @@ const PASSWORD = 'e2e-synthetic-password-1';
 const UNKNOWN = '30000000-0000-4000-8000-000000000099';
 const ORIGIN = 'http://localhost:3100';
 const LOGIN_URL = /\/admin\/login$/;
-const TITLE = 'מפגש הנהגה לבדיקה';
-const COMING = 'מפגש עתידי לבדיקה';
+const TITLE = 'תקנון לבדיקה';
 const SECRET = 'SECRET-PROTOCOL-TEXT';
 const BODY = `${SECRET} שורה ראשונה\nשורה שנייה לבדיקה`;
 const PDF = { name: 'פרוטוקול לבדיקה.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n% test\n%%EOF\n') };
@@ -43,7 +42,8 @@ const heading = (page: Page) => page.getByRole('heading', { level: 1 });
 const summary = (page: Page, text: string) => page.locator('summary').filter({ hasText: new RegExp(`^\\s*${text}\\s*$`) });
 const row = (scope: Page | Locator, title: string) => scope.getByRole('listitem').filter({ hasText: title });
 const homeLink = (page: Page) => page.locator('main a[href="/protocols"]');
-const text = (page: Page) => field(page, 'תוכן הפרוטוקול');
+const text = (page: Page) => field(page, 'טקסט (לא חובה אם מצורף קובץ)');
+const fileInput = (page: Page) => field(page, 'קובץ מצורף');
 
 function inDays(days: number): string {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
@@ -85,19 +85,16 @@ async function upload(page: Page, target: Locator): Promise<void> {
   await Promise.all([page.waitForEvent('load'), target.click()]);
 }
 
-/** One past event and one coming: any event may have a protocol. */
-async function seedMeetings(page: Page): Promise<void> {
-  for (const [title, date] of [
-    [TITLE, inDays(-10)],
-    [COMING, inDays(10)],
-  ] as const) {
-    await page.goto('/admin/events/new');
-    await field(page, 'כותרת').fill(title);
-    await field(page, 'מועד').fill(`${date}T18:00`);
-    await field(page, 'מקום').fill('אולם לבדיקה');
-    await button(page, 'שמירה').click();
-    await expect(page).toHaveURL(/\/admin\/events([?#].*)?$/);
-  }
+/** Adds a protocol (D-052): a title and a day, then the text; no event is needed. */
+async function addProtocol(page: Page, values: { body?: string; file?: typeof PDF; visible?: boolean } = {}): Promise<void> {
+  await page.goto('/admin/protocols/new');
+  await field(page, 'מה זה? (כותרת קצרה)').fill(TITLE);
+  await field(page, 'תאריך').fill(inDays(-10));
+  await text(page).fill(values.body ?? 'תוכן לבדיקה');
+  if (values.file) await fileInput(page).setInputFiles(values.file);
+  if (values.visible) await show(page).check();
+  await upload(page, button(page, 'שמירה'));
+  await expect(page).toHaveURL(/\/admin\/protocols\/[0-9a-f-]{36}\?saved=1$/);
 }
 
 async function openProtocol(page: Page, title = TITLE): Promise<void> {
@@ -119,8 +116,8 @@ async function expectHidden(page: Page, id: string, fileId: string | null): Prom
 
   await page.goto('/');
   await expect(homeLink(page)).toHaveCount(0);
-  await page.goto('/events');
-  await expect(row(page, TITLE)).toHaveCount(1);
+  await page.goto('/protocols');
+  await expect(page.locator('main')).not.toContainText(TITLE);
 
   const paths = ['/', '/protocols', '/events', `/protocols/${id}`];
   for (const path of paths) {
@@ -131,8 +128,6 @@ async function expectHidden(page: Page, id: string, fileId: string | null): Prom
       if (fileId) expect(body, path).not.toContain(fileId);
     }
   }
-  await page.goto('/events');
-  await expect(page.locator('main')).not.toContainText('פרוטוקול');
 }
 
 test.describe('protocols without a session', () => {
@@ -157,32 +152,26 @@ test.describe('the signed-in admin keeps the protocols', () => {
 
   test('is hidden by default, then published, archived, restored and hidden again', async ({ page, browser }) => {
     await signIn(page);
-    await seedMeetings(page);
 
     await page.goto('/admin');
     await page.locator('main').getByRole('link', { name: 'פרוטוקולים', exact: true }).click();
     await expect(heading(page)).toHaveText('פרוטוקולים');
-    await expect(row(page, TITLE)).toContainText('חסר פרוטוקול');
-    await expect(row(page, COMING)).not.toContainText('חסר פרוטוקול');
+    await expect(page.locator('main')).toContainText('אין פרוטוקולים להצגה.');
+    // The list is of protocols, not of events (D-052): no event title and no "missing" mark.
+    await expect(page.locator('main')).not.toContainText('חסר פרוטוקול');
     await expectNoHorizontalOverflow(page);
 
-    // The event's own admin page says the same and leads to the protocol.
-    await page.goto('/admin/events');
-    await link(page, TITLE).click();
-    const section = page.getByRole('region', { name: 'פרוטוקול', exact: true });
-    await expect(section).toContainText('חסר פרוטוקול');
-    await expectNoHorizontalOverflow(page);
-    await section.getByRole('link', { name: 'העלאת פרוטוקול', exact: true }).click();
-    await expect(page).toHaveURL(/\/admin\/protocols\/[0-9a-f-]{36}/);
-
-    await openProtocol(page);
+    await link(page, 'פרוטוקול חדש').click();
+    await expect(page).toHaveURL(/\/admin\/protocols\/new$/);
     await expect(show(page)).not.toBeChecked();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     expect((await button(page, 'שמירה').boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
     await expectNoHorizontalOverflow(page);
+    // Title and day are required: nothing is saved without them.
     await text(page).fill(BODY);
-    await field(page, 'קובץ מצורף (לא חובה)').setInputFiles(PDF);
     await upload(page, button(page, 'שמירה'));
+    expect(await withDb((db) => db.select().from(protocol))).toHaveLength(0);
+    await addProtocol(page, { body: BODY, file: PDF });
 
     const created = await stored();
     expect(created).toMatchObject({ visible: false, version: 1 });
@@ -191,7 +180,7 @@ test.describe('the signed-in admin keeps the protocols', () => {
 
     await page.goto('/admin/protocols');
     await expect(row(page, TITLE)).toContainText('לא גלוי');
-    await expect(row(page, TITLE)).not.toContainText('חסר פרוטוקול');
+    await expect(row(page, TITLE)).toContainText('עם קובץ');
     // The admin may download a hidden protocol's file.
     expect(await page.evaluate(async (path) => (await fetch(path)).status, `/files/${fileId}`)).toBe(200);
 
@@ -253,10 +242,7 @@ test.describe('the signed-in admin keeps the protocols', () => {
 
   test('a form opened before another change does not overwrite it', async ({ page, context }) => {
     await signIn(page);
-    await seedMeetings(page);
-    await openProtocol(page);
-    await text(page).fill('גרסה ראשונה לבדיקה');
-    await upload(page, button(page, 'שמירה'));
+    await addProtocol(page, { body: 'גרסה ראשונה לבדיקה' });
 
     await openProtocol(page);
     const second = await context.newPage();
@@ -272,15 +258,17 @@ test.describe('the signed-in admin keeps the protocols', () => {
 
   test('the upload refuses a missing session, a foreign origin and a disguised file', async ({ page, context, request }) => {
     await signIn(page);
-    await seedMeetings(page);
-    await openProtocol(page);
-
+    await page.goto('/admin/protocols/new');
+    await field(page, 'מה זה? (כותרת קצרה)').fill(TITLE);
+    await field(page, 'תאריך').fill(inDays(-10));
     await text(page).fill(BODY);
-    await field(page, 'קובץ מצורף (לא חובה)').setInputFiles({ ...PDF, buffer: Buffer.from('<html>not a pdf</html>') });
+    await fileInput(page).setInputFiles({ ...PDF, buffer: Buffer.from('<html>not a pdf</html>') });
     await upload(page, button(page, 'שמירה'));
     expect(await withDb((db) => db.select().from(protocol))).toHaveLength(0);
 
-    await openProtocol(page);
+    await page.goto('/admin/protocols/new');
+    await field(page, 'מה זה? (כותרת קצרה)').fill(TITLE);
+    await field(page, 'תאריך').fill(inDays(-10));
     await text(page).fill(BODY);
     const form = page.locator('form').filter({ has: page.locator('input[type="file"]') });
     const action = await form.evaluate((element) => (element as HTMLFormElement).action);
@@ -320,11 +308,7 @@ test.describe('the signed-in admin keeps the protocols', () => {
     const page = await context.newPage();
     try {
       await signIn(page);
-      await seedMeetings(page);
-      await openProtocol(page);
-      await text(page).fill(BODY);
-      await show(page).check();
-      await upload(page, button(page, 'שמירה'));
+      await addProtocol(page, { body: BODY, visible: true });
       const { id } = await stored();
       await page.goto('/protocols');
       await page.locator(`main a[href="/protocols/${id}"]`).first().click();

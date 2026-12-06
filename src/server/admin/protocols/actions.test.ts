@@ -61,7 +61,7 @@ const ID = '40000000-0000-4000-8000-000000000095';
 function form(): FormData {
   const data = new FormData();
   const fields = {
-    eventId: ID,
+    id: ID,
     protocolId: ID,
     body: 'תוכן לבדיקה',
     visible: 'true',

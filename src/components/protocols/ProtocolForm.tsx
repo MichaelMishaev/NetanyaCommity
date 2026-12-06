@@ -2,16 +2,21 @@
 
 import { useEffect, useRef, type SyntheticEvent } from 'react';
 import { TextAreaField } from '@/components/admin/TextAreaField';
+import { TextField } from '@/components/admin/TextField';
 import { Button } from '@/components/common/Button';
 import { protocols } from '@/locales/he/protocols';
-import type { FileInfo } from '@/server/contracts';
+import { PROTOCOL_LIMITS, type FileInfo } from '@/server/contracts';
 import { comparable, readDraft, removeDraft, writeDraft } from './draft';
 import { fileSize } from './format';
 
 const t = protocols.admin;
 
 type ProtocolFormProps = {
-  eventId: string;
+  /** Null for a new protocol. */
+  protocolId: string | null;
+  title: string;
+  /** `YYYY-MM-DD`; empty for a new protocol. */
+  date: string;
   body: string;
   visible: boolean;
   /** Null for a new protocol. */
@@ -24,23 +29,30 @@ type ProtocolFormProps = {
 };
 
 /**
- * Writes or edits a meeting's protocol: a plain multipart post to the upload route, so it works without
+ * Writes or edits a protocol: a plain multipart post to the upload route, so it works without
  * JavaScript. With it, what was sent is kept: put back after a refusal (after a conflict only the text, never the
  * visibility), forgotten on proof of a successful save, and otherwise offered, never applied by itself.
  * The caller keys it by the stored version, so it never shows an older one's values.
  */
-export function ProtocolForm({ eventId, body, visible, version, file, refused, saved }: ProtocolFormProps) {
+export function ProtocolForm({ protocolId, title, date, body, visible, version, file, refused, saved }: ProtocolFormProps) {
+  const draftKey = protocolId ?? 'new';
   const form = useRef<HTMLFormElement>(null);
   const restored = useRef<HTMLParagraphElement>(null);
   const offer = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const draft = readDraft(eventId);
+    // A protocol just created lands here from the form of a new one: that draft is spent.
+    if (saved !== null) removeDraft('new');
+    const draft = readDraft(draftKey);
     if (offer.current) offer.current.hidden = true;
     if (!draft || !form.current) return;
     if (refused) {
       const area = form.current.querySelector('textarea');
       if (area) area.value = draft.body;
+      for (const [name, value] of [['title', draft.title], ['date', draft.date]] as const) {
+        const input = form.current.querySelector<HTMLInputElement>(`input[name="${name}"]`);
+        if (input && value !== '') input.value = value;
+      }
       if (refused === 'other') {
         const choice = form.current.querySelector<HTMLInputElement>('input[name="visible"]');
         if (choice) choice.checked = draft.visible === 'true';
@@ -51,16 +63,20 @@ export function ProtocolForm({ eventId, body, visible, version, file, refused, s
     const differs = comparable(draft.body) !== comparable(body);
     // A `saved` no newer than what was sent from, with another text, is an old address: no proof of anything.
     if (saved !== null && (saved > draft.version || !differs)) {
-      removeDraft(eventId);
+      removeDraft(draftKey);
       return;
     }
     if (offer.current) offer.current.hidden = !differs || comparable(draft.body) === '';
-  }, [eventId, body, refused, saved]);
+  }, [draftKey, body, refused, saved]);
 
   function keep(event: SyntheticEvent<HTMLFormElement>) {
     const data = new FormData(event.currentTarget);
     const text = data.get('body');
-    writeDraft(eventId, {
+    const titleValue = data.get('title');
+    const dateValue = data.get('date');
+    writeDraft(draftKey, {
+      title: typeof titleValue === 'string' ? titleValue : '',
+      date: typeof dateValue === 'string' ? dateValue : '',
       body: typeof text === 'string' ? text : '',
       visible: data.get('visible') === 'true' ? 'true' : 'false',
       version: version ?? 0,
@@ -69,7 +85,7 @@ export function ProtocolForm({ eventId, body, visible, version, file, refused, s
 
   /** Puts the offered text, and nothing else, back in the form. */
   function takeOffer() {
-    const draft = readDraft(eventId);
+    const draft = readDraft(draftKey);
     const area = form.current?.querySelector('textarea');
     if (draft && area) {
       area.value = draft.body;
@@ -87,7 +103,7 @@ export function ProtocolForm({ eventId, body, visible, version, file, refused, s
       onSubmit={keep}
       className="grid min-w-0 gap-4"
     >
-      <input type="hidden" name="eventId" value={eventId} />
+      <input type="hidden" name="id" value={protocolId ?? ''} />
       <input type="hidden" name="version" value={version ?? ''} />
       <p ref={restored} hidden role="status" className="rounded-tile bg-info-bg px-3.5 py-2.5 text-subhead text-info">
         {refused === 'other' ? t.restored : t.restoredText}
@@ -98,6 +114,8 @@ export function ProtocolForm({ eventId, body, visible, version, file, refused, s
           {t.offerRestore}
         </Button>
       </div>
+      <TextField label={t.titleField} name="title" defaultValue={title} maxLength={PROTOCOL_LIMITS.title} required />
+      <TextField label={t.dateField} name="date" type="date" defaultValue={date} required />
       <TextAreaField label={t.body} name="body" rows={14} defaultValue={body} />
       <div className="grid min-w-0 gap-1.5">
         <label htmlFor="field-file" className="text-subhead font-semibold">

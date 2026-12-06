@@ -1,19 +1,18 @@
 import { and, desc, eq } from 'drizzle-orm';
 import type { Db } from '@/db/client';
-import { event, protocol, storedFile } from '@/db/schema';
-import { israelParts } from '@/lib/israel-time';
+import { protocol, storedFile } from '@/db/schema';
 import type { FileInfo } from './contracts';
 
 /**
- * Public reads of meeting protocols, scoped to the municipality, of every academic year. Only visible, active
+ * Public reads of protocols, scoped to the municipality, of every academic year. Only visible, active
  * protocols are ever read: a hidden or archived one cannot be told apart from one that does not exist.
  */
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** `id` is the protocol's; `title` is the meeting's; `date` is `YYYY-MM-DD` in Israel. */
+/** `id` is the protocol's; `date` is the day it is of, `YYYY-MM-DD`. */
 export type PublicProtocolItem = {
-  id: string; eventId: string; title: string; date: string; hasFile: boolean;
+  id: string; title: string; date: string; hasFile: boolean;
 };
 export type PublicProtocol = PublicProtocolItem & { body: string | null; file: FileInfo | null };
 
@@ -21,13 +20,11 @@ function readPublished(db: Db, municipalityId: string, protocolId?: string) {
   return db
     .select({
       id: protocol.id,
-      eventId: protocol.eventId,
-      title: event.title,
-      startsAt: event.startsAt,
+      title: protocol.title,
+      date: protocol.heldOn,
       fileId: protocol.fileId,
     })
     .from(protocol)
-    .innerJoin(event, eq(event.id, protocol.eventId))
     .where(
       and(
         eq(protocol.municipalityId, municipalityId),
@@ -36,14 +33,14 @@ function readPublished(db: Db, municipalityId: string, protocolId?: string) {
         protocolId === undefined ? undefined : eq(protocol.id, protocolId),
       ),
     )
-    .orderBy(desc(event.startsAt), desc(protocol.id));
+    .orderBy(desc(protocol.heldOn), desc(protocol.createdAt), desc(protocol.id));
 }
 
-function item({ startsAt, fileId, ...row }: Awaited<ReturnType<typeof readPublished>>[number]): PublicProtocolItem {
-  return { ...row, date: israelParts(startsAt).date, hasFile: fileId !== null };
+function item({ fileId, ...row }: Awaited<ReturnType<typeof readPublished>>[number]): PublicProtocolItem {
+  return { ...row, hasFile: fileId !== null };
 }
 
-/** Newest meeting first. */
+/** Newest day first. */
 export async function listPublicProtocols(db: Db, municipalityId: string): Promise<PublicProtocolItem[]> {
   return (await readPublished(db, municipalityId)).map(item);
 }

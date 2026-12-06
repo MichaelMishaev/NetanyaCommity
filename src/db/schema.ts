@@ -459,7 +459,10 @@ export const libraryVersion = pgTable(
   ],
 );
 
-/** The protocol of one meeting: text, a file, or both. */
+/**
+ * A protocol (D-052): a short title saying what it is, the day it is of, and text, a file, or both. It stands on its
+ * own; `eventId` belongs to the time when each belonged to an event (D-039), is empty on new ones and stays.
+ */
 export const protocol = pgTable(
   'protocol',
   {
@@ -467,7 +470,10 @@ export const protocol = pgTable(
     municipalityId: uuid('municipality_id')
       .notNull()
       .references(() => municipality.id),
-    eventId: uuid('event_id').notNull(),
+    eventId: uuid('event_id'),
+    title: text('title').notNull(),
+    /** The day the protocol is of: `YYYY-MM-DD`, as the admin typed it. */
+    heldOn: date('held_on', { mode: 'string' }).notNull(),
     body: text('body'),
     fileId: uuid('file_id'),
     visible: boolean('visible').notNull().default(false),
@@ -490,6 +496,7 @@ export const protocol = pgTable(
       foreignColumns: [storedFile.id, storedFile.municipalityId],
     }),
     check('protocol_status', sql`${t.status} IN ('active', 'archived')`),
+    check('protocol_title_length', sql`char_length(${t.title}) BETWEEN 1 AND ${literal(PROTOCOL_LIMITS.title)}`),
     check('protocol_body_length', sql`char_length(${t.body}) <= ${literal(PROTOCOL_LIMITS.body)}`),
     check('protocol_content', sql`${t.body} IS NOT NULL OR ${t.fileId} IS NOT NULL`),
     index('protocol_municipality_id_idx').on(t.municipalityId),
@@ -507,6 +514,8 @@ export const protocolRevision = pgTable(
       .notNull()
       .references(() => protocol.id),
     revision: integer('revision').notNull(),
+    title: text('title').notNull(),
+    heldOn: date('held_on', { mode: 'string' }).notNull(),
     body: text('body'),
     fileId: uuid('file_id').references(() => storedFile.id),
     visible: boolean('visible').notNull(),
