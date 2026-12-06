@@ -237,7 +237,8 @@ test.describe('the signed-in admin keeps the events', () => {
     await page.goto('/events');
     await expect(row(page, OTHER)).toContainText('בוטל');
     await page.goto('/');
-    await expect(row(page.locator('#events'), OTHER)).toContainText('בוטל');
+    // The home leaves cancelled events out; the full list keeps them.
+    await expect(page.locator('#events')).not.toContainText(OTHER);
 
     await openEvent(page, OTHER);
     await expect(summary(page, 'ביטול האירוע')).toHaveCount(0);
@@ -345,9 +346,7 @@ test.describe('the signed-in admin keeps the events', () => {
 
       await openEvent(page, TITLE);
       await cancelOpenEvent(page);
-      await page.goto('/');
-      await expect(row(page.locator('#events'), TITLE)).toContainText('בוטל');
-      await page.locator('#events').getByRole('link', { name: 'לכל האירועים' }).click();
+      await page.goto('/events');
       await expect(row(page, TITLE)).toContainText('בוטל');
     } finally {
       await context.close();

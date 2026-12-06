@@ -43,6 +43,16 @@ describe('EventsView', () => {
     expect(container.innerHTML).toBe('');
   });
 
+  it('renders nothing when every event is cancelled or already past', () => {
+    const list = [make('ישן', '2026-11-17', { past: true }), make('בוטל', '2026-12-10', { status: 'cancelled' })];
+    expect(render(<EventsView events={list} today={TODAY} />).container.innerHTML).toBe('');
+  });
+
+  it('keeps an event of today', () => {
+    const element = section([make('כנס היום', TODAY)]);
+    expect(element.textContent).toContain('כנס היום');
+  });
+
   it('is the #events section, with one link to all the events', () => {
     const element = section();
     expect(element.id).toBe('events');
@@ -62,14 +72,15 @@ describe('EventsView', () => {
     const element = section();
     expect(button(element, '4 בדצמבר, אין אירועים').getAttribute('aria-current')).toBe('date');
     expect(button(element, '7 בדצמבר, אירוע אחד')).toBeTruthy();
-    expect(button(element, '15 בדצמבר, 2 אירועים')).toBeTruthy();
-  });
+      });
 
-  it('shows the events of the day pressed, cancelled and changed ones marked', () => {
+  it('shows the events of the day pressed, changed ones marked and cancelled ones left out', () => {
     const element = section();
+    expect(button(element, '15 בדצמבר, אירוע אחד')).toBeTruthy();
     fireEvent.click(button(element, /^15 בדצמבר/));
-    expect(shown(element)).toEqual(['בוקר כפול', 'ערב כפול']);
-    for (const text of ['בוטל', 'עודכן']) expect(element.textContent).toContain(text);
+    expect(shown(element)).toEqual(['ערב כפול']);
+    expect(element.textContent).toContain('עודכן');
+    expect(element.textContent).not.toContain('בוטל');
     fireEvent.click(button(element, /^8 בדצמבר/));
     expect(shown(element)).toEqual([]);
     expect(element.textContent).toContain('אין אירועים ביום הזה.');
