@@ -19,6 +19,10 @@ export const events = {
   /** Read before the values that only an icon labels on screen. */
   timeLabel: 'שעה: ',
   placeLabel: 'מקום: ',
+  /** The share control on an event: its name, and what it says after copying. */
+  share: 'שיתוף האירוע',
+  shareCopied: 'הקישור לאירוע הועתק',
+  shareFailed: 'לא הצלחנו להעתיק את הקישור',
   cancelled: 'בוטל',
   changed: 'עודכן',
   /** The back button's name, by destination. */

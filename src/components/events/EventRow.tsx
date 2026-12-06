@@ -4,7 +4,9 @@ import { cn } from '@/lib/utils';
 import { events as t } from '@/locales/he/events';
 import type { PublicEvent } from '@/server/contracts';
 import styles from './events.module.css';
+import { EventShare } from './EventShare';
 import { dayParts } from './format';
+import { eventAnchor } from './share-url';
 
 /** A state in words with its icon, so colour is never the only sign. */
 function Pill({ icon, tone, children }: { icon: IconName; tone: string; children: string }) {
@@ -53,7 +55,12 @@ export function EventRow({ event, next = false, withDescription = false, still =
 
   return (
     <li
+      id={eventAnchor(event.id)}
+      // A shared link lands here: focusable so that it can take focus, and scrolled clear of the top bar.
+      tabIndex={-1}
+      data-event-row=""
       className={cn(
+        'scroll-mt-24 outline-none target:bg-sun-soft focus-visible:bg-sun-soft',
         'relative flex items-start gap-3 px-4 py-3.5',
         // The hairline starts past the date tile.
         'not-first:before:absolute not-first:before:start-20 not-first:before:end-0 not-first:before:top-0 not-first:before:h-[0.5px] not-first:before:bg-separator',
@@ -116,6 +123,7 @@ export function EventRow({ event, next = false, withDescription = false, still =
           </p>
         )}
       </div>
+      <EventShare eventId={event.id} title={event.title} />
     </li>
   );
 }
