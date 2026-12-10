@@ -1,5 +1,5 @@
 import { Avatar } from '@/components/common/Avatar';
-import { buttonVariants } from '@/components/common/Button';
+import { buttonVariants, LinkButton } from '@/components/common/Button';
 import { Icon } from '@/components/common/Icon';
 import { ListRow } from '@/components/common/ListRow';
 import { telHref, whatsappHref } from '@/lib/phone';
@@ -89,6 +89,14 @@ export function VendorRow({ vendor, types, typesLead, hue = 0 }: VendorRowProps)
               )}
             </div>
           )}
+          <LinkButton
+            href={`/suppliers/${vendor.id}/edit`}
+            aria-label={t.browse.editVendor(vendor.name)}
+            variant="plain"
+            className="min-w-11 justify-self-start"
+          >
+            {t.detail.edit}
+          </LinkButton>
         </>
       }
     />

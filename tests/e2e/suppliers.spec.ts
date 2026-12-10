@@ -78,7 +78,7 @@ test.describe('vendors: long names and missing values (Review Focus 5)', () => {
 
   test('the detail and edit pages of the long-named vendor do not scroll sideways', async ({ page }) => {
     await page.goto('/suppliers/types/other');
-    await page.getByRole('link', { name: LONG_VENDOR_NAME }).click();
+    await page.getByRole('link', { name: LONG_VENDOR_NAME, exact: true }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText(LONG_VENDOR_NAME);
     await expect(page.locator('#history')).toHaveCount(0);
     await expectNoHorizontalOverflow(page);
@@ -173,6 +173,25 @@ test.describe('vendors: a way back at the top of the sub-pages (UX-S8)', () => {
 });
 
 test.describe('vendors: edit', () => {
+  test('a signed-out visitor can edit and save directly from the public directory', async ({ page }, testInfo) => {
+    const name = uniqueVendorName(testInfo, 'ספק לעריכה מהרשימה');
+    const address = 'רחוב הבדיקה 7';
+    const id = await createVendor(page, { name });
+
+    await page.goto(`/suppliers?q=${encodeURIComponent(name)}`);
+    const edit = page.getByRole('link', { name: `עריכה של ${name}`, exact: true });
+    await expect(edit).toHaveAttribute('href', `/suppliers/${id}/edit`);
+    await expectNoHorizontalOverflow(page);
+    await edit.click();
+    await expect(page.getByRole('heading', { level: 1, name: 'עריכת ספק' })).toBeVisible();
+    expect((await page.context().cookies()).some((cookie) => cookie.name === 'admin_session')).toBe(false);
+
+    await fillVendorForm(page, { address });
+    await submitEdit(page);
+    await page.waitForURL(/\?saved=1/);
+    await expect(contactDetails(page)).toContainText(address);
+  });
+
   test('editing preserves the private revision and serves current details in public HTML', async ({ page, request }, testInfo) => {
     const name = uniqueVendorName(testInfo, 'ספק עריכה');
     const oldAddress = 'רחוב הישן 1';
@@ -260,7 +279,7 @@ test('the admin can review private history and replace a hidden current revision
   await currentRevisionControls.getByLabel('סיבה לפעולה').fill('תיקון כתובת שהוזנה בטעות');
   await currentRevisionControls.getByRole('button', { name: 'אישור הסתרה', exact: true }).click();
 
-  await expect(page.getByRole('status')).toHaveText('הפעולה נשמרה.');
+  await expect(page.getByRole('status').filter({ hasText: /^הפעולה נשמרה\.$/ })).toBeVisible();
   await expect(history.getByText('גרסה מוסתרת', { exact: true })).toBeVisible();
   await expect(history).toContainText(currentAddress);
   expect((await readRevisions(id)).map(({ revision, address }) => [revision, address])).toEqual([
@@ -314,7 +333,7 @@ test('keyboard archive confirmation persists and takes the vendor off public rou
   await review.press('Enter');
   await reason.fill('הספק הפסיק לתת שירות');
   await confirm.press('Enter');
-  await expect(page.getByRole('status')).toHaveText('הפעולה נשמרה.');
+  await expect(page.getByRole('status').filter({ hasText: /^הפעולה נשמרה\.$/ })).toBeVisible();
   await page.reload();
   await expect(page.locator('main').getByText('בארכיון', { exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'היסטוריית שינויים' })).toContainText(address);
@@ -334,6 +353,7 @@ test('keyboard archive confirmation persists and takes the vendor off public rou
     const duplicate = await visitor.newPage();
     await duplicate.goto('/suppliers/new');
     await fillVendorForm(duplicate, { name });
+    await tickType(duplicate);
     await submitNew(duplicate);
     await expect(duplicate.getByText('ספק בשם הזה כבר קיים', { exact: true })).toBeVisible();
     await expect(duplicate.getByRole('link', { name: 'לספק הקיים', exact: true })).toHaveCount(0);

@@ -34,6 +34,7 @@ export const suppliers = {
     call: (name: string, phone: string) => `התקשרות אל ${name}, ${phone}`,
     whatsapp: 'וואטסאפ',
     whatsappTo: (name: string) => `הודעת וואטסאפ אל ${name}`,
+    editVendor: (name: string) => `עריכה של ${name}`,
   },
   types: {
     legend: 'סוג הספק',
