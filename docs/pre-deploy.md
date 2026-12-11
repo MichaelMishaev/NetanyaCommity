@@ -180,3 +180,25 @@ Railway proxy-header and physical iPhone checks after launch. Both checks remain
 - Live checks: the shelf shows 24 vendors, five types and "עוד 4 סוגים" at 375px, no sideways scroll, no console
   errors; the main pages answer 200; signed-out `/admin` goes to sign-in.
 - Open: a real device; the browser suite (updated for the shelf, not run).
+
+## Release 2026-12-06 — Google Analytics page views
+
+- Railway deployment `88b14cea-2816-4497-8ce9-480ba381f994` succeeded at revision `f28a30a`.
+- Local verification passed: route type generation, TypeScript, lint on changed files, and 16 focused tests.
+  The independent no-loss review passed.
+- Production smoke checks found the expected headings on home, suppliers, add supplier, events, library,
+  protocols, and bylaws. Signed-out `/admin` redirected to `/admin/login`.
+- The Netanya Parents Committee GA4 stream is `G-KRL1PWNK7Z`. Chrome initially recorded two page views
+  for one load. Enhanced Measurement was turned off for the stream. Google Tag Manager container
+  `GTM-M5X69J6K` version 2 disabled automatic history-based page views.
+- After the settings propagated, Chrome recorded one `page_view` for an uncached Library load and one
+  for the client-side click to Suppliers. Realtime Pages reported one view for `/suppliers`.
+  The earlier Realtime totals include duplicate test events from before the correction.
+
+## Release 2026-12-10 — Public vendor editing from the directory (F04)
+
+- Railway deployment `12ae2c46-8824-4a54-a1df-38322a4f3215` succeeded at revision `e620fbf`.
+- Local build, focused lint, TypeScript, 10 component tests and 21 vendor browser tests at 320px passed.
+  A signed-out visitor opened the edit form from the directory and saved a synthetic vendor change.
+- Production served direct edit links for all 24 vendors. A signed-out visitor opened the edit form from a
+  category, and admin moderation redirected to sign-in. The production check was read-only.

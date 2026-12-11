@@ -338,6 +338,30 @@
   }
 }
 
+/* The header controls and floating dock use a directional highlight over the shared glass. */
+@media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .top-veil .glass,
+    .glass.glass-dock {
+      --glass-a: 0.57;
+      background:
+        radial-gradient(ellipse at 24% 0%, rgb(255 255 255 / 0.64), transparent 58%),
+        linear-gradient(180deg, rgb(255 255 255 / 0.3), transparent 40%, rgb(216 231 244 / 0.2)),
+        rgb(250 252 255 / var(--glass-a));
+      box-shadow:
+        inset 0 1px 2px rgb(255 255 255 / 0.98),
+        inset 0 -1px 2px rgb(255 255 255 / 0.68),
+        0 0 0 0.5px rgb(33 67 96 / 0.28),
+        0 6px 18px rgb(23 49 75 / 0.16);
+    }
+
+    .glass.glass-dock .tab-pill {
+      background: linear-gradient(160deg, rgb(213 239 255 / 0.92), rgb(176 215 242 / 0.68));
+      box-shadow: inset 0 1px 2px #fff, inset 0 -1px 1px rgb(41 110 150 / 0.16);
+    }
+  }
+}
+
 /* The fade under the top bar once the large title has scrolled away (`data-scrolled="true"`). */
 @utility top-veil {
   &::before {

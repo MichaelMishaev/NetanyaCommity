@@ -172,18 +172,17 @@ test.describe('information home', () => {
     await expect(page).toHaveURL(/\/bylaws$/);
   });
 
-  test('the tab bar has only בית and ספקים', async ({ page }) => {
+  test('the footer shows the three public destinations', async ({ page }) => {
     const tabs = page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link');
-    await expect(tabs).toHaveText(['בית', 'ספקים']);
+    await expect(tabs).toHaveText(['בית', 'ספקים', 'תקנון']);
     await expect(tabs.first()).toHaveAttribute('aria-current', 'location');
   });
 
-  test('the topic shortcuts are only the live ones, in page order: הנהגה, תקנון and ספקים', async ({ page }) => {
+  test('the header shortcuts jump to leadership and bylaws', async ({ page }) => {
     const shortcuts = page.getByRole('navigation', { name: 'קפיצה לנושא' }).getByRole('link');
-    await expect(shortcuts).toHaveText(['הנהגה', 'תקנון', 'ספקים']);
+    await expect(shortcuts).toHaveText(['הנהגה', 'תקנון']);
     await expect(shortcuts.first()).toHaveAttribute('href', '#leadership');
     await expect(shortcuts.nth(1)).toHaveAttribute('href', '#bylaws');
-    await expect(shortcuts.last()).toHaveAttribute('href', '/suppliers');
   });
 
   test('no link points to "#"', async ({ page }) => {
@@ -192,14 +191,10 @@ test.describe('information home', () => {
     expect(hrefs).not.toContain('#');
   });
 
-  test('every link named "ספקים" leads to /suppliers', async ({ page }) => {
-    const links = page.getByRole('link', { name: 'ספקים', exact: true });
-    // The topic shortcut and the tab bar tab.
-    expect(await links.count()).toBeGreaterThanOrEqual(2);
-    for (const link of await links.all()) {
-      await expect(link).toHaveAttribute('href', '/suppliers');
-    }
-    await page.getByRole('navigation', { name: 'קפיצה לנושא' }).getByRole('link', { name: 'ספקים' }).click();
+  test('the Suppliers footer tab opens the supplier directory', async ({ page }) => {
+    const tab = page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'ספקים', exact: true });
+    await expect(tab).toHaveAttribute('href', '/suppliers');
+    await tab.click();
     await expect(page).toHaveURL(/\/suppliers$/);
     await expect(page.getByRole('heading', { level: 1, name: 'ספקים' })).toBeVisible();
   });

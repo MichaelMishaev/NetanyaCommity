@@ -3,10 +3,10 @@
  * apart from the tokens of design.md; nothing here is used elsewhere.
  */
 .desk {
-  --paper: #f2e8cf;
+  --paper: #f6ecd4;
   --ink: #2a2116;
   --ink-soft: #5b4d35;
-  --red: #8e2417;
+  --red: #832e24;
   --rule: #8a7650;
   --serif: var(--font-retro-serif), 'Times New Roman', serif;
   --type: var(--font-retro-type), 'Courier New', monospace;
@@ -19,13 +19,17 @@
 
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: 12px;
   width: 100%;
   max-width: 720px;
   margin-inline: auto;
-  padding: 6px;
-  border-radius: 14px;
-  background: radial-gradient(ellipse at 50% 0, #6b5539, #3a2d1f 70%);
+  padding: 8px;
+  border: 1px solid #645741;
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(90deg, #ffffff05 0 1px, transparent 1px 4px),
+    linear-gradient(145deg, #62543a, #382b20 72%);
+  box-shadow: 0 12px 28px -18px #382b20d9, inset 0 1px 0 #f6ecd45c;
   color: var(--ink);
   font-family: var(--serif);
   font-size: 1.125rem;
@@ -92,7 +96,7 @@
 }
 
 .cover {
-  /* The stamp lands from 2.2 times its size: the sheet clips it, so it never widens the page on the way. */
+  --paper: #ead8b2;
   text-align: center;
 }
 
@@ -105,11 +109,11 @@
 }
 
 .cover::before {
-  margin-block-end: 24px;
+  margin-block-end: 16px;
 }
 
 .cover::after {
-  margin-block-start: 24px;
+  margin-block-start: 18px;
 }
 
 .over {
@@ -120,31 +124,44 @@
 }
 
 .title {
-  margin-block: 14px;
+  max-inline-size: 20ch;
+  margin: 10px auto 16px;
   font-size: clamp(1.75rem, 8.5vw, 3rem);
   font-weight: 900;
   line-height: 1.15;
   overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 .stamp {
-  display: inline-block;
-  margin-block-start: 8px;
-  padding: 4px 16px;
-  border: 3px double var(--red);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border: 4px double var(--red);
+  border-radius: 3px;
   color: var(--red);
   font-family: var(--type);
+  font-size: 1rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  rotate: -6deg;
+  letter-spacing: 0.08em;
+  rotate: -5deg;
   mix-blend-mode: multiply;
 }
 
-.tocTitle {
+.toc {
+  padding-block: 18px 14px;
+}
+
+.toc::before {
   margin-block-end: 6px;
+}
+
+.tocTitle {
+  margin-block-end: 4px;
   padding-block-end: 8px;
-  border-block-end: 1px solid var(--rule);
-  font-size: 1.375rem;
+  border-block-end: 3px double var(--rule);
+  font-size: 1.5rem;
   font-weight: 700;
   text-align: center;
 }
@@ -155,39 +172,71 @@
 }
 
 .toc li {
-  display: flex;
-  gap: 8px;
   counter-increment: chapter;
 }
 
+.toc li + li {
+  border-block-start: 1px solid #8a76503d;
+}
+
 /* The chapter's number is drawn, not written, so a link's name is the chapter's title alone. */
-.toc li::before {
-  content: counter(chapter);
-  min-width: 1.2em;
-  padding-block: 8px;
+.toc a::before {
+  content: counter(chapter, decimal-leading-zero);
+  content: counter(chapter, decimal-leading-zero) / '';
+  flex: none;
   color: var(--red);
   font-family: var(--type);
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
 .toc a {
   display: flex;
-  flex: 1;
   min-width: 0;
   min-height: 44px;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
-  padding-block: 8px;
+  padding: 7px 3px;
+  line-height: 1.4;
 }
 
-.toc a:hover .tocName {
+.desk .toc a:focus-visible {
+  outline-offset: -2px;
+}
+
+.toc a:active,
+.toc a:focus-visible {
+  background: #832e2410;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toc a:hover {
+    background: #832e2410;
+  }
+}
+
+.toc a:focus-visible .tocName {
   text-decoration: underline;
+}
+
+.tocArrow {
+  flex: none;
+  color: var(--red);
 }
 
 .dots {
   flex: 1;
   min-width: 12px;
   border-block-end: 2px dotted var(--rule);
+}
+
+.page:target {
+  outline: 2px solid var(--red);
+  outline-offset: -2px;
+}
+
+.page:target .chapterHead {
+  border-color: var(--red);
 }
 
 .chapterHead {
@@ -353,37 +402,28 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .cover {
-    animation: feed 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-
   .stamp {
-    animation: thump 0.45s 0.75s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+    animation: thump 280ms 120ms var(--ease-sheet) both;
   }
-}
 
-/* Each chapter's stamp is pressed on as its corner of the sheet scrolls into view. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .filed {
-      animation: thump linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
+  .tocArrow {
+    transition: transform 120ms ease;
   }
-}
 
-@keyframes feed {
-  from {
-    opacity: 0;
-    transform: translateY(-24px);
+  .toc a:active .tocArrow {
+    transform: translateX(-3px);
   }
 }
 
 @keyframes thump {
-  from {
+  0% {
     opacity: 0;
-    scale: 2.2;
+    transform: translateY(-8px) scale(1.18);
+  }
+
+  64% {
+    opacity: 1;
+    transform: scale(0.97);
   }
 }
 
@@ -395,6 +435,10 @@
 
   .sheet {
     box-shadow: none;
+  }
+
+  .stamp {
+    animation: none;
   }
 
   .up a {

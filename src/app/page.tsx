@@ -73,7 +73,7 @@ export default async function HomePage() {
           <ProtocolsCard count={protocols.length} />
           <LibraryCard items={library} />
           <VendorsShelf state={vendors} />
-          <ComingSoon hasSchools={schools.length > 0} hasEvents={events.length > 0} />
+          <ComingSoon hasSchools={schools.length > 0} hasEvents={events.some((event) => event.status !== 'cancelled')} />
         </div>
       </div>
     </PageShell>

@@ -1,5 +1,3 @@
-import Link from 'next/link';
-import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Icon, type IconName } from '@/components/common/Icon';
 import { HUES, type Hue } from '@/components/common/hues';
@@ -9,38 +7,25 @@ const t = home.head;
 
 type Shortcut = { href: string; label: string; icon: IconName; hue: Hue };
 
-// Topic shortcuts in page order, only for topics with data (D-018). Each is in one of the logo's colours
-// (D-022): sky, sun and amber, so neighbours differ; green and lime are kept for small accents (D-023).
+// Shortcuts to sections on the home page, in reading order and in the logo's colours.
 const SHORTCUTS: readonly Shortcut[] = [
   { href: '#leadership', label: t.shortcuts.leadership, icon: 'people', hue: HUES[0] },
   { href: '#bylaws', label: t.shortcuts.bylaws, icon: 'doc', hue: HUES[3] },
-  { href: '/suppliers', label: t.shortcuts.suppliers, icon: 'bag', hue: HUES[4] },
 ];
 
 function ShortcutLink({ shortcut }: { shortcut: Shortcut }) {
-  // Three share a phone's width, so the icon sits above the word; from 768px, and when they stack for
-  // large text, beside it.
   const className = cn(
     'press flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-chip px-2 py-2.5 text-center text-subhead font-semibold shadow-float ring-1 select-none ring-inset narrow:flex-row narrow:justify-start narrow:gap-2.5 narrow:px-3 narrow:text-body md:flex-row md:justify-start md:gap-2.5 md:px-3 md:text-body',
     shortcut.hue.soft,
     shortcut.hue.rim,
   );
-  const content: ReactNode = (
-    <>
+  return (
+    <a href={shortcut.href} className={className}>
       <span className={cn('grid size-9 shrink-0 place-items-center rounded-full bg-card', shortcut.hue.ink)}>
         <Icon name={shortcut.icon} className="size-5" />
       </span>
       {shortcut.label}
-    </>
-  );
-  return shortcut.href.startsWith('#') ? (
-    <a href={shortcut.href} className={className}>
-      {content}
     </a>
-  ) : (
-    <Link href={shortcut.href} className={className}>
-      {content}
-    </Link>
   );
 }
 
@@ -95,7 +80,7 @@ export function PageHead({ municipalityName, yearLabel }: PageHeadProps) {
       </div>
       <nav
         aria-label={t.shortcutsLabel}
-        className="enter relative mt-5 -mb-7 grid grid-cols-3 gap-2 [--enter-i:4] narrow:grid-cols-1 md:max-w-[34rem] md:gap-2.5"
+        className="enter relative mt-5 -mb-7 grid grid-cols-2 gap-2 [--enter-i:4] narrow:grid-cols-1 md:max-w-sm md:gap-2.5"
       >
         {SHORTCUTS.map((shortcut) => (
           <ShortcutLink key={shortcut.href} shortcut={shortcut} />

@@ -43,9 +43,15 @@ describe('EventsView', () => {
     expect(container.innerHTML).toBe('');
   });
 
-  it('renders nothing when every event is cancelled or already past', () => {
-    const list = [make('ישן', '2026-11-17', { past: true }), make('בוטל', '2026-12-10', { status: 'cancelled' })];
+  it('renders nothing when every event is cancelled', () => {
+    const list = [make('בוטל', '2026-12-10', { status: 'cancelled' })];
     expect(render(<EventsView events={list} today={TODAY} />).container.innerHTML).toBe('');
+  });
+
+  it('keeps past events available in the calendar even without upcoming events', () => {
+    const element = section([make('אירוע עבר', '2026-12-01', { past: true })]);
+    fireEvent.click(button(element, '1 בדצמבר, אירוע אחד'));
+    expect(element.textContent).toContain('אירוע עבר');
   });
 
   it('keeps an event of today', () => {

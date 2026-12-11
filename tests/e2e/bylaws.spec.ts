@@ -70,10 +70,10 @@ test.describe('the bylaws page (D-020)', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('הנהגת ההורים');
   });
 
-  test('neither tab is marked as the current page', async ({ page }) => {
+  test('the footer marks the bylaws tab as the current page', async ({ page }) => {
     const tabs = page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link');
-    await expect(tabs).toHaveText(['בית', 'ספקים']);
-    await expect(page.getByRole('navigation', { name: 'ניווט ראשי' }).locator('[aria-current]')).toHaveCount(0);
+    await expect(tabs).toHaveText(['בית', 'ספקים', 'תקנון']);
+    await expect(page.getByRole('navigation', { name: 'ניווט ראשי' }).locator('[aria-current="page"]')).toHaveText('תקנון');
   });
 
   test('the page does not scroll sideways, even where the text holds a long blank line', async ({ page }) => {

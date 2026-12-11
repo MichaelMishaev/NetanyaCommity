@@ -14,7 +14,6 @@ export const home = {
     shortcuts: {
       leadership: 'הנהגה',
       bylaws: 'תקנון',
-      suppliers: 'ספקים',
     },
   },
   leadership: {

@@ -14,11 +14,11 @@ export const common = {
     adminEntry: 'כניסת מנהל',
     adminEntryHint: 'באמצעות סיסמה',
   },
-  // Only the sections with data have a tab (D-018): בתי ספר and אירועים return when theirs do.
   tabs: {
     label: 'ניווט ראשי',
     home: 'בית',
     suppliers: 'ספקים',
+    bylaws: 'תקנון',
   },
   states: {
     retry: 'טעינה מחדש',

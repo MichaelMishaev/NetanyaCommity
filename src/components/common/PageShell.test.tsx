@@ -74,13 +74,13 @@ describe('PageShell', () => {
     expect(container.querySelector('main#main')?.classList).toContain('flex-1');
   });
 
-  it('the tab bar has only בית and ספקים (D-018); on a vendor page ספקים is the current page', () => {
+  it('the footer lists the three destinations and marks the supplier tab on vendor pages', () => {
     const { container } = shell();
     const nav = within(container).getByRole('navigation', { name: 'ניווט ראשי' });
     const tabs = within(nav).getAllByRole('link');
-    expect(tabs.map((tab) => tab.textContent)).toEqual(['בית', 'ספקים']);
-    expect(tabs.map((tab) => tab.getAttribute('href'))).toEqual(['/', '/suppliers']);
-    expect(tabs.map((tab) => tab.getAttribute('aria-current'))).toEqual([null, 'page']);
+    expect(tabs.map((tab) => tab.textContent)).toEqual(['בית', 'ספקים', 'תקנון']);
+    expect(tabs.map((tab) => tab.getAttribute('href'))).toEqual(['/', '/suppliers', '/bylaws']);
+    expect(tabs.map((tab) => tab.getAttribute('aria-current'))).toEqual([null, 'page', null]);
   });
 
   it('on the home, בית is the current location and its tab goes to the top of the page', () => {
@@ -88,7 +88,7 @@ describe('PageShell', () => {
     const { container } = shell();
     const nav = within(container).getByRole('navigation', { name: 'ניווט ראשי' });
     const tabs = within(nav).getAllByRole('link');
-    expect(tabs.map((tab) => tab.getAttribute('href'))).toEqual(['#top', '/suppliers']);
-    expect(tabs.map((tab) => tab.getAttribute('aria-current'))).toEqual(['location', null]);
+    expect(tabs.map((tab) => tab.getAttribute('href'))).toEqual(['#top', '/suppliers', '/bylaws']);
+    expect(tabs.map((tab) => tab.getAttribute('aria-current'))).toEqual(['location', null, null]);
   });
 });

@@ -22,11 +22,11 @@ describe('PageHead', () => {
     expect(line.textContent).toBe('ועד ההורים העירוני');
   });
 
-  it('has shortcuts only to the topics with data, in page order: הנהגה, תקנון and ספקים', () => {
+  it('has shortcuts to leadership and bylaws in page order', () => {
     const { container } = render(<PageHead municipalityName="עיר בדיקה" yearLabel="תשפ״ז" />);
     const nav = within(container).getByRole('navigation', { name: 'קפיצה לנושא' });
     const links = within(nav).getAllByRole('link');
-    expect(links.map((link) => link.textContent)).toEqual(['הנהגה', 'תקנון', 'ספקים']);
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['#leadership', '#bylaws', '/suppliers']);
+    expect(links.map((link) => link.textContent)).toEqual(['הנהגה', 'תקנון']);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['#leadership', '#bylaws']);
   });
 });
