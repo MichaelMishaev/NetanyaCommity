@@ -202,3 +202,14 @@ Railway proxy-header and physical iPhone checks after launch. Both checks remain
   A signed-out visitor opened the edit form from the directory and saved a synthetic vendor change.
 - Production served direct edit links for all 24 vendors. A signed-out visitor opened the edit form from a
   category, and admin moderation redirected to sign-in. The production check was read-only.
+
+## Release 2026-12-11 — Public navigation, homepage calendar, and bylaws (F07–F08)
+
+- Railway deployment `48be3787-37ec-44f9-80fb-dd1893f48932` succeeded at revision `1e8d199`.
+- Focused lint, TypeScript, 21 component tests, eight Chromium tests at 320px, and the staged
+  secret scan passed. The independent reviewer reported no loss.
+- Production read-only mobile checks covered home, suppliers, the supplier add form, events,
+  library, protocols, bylaws, and the signed-out admin redirect. The three footer tabs,
+  homepage shortcuts, bylaws chapter navigation, and original PDF link were verified.
+- The homepage calendar was absent on the live site during verification. Its past-event
+  behavior was verified with synthetic records in the isolated browser suite.
