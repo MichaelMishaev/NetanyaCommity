@@ -238,3 +238,15 @@ Railway proxy-header and physical iPhone checks after launch. Both checks remain
 - Production smoke checks passed. Chromium with the installed-app indicator simulated verified
   the WhatsApp destination and copied the unfiltered directory URL to the clipboard. A signed-out
   session opened the full directory from that URL. Home sharing sent the home URL.
+
+## Release 2026-12-14 — School batch management, bylaws, and supplier layouts
+
+- Railway deployment `a0e6a0b2-1128-4544-abda-bff901ddfad9` succeeded at revision `6b9b7f9`.
+- Focused lint, TypeScript, the secret scan, and the independent release review passed. The local
+  Chromium release run passed 82 tests. After fixing the school batch queries, 700 targeted service
+  tests and all 18 school browser tests passed. Two independently authored regressions verified that
+  a 20-row batch uses no more database statements than a one-row batch.
+- Read-only production browser checks passed for home, suppliers, add supplier, events, library,
+  protocols, and bylaws. The nine supplier tiles fit at 375px. The bylaws cover linked to the PDF,
+  all eight chapters appeared in the contents, and all three textures loaded. Signed-out access to
+  the school representatives page redirected to admin sign-in.
