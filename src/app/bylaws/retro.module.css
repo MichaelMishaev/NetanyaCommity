@@ -1,12 +1,11 @@
-/*
- * The bylaws as an old typed document (D-029, D-030). This page keeps its own colours and type on purpose,
- * apart from the tokens of design.md; nothing here is used elsewhere.
- */
+/* Archive folder and paper stock, local to the public bylaws reader. */
 .desk {
   --paper: #f6ecd4;
+  --folder: #c89954 url('/bylaws/manila.webp') repeat;
+  --paper-grain: url('/bylaws/paper.webp');
   --ink: #2a2116;
   --ink-soft: #5b4d35;
-  --red: #832e24;
+  --red: #80291f;
   --rule: #8a7650;
   --serif: var(--font-retro-serif), 'Times New Roman', serif;
   --type: var(--font-retro-type), 'Courier New', monospace;
@@ -15,21 +14,21 @@
   --gutter: 40px;
   --margin-line: 31px;
 
-  counter-reset: sheet;
+  counter-reset: sheet 2;
 
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: 16px;
   width: 100%;
   max-width: 720px;
-  margin-inline: auto;
-  padding: 8px;
-  border: 1px solid #645741;
-  border-radius: 10px;
-  background:
-    repeating-linear-gradient(90deg, #ffffff05 0 1px, transparent 1px 4px),
-    linear-gradient(145deg, #62543a, #382b20 72%);
-  box-shadow: 0 12px 28px -18px #382b20d9, inset 0 1px 0 #f6ecd45c;
+  margin: 30px auto 0;
+  padding: 19px 9px 12px;
+  border: 1px solid #b3854b;
+  border-radius: 14px 6px 14px 14px;
+  background: var(--folder);
+  box-shadow: 0 0 0 8px #262321, 0 12px 22px #20130b40, inset 0 0 16px #64452345;
+  border-inline-start-color: #daba87;
   color: var(--ink);
   font-family: var(--serif);
   font-size: 1.125rem;
@@ -37,47 +36,62 @@
   overflow-wrap: anywhere;
 }
 
-/*
- * One sheet of the file. From the top layer down: the punched holes (the desk shows through them), a fold
- * crease now and then, the paper's grain, the paper. The holes are on the right, the binding edge of a Hebrew
- * file; the page is Hebrew only, so the side is written as it is.
- */
+/* The folder's exposed tab, biased to the binding edge of the RTL document. */
+.desk::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -25px;
+  inset-inline-start: 6px;
+  width: min(45%, 220px);
+  height: 29px;
+  border: 1px solid #daba87;
+  border-block-end: 0;
+  border-radius: 13px 13px 0 0;
+  background: var(--folder);
+  clip-path: polygon(5% 0, 94% 0, 100% 100%, 0 100%);
+}
+
+/* Extend the charcoal desk behind the exposed tab. */
+.desk::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -33px -8px -8px;
+  border-radius: 12px;
+  background: #262321 url('/bylaws/desk.webp');
+}
+
 .sheet {
   position: relative;
   min-width: 0;
-  padding: 28px 12px;
-  padding-inline-start: var(--gutter);
-  border-radius: 2px;
-  overflow: clip;
-  counter-increment: sheet;
-  background-color: var(--paper);
-  background-image:
-    radial-gradient(circle, #2e2418 0 6.5px, #5b4d3566 7px 8px, #0000 8.5px),
-    repeating-linear-gradient(#0000 0 598px, #fff8e070 598px 599px, #7a5f3038 599px 601px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-position:
-    right var(--hole-x) top 48px,
-    0 0,
-    0 0;
-  background-size:
-    18px 320px,
-    auto,
-    auto;
-  background-repeat: repeat-y, repeat, repeat;
-  box-shadow:
-    0 1px 0 #d8caa6,
-    0 14px 30px -12px #000a,
-    inset 0 0 70px #9a7b3a59,
-    inset 0 0 12px #7a5a2040;
+  padding: 20px 13px;
+  border: 1px solid #fff3d5;
+  border-radius: 5px;
+  background: var(--paper) var(--paper-grain);
+  box-shadow: 0 1px 1px #583d23a0, 0 4px 10px #60452435, inset 0 0 20px #7c4f251d;
 }
 
-/* The page number, typed at the top the way a typist numbered the sheets. Drawn, so it is not read out. */
-.toc::before,
+.cover,
+.page {
+  box-shadow:
+    0 1px 1px #583d2390,
+    3px -4px 0 -1px #f1dab4,
+    -2px -8px 0 -2px #e4c999,
+    0 5px 12px #60452435,
+    inset 0 0 20px #7c4f251d;
+}
+
+.page {
+  overflow: clip;
+  counter-increment: sheet;
+  padding-inline-start: var(--gutter);
+}
+
 .page::before {
   content: '- ' counter(sheet) ' -';
   content: '- ' counter(sheet) ' -' / '';
   display: block;
-  margin-block-end: 16px;
+  margin-block-end: 12px;
   color: var(--ink-soft);
   font-family: var(--type);
   font-size: 0.875rem;
@@ -96,65 +110,49 @@
 }
 
 .cover {
-  --paper: #ead8b2;
-  text-align: center;
-}
-
-.cover::before,
-.cover::after {
-  content: '';
-  display: block;
-  height: 7px;
-  border-block: 3px double var(--rule);
+  text-align: start;
 }
 
 .cover::before {
-  margin-block-end: 16px;
-}
-
-.cover::after {
-  margin-block-start: 18px;
+  content: '';
+  display: block;
+  margin-block-end: 12px;
+  border-block-start: 3px double var(--rule);
 }
 
 .over {
-  font-family: var(--type);
-  font-size: 0.875rem;
-  letter-spacing: 0.08em;
   color: var(--ink-soft);
+  font-family: var(--type);
+  font-size: 0.75rem;
+  line-height: 1.4;
 }
 
 .title {
-  max-inline-size: 20ch;
-  margin: 10px auto 16px;
-  font-size: clamp(1.75rem, 8.5vw, 3rem);
+  max-inline-size: 24ch;
+  margin-block: 9px 11px;
+  font-size: clamp(1.75rem, 8.4vw, 3.4rem);
   font-weight: 900;
-  line-height: 1.15;
-  overflow-wrap: break-word;
+  line-height: 1.06;
   text-wrap: balance;
 }
 
 .stamp {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 12px;
+  display: table;
+  margin-inline-start: auto;
+  padding: 2px 8px;
   border: 4px double var(--red);
   border-radius: 3px;
   color: var(--red);
   font-family: var(--type);
   font-size: 1rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   rotate: -5deg;
   mix-blend-mode: multiply;
 }
 
 .toc {
   padding-block: 18px 14px;
-}
-
-.toc::before {
-  margin-block-end: 6px;
 }
 
 .tocTitle {
@@ -224,10 +222,8 @@
   color: var(--red);
 }
 
-.dots {
+.tocName {
   flex: 1;
-  min-width: 12px;
-  border-block-end: 2px dotted var(--rule);
 }
 
 .page:target {
@@ -367,18 +363,34 @@
 }
 
 .source {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 14px;
+  padding-block-start: 12px;
+  border-block-start: 3px double var(--rule);
   color: var(--ink-soft);
-  font-size: 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
   text-align: center;
 }
 
-.source div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 12px;
-  margin-block-start: 8px;
+.source .pdfLink {
+  width: min(100%, 21rem);
+  min-height: 46px;
+  margin-inline: auto;
+  padding-inline: 12px;
+  border: 1px solid #662116;
+  border-radius: 5px;
+  background: var(--red);
+  color: #fff5de;
   font-family: var(--serif);
+  font-size: 1.125rem;
+  font-weight: 700;
+  box-shadow: 0 2px 3px #4222114d, inset 0 1px 0 #ffecc14d;
+}
+
+.source .pdfLink:hover {
+  background: #662116;
 }
 
 .desk a:focus-visible {
@@ -396,49 +408,121 @@
   }
 
   .sheet {
-    padding: 48px 56px;
+    padding: 28px 42px;
+  }
+
+  .page {
     padding-inline-start: var(--gutter);
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
+  .desk::before {
+    transform-origin: center bottom;
+    animation: folder-settle 240ms var(--ease-sheet) backwards;
+  }
+
+  .cover,
+  .toc {
+    transform-origin: right top;
+    animation: paper-settle 280ms var(--ease-sheet) backwards;
+  }
+
+  .cover {
+    animation-delay: 45ms;
+  }
+
+  .toc {
+    animation-delay: 115ms;
+  }
+
+  .cover:focus-within,
+  .toc:focus-within {
+    animation: none;
+  }
+
   .stamp {
-    animation: thump 280ms 120ms var(--ease-sheet) both;
+    animation: ink-strike 200ms 250ms backwards;
   }
 
   .tocArrow {
-    transition: transform 120ms ease;
+    transition: transform 150ms var(--ease-sheet);
   }
 
   .toc a:active .tocArrow {
     transform: translateX(-3px);
   }
-}
 
-@keyframes thump {
-  0% {
-    opacity: 0;
-    transform: translateY(-8px) scale(1.18);
+  @media (hover: hover) and (pointer: fine) {
+    .toc a:hover .tocArrow {
+      transform: translateX(-4px);
+    }
   }
 
-  64% {
-    opacity: 1;
-    transform: scale(0.97);
+  /* The chapter's copy mark comes into view like ink meeting the sheet. */
+  @supports (animation-timeline: view()) {
+    .filed {
+      animation: ink-strike linear both;
+      animation-timeline: view();
+      animation-range: entry 15% entry 85%;
+    }
+  }
+}
+
+@keyframes folder-settle {
+  from {
+    transform: translateY(6px) scaleY(0.92);
+  }
+}
+
+@keyframes paper-settle {
+  from {
+    transform: perspective(750px) translate(-4px, 12px) rotate(-1.2deg) rotateX(4deg);
+  }
+
+  78% {
+    transform: translateY(-1px) rotate(0.12deg);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes ink-strike {
+  from {
+    opacity: 0;
+    transform: translate(2px, -8px) scale(1.12);
+    animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+  }
+
+  48% {
+    opacity: 0.96;
+    transform: translateY(1px) scale(0.97);
+    animation-timing-function: var(--ease-sheet);
+  }
+
+  to {
+    transform: none;
   }
 }
 
 @media print {
   .desk {
+    margin: 0;
     padding: 0;
+    border: 0;
     background: none;
+    box-shadow: none;
+  }
+
+  .desk::before,
+  .desk::after {
+    display: none;
   }
 
   .sheet {
     box-shadow: none;
-  }
-
-  .stamp {
-    animation: none;
   }
 
   .up a {

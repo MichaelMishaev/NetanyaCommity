@@ -24,10 +24,8 @@ const TOC_ID = 'bylaws-toc';
 export const metadata: Metadata = { title: t.meta.title, description: t.subtitle };
 
 /**
- * The bylaws in full (PRD §4, F08, D-020), as an old typed document (D-029, mock
- * `docs/uiux/mockups/bylaws-retro.html`): a stamped cover, a table of contents, one punched and
- * numbered sheet per chapter with its clauses typed as copied and a filing stamp, then where the copy came from and the original document. Static: nothing is read
- * per request, and it reads the same without JavaScript.
+ * The full bylaws (PRD §4, F08, D-020) in a municipal archive folder. The cover links to the
+ * original PDF and the index links to all eight chapters without JavaScript.
  */
 export default function BylawsPage() {
   return (
@@ -36,10 +34,11 @@ export default function BylawsPage() {
         <header className={cn(styles.sheet, styles.cover)}>
           <p className={styles.over}>{t.subtitle}</p>
           <h1 className={styles.title}>{BYLAWS_SOURCE.title}</h1>
-          <p className={styles.stamp}>
-            <Icon name="doc" className="size-4" />
-            {t.stamp}
-          </p>
+          <p className={styles.stamp}>{t.stamp}</p>
+          <div className={styles.source}>
+            <OriginalLink to="pdf" variant="plain" className={cn(styles.pdfLink)} />
+            <p>{t.sourceNote}</p>
+          </div>
         </header>
 
         <nav id={TOC_ID} tabIndex={-1} aria-label={t.chaptersNav} className={cn(styles.sheet, styles.toc)}>
@@ -49,7 +48,6 @@ export default function BylawsPage() {
               <li key={chapter.id}>
                 <a href={`#${chapterAnchor(chapter.id)}`}>
                   <span className={styles.tocName}>{chapter.title}</span>
-                  <span aria-hidden="true" className={styles.dots} />
                   <Icon name="chevron" className={cn(styles.tocArrow, 'size-4')} />
                 </a>
               </li>
@@ -79,13 +77,6 @@ export default function BylawsPage() {
             </section>
           );
         })}
-
-        <footer className={cn(styles.sheet, styles.source)}>
-          <p>{t.sourceNote}</p>
-          <div>
-            <OriginalLink to="pdf" variant="gray" />
-          </div>
-        </footer>
       </div>
     </PageShell>
   );

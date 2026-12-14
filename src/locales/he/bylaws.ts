@@ -16,7 +16,7 @@ export const bylaws = {
   tocTitle: 'תוכן העניינים',
   chapterNumber: (n: number) => `פרק ${n}`,
   backToToc: 'חזרה לתוכן העניינים',
-  /** Under the last chapter. The original document is the binding one. */
+  /** Beside the original PDF link. The original document is the binding one. */
   sourceNote:
     'זהו העתק נוח לקריאה של התקנון, מתוך אתר בית ספר בארי נתניה. הנוסח המחייב הוא המסמך המקורי, שכולל גם את טופסי ההצהרה לחתימה.',
   pdfLink: 'המסמך המקורי (PDF)',

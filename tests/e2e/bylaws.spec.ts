@@ -52,9 +52,15 @@ test.describe('the bylaws page (D-020)', () => {
     await expect(page.getByRole('heading', { level: 2, name: 'יום הבחירות', exact: true })).toBeInViewport();
   });
 
-  test('says it is a copy and links to the original, which opens in a new tab', async ({ page }) => {
+  test('links to the original above the contents and opens it in a new tab', async ({ page }) => {
     await expect(page.getByText(/הנוסח המחייב הוא המסמך המקורי/)).toBeVisible();
     const pdf = page.getByRole('link', { name: /המסמך המקורי \(PDF\)/ });
+    await expect(pdf).toBeInViewport({ ratio: 1 });
+    await expect(pdf).toHaveCount(1);
+    expect(await pdf.evaluate((link) => {
+      const toc = document.getElementById('bylaws-toc');
+      return toc !== null && Boolean(link.compareDocumentPosition(toc) & Node.DOCUMENT_POSITION_FOLLOWING);
+    })).toBe(true);
     await expect(pdf).toHaveAttribute('href', PDF);
     await expect(pdf).toHaveAttribute('target', '_blank');
     await expect(pdf).toHaveAttribute('rel', 'noopener noreferrer');
