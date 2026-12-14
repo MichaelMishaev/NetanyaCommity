@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { SchoolNameForm } from '@/components/admin/SchoolNameForm';
-import { Button } from '@/components/common/Button';
+import { BulkSchoolNameForm } from '@/components/admin/SchoolNameForm';
+import { Button, LinkButton } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
 import { PageShell } from '@/components/common/PageShell';
 import { Section } from '@/components/common/Section';
 import { getDb } from '@/db/client';
 import { admin } from '@/locales/he/admin';
+import { currentYear } from '@/server/admin/changes';
 import { requireAdmin } from '@/server/admin/guard';
 import { archiveSchoolAction } from '@/server/admin/schools/actions';
 import { listAdminSchools } from '@/server/admin/schools/service';
@@ -22,11 +23,17 @@ export default async function AdminSchoolsPage() {
   const db = getDb();
   const municipality = await resolveMunicipality(db);
   const { hasCurrentYear, active, archived } = await listAdminSchools(db, municipality.id);
+  const year = hasCurrentYear ? await currentYear(db, municipality.id) : null;
 
   return (
     <PageShell back={{ href: '/admin', label: admin.home.title }}>
       <div className="grid w-full max-w-tablet gap-5.5 self-center">
         <h1 className="text-large-title font-bold">{t.title}</h1>
+        {hasCurrentYear && active.some((school) => school.chair === null) && (
+          <LinkButton href="/admin/schools/representatives" className="justify-self-start">
+            {t.bulk.title}
+          </LinkButton>
+        )}
         {!hasCurrentYear && (
           <Card className="p-4">
             <p>{t.noYear}</p>
@@ -58,8 +65,8 @@ export default async function AdminSchoolsPage() {
           )
         )}
 
-        <Card className="p-4">
-          <SchoolNameForm />
+        <Card className="grid gap-3 p-4">
+          <BulkSchoolNameForm academicYearId={year?.id ?? ''} />
         </Card>
 
         {archived.length > 0 && (

@@ -1,5 +1,9 @@
 import { asc, eq, sql } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/postgres-js';
+import postgres from 'postgres';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import type { Db } from '@/db/client';
+import * as schema from '@/db/schema';
 import { academicYear, auditLog, committee, membership, municipality, person, school } from '@/db/schema';
 import { nameKey } from '@/lib/name-key';
 import type { SchoolResult } from '@/server/contracts';
@@ -9,6 +13,8 @@ import { getTestDb, resetDb } from '@/test/db';
 import {
   addChair,
   addSchool,
+  addSchoolChairs,
+  addSchools,
   endChair,
   getAdminSchool,
   listAdminSchools,
@@ -892,4 +898,444 @@ describe('the change and its audit row are one transaction', () => {
       await expectRollback(await seedAll(), ({ chaired, chair }) => replaceChair(db, cityA, chaired, chair, NEXT, TODAY, TODAY), action);
     },
   );
+});
+
+const FIRST = { fullName: 'יו״ר ראשונה לבדיקה', positionTitle: 'יו״ר ועד' };
+const SECOND = { fullName: 'יו״ר שני לבדיקה', positionTitle: 'יו״ר משותף' };
+
+/** Two open schools, a chaired one whose term must stay, and a past year's chair of another school. */
+async function seedScene() {
+  const first = await seedSchool('ראשון');
+  const second = await seedSchool('שני');
+  const chaired = await seedSchool('עם יו״ר');
+  const chair = await seedChair(chaired, 'מכהנת');
+  const historic = await seedSchool('היסטורי');
+  const pastChair = await seedChair(historic, 'שנה קודמת', { yearId: pastA });
+  return { first, second, chaired, chair, historic, pastChair };
+}
+
+describe('addSchoolChairs: success', () => {
+  it('assigns one active chair to each school in the current year, and audits each', async () => {
+    const { first, second, chaired, chair, historic, pastChair } = await seedScene();
+    const untouched = (await memberships()).filter((entry) => [chair, pastChair].includes(entry.id));
+
+    const result = await addSchoolChairs(db, cityA, currentA, [
+      { schoolId: first, fullName: ' ‏יו״ר ראשונה לבדיקה ', positionTitle: 'יו״ר ועד\u0000' },
+      { schoolId: second, ...SECOND },
+    ]);
+    expect(result).toMatchObject({ ok: true });
+
+    for (const [schoolId, expected] of [
+      [first, FIRST],
+      [second, SECOND],
+    ] as const) {
+      const created = await committeesOf(schoolId);
+      expect(created).toMatchObject([{ municipalityId: cityA, academicYearId: currentA, scope: 'school' }]);
+      const active = await activeChairs(schoolId);
+      expect(active).toHaveLength(1);
+      expect(active[0]).toMatchObject({ ...expected, committeeId: created[0]?.id, status: 'active', effectiveTo: null });
+    }
+
+    expect((await memberships()).filter((entry) => [chair, pastChair].includes(entry.id))).toEqual(untouched);
+    expect(await activeChairs(chaired)).toHaveLength(1);
+    expect(await activeChairs(historic)).toEqual([]);
+
+    const rows = await audits();
+    expect(rows).toHaveLength(2);
+    for (const entry of rows) {
+      expect(entry).toMatchObject({ municipalityId: cityA, actor: 'admin', action: 'membership.add', targetType: 'membership' });
+      expect(entry.before).toBeNull();
+    }
+    const targets = rows.map((entry) => entry.targetId).sort();
+    const created = [...(await activeChairs(first)), ...(await activeChairs(second))].map((entry) => entry.id).sort();
+    expect(targets).toEqual(created);
+    expect(rows.map((entry) => (entry.after as { schoolId?: string } | null)?.schoolId).sort()).toEqual([first, second].sort());
+  });
+
+  it('reuses a current-year committee whose term ended, and leaves the former chair as history', async () => {
+    const first = await seedSchool('ראשון');
+    const former = await seedChair(first, 'לשעבר', { status: 'former' });
+    const before = (await memberships()).find((entry) => entry.id === former);
+    expect(await addSchoolChairs(db, cityA, currentA, [{ schoolId: first, ...FIRST }])).toMatchObject({ ok: true });
+    expect(await committeesOf(first)).toHaveLength(1);
+    expect(await activeChairs(first)).toMatchObject([FIRST]);
+    expect((await memberships()).find((entry) => entry.id === former)).toEqual(before);
+  });
+});
+
+describe('addSchoolChairs: refused batches write nothing', () => {
+  it.each([
+    ['a past year', pastA],
+    ['an unknown year', UNKNOWN],
+    ["another municipality's current year", currentB],
+    ['a malformed year id', 'not-a-uuid'],
+  ])('answers stale_year for %s', async (_label, yearId) => {
+    const { first, second } = await seedScene();
+    const before = await snapshot();
+    const result = await addSchoolChairs(db, cityA, yearId, [
+      { schoolId: first, ...FIRST },
+      { schoolId: second, ...SECOND },
+    ]);
+    expect(result).toMatchObject({ ok: false, reason: 'stale_year' });
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it('answers stale_year when the form year is no longer current', async () => {
+    const { first } = await seedScene();
+    await db.update(academicYear).set({ isCurrent: false }).where(eq(academicYear.id, currentA));
+    const before = await snapshot();
+    expect(await addSchoolChairs(db, cityA, currentA, [{ schoolId: first, ...FIRST }])).toMatchObject({
+      ok: false,
+      reason: 'stale_year',
+    });
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it('answers empty for no rows', async () => {
+    await seedScene();
+    const before = await snapshot();
+    expect(await addSchoolChairs(db, cityA, currentA, [])).toMatchObject({ ok: false, reason: 'empty' });
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it('answers too_many for an oversized batch', async () => {
+    await seedScene();
+    const before = await snapshot();
+    const input = Array.from({ length: 10_000 }, (_, index) => ({
+      schoolId: `61000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
+      ...FIRST,
+    }));
+    expect(await addSchoolChairs(db, cityA, currentA, input)).toMatchObject({ ok: false, reason: 'too_many' });
+    expect(await snapshot()).toEqual(before);
+  });
+
+  type Scene = Awaited<ReturnType<typeof seedScene>>;
+  const BAD_SECOND_ROWS: [string, (scene: Scene) => Promise<{ schoolId: string; fullName: string; positionTitle: string }>][] = [
+    ['an empty name', async ({ second }) => ({ schoolId: second, fullName: '‏​ ', positionTitle: 'תפקיד' })],
+    ['a position over 80 characters', async ({ second }) => ({ schoolId: second, fullName: 'שם', positionTitle: 'א'.repeat(81) })],
+    ['the same school twice', async ({ first }) => ({ schoolId: first, ...SECOND })],
+    ['a school that already has an active chair', async ({ chaired }) => ({ schoolId: chaired, ...SECOND })],
+    ['an archived school', async () => ({ schoolId: await seedSchool('בארכיון', { status: 'archived' }), ...SECOND })],
+    [
+      "another municipality's school",
+      async () => ({ schoolId: await seedSchool('של עיר ב', { municipalityId: cityB }), ...SECOND }),
+    ],
+  ];
+
+  it.each(BAD_SECOND_ROWS)('rejects the whole batch for %s after a valid row', async (_label, badRow) => {
+    const scene = await seedScene();
+    const input = [{ schoolId: scene.first, ...FIRST }, await badRow(scene)];
+    const before = await snapshot();
+    expect(await addSchoolChairs(db, cityA, currentA, input)).toMatchObject({ ok: false, reason: 'invalid' });
+    expect(await snapshot()).toEqual(before);
+    expect(await committeesOf(scene.first)).toEqual([]);
+    expect(await activeChairs(scene.first)).toEqual([]);
+    expect((await activeChairs(scene.chaired)).map((entry) => entry.id)).toEqual([scene.chair]);
+    expect((await memberships()).some((entry) => entry.id === scene.pastChair)).toBe(true);
+  });
+
+  it.each(BAD_IDS)('rejects the whole batch for the school id %j', async (schoolId) => {
+    const { first } = await seedScene();
+    const before = await snapshot();
+    const result = await addSchoolChairs(db, cityA, currentA, [
+      { schoolId: first, ...FIRST },
+      { schoolId, ...SECOND },
+    ]);
+    expect(result).toMatchObject({ ok: false, reason: 'invalid' });
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it('rejects a valid batch sent for another municipality', async () => {
+    const { first, second } = await seedScene();
+    const before = await snapshot();
+    const result = await addSchoolChairs(db, cityB, currentB, [
+      { schoolId: first, ...FIRST },
+      { schoolId: second, ...SECOND },
+    ]);
+    expect(result).toMatchObject({ ok: false });
+    expect(await snapshot()).toEqual(before);
+  });
+});
+
+describe('addSchoolChairs: competing batches', () => {
+  it('commits at most one of two batches that share a school', async () => {
+    const { first, second } = await seedScene();
+    const third = await seedSchool('שלישי');
+    const before = await snapshot();
+
+    const results = await Promise.all([
+      addSchoolChairs(db, cityA, currentA, [
+        { schoolId: first, ...FIRST },
+        { schoolId: second, ...SECOND },
+      ]),
+      addSchoolChairs(db, cityA, currentA, [
+        { schoolId: third, ...FIRST },
+        { schoolId: first, ...SECOND },
+      ]),
+    ]);
+    const won = results.filter((result) => result.ok);
+    expect(won.length).toBeLessThanOrEqual(1);
+    expect(results.filter((result) => !result.ok)).toHaveLength(results.length - won.length);
+
+    expect(await activeChairs(first)).toHaveLength(won.length);
+    if (won.length === 0) {
+      expect(await snapshot()).toEqual(before);
+      return;
+    }
+    const firstWon = results[0]?.ok === true;
+    expect(await activeChairs(second)).toHaveLength(firstWon ? 1 : 0);
+    expect(await activeChairs(third)).toHaveLength(firstWon ? 0 : 1);
+    expect(await activeChairs(first)).toMatchObject([firstWon ? FIRST : SECOND]);
+    expect(await audits()).toHaveLength(2);
+  });
+
+  it('commits the same batch at most once when sent many times at once', async () => {
+    const { first, second } = await seedScene();
+    const input = [
+      { schoolId: first, ...FIRST },
+      { schoolId: second, ...SECOND },
+    ];
+    const results = await Promise.all(Array.from({ length: 6 }, () => addSchoolChairs(db, cityA, currentA, input)));
+    const won = results.filter((result) => result.ok).length;
+    expect(won).toBeLessThanOrEqual(1);
+    expect(await activeChairs(first)).toHaveLength(won);
+    expect(await activeChairs(second)).toHaveLength(won);
+    expect((await committeesOf(first)).filter((entry) => entry.academicYearId === currentA)).toHaveLength(won);
+    expect(await audits()).toHaveLength(2 * won);
+  });
+});
+
+describe('addSchoolChairs: the batch and its audit rows are one transaction', () => {
+  it('writes nothing, not even committees, when an audit row cannot be written', async () => {
+    const { first, second } = await seedScene();
+    const before = await snapshot();
+    await blockAudit();
+    try {
+      await expect(
+        addSchoolChairs(db, cityA, currentA, [
+          { schoolId: first, ...FIRST },
+          { schoolId: second, ...SECOND },
+        ]),
+      ).rejects.toThrow();
+    } finally {
+      await dropAuditBlocker();
+    }
+    expect(await snapshot()).toEqual(before);
+  });
+});
+
+describe('addSchools', () => {
+  const keysOf = async () => (await schools()).map((entry) => entry.nameKey).sort();
+
+  it('adds every valid line, skips blank lines, and audits each new school', async () => {
+    const result = await addSchools(db, cityA, ['  אלון ', '', '   ', '‏ברוש​', 'גפן']);
+    expect(result).toEqual({ ok: true });
+    const rows = await schools();
+    expect(rows.map((entry) => entry.name).sort()).toEqual(['אלון', 'ברוש', 'גפן'].sort());
+    for (const entry of rows) {
+      expect(entry).toMatchObject({ municipalityId: cityA, nameKey: nameKey(entry.name), status: 'active' });
+    }
+    const entries = await audits();
+    expect(entries).toHaveLength(3);
+    expect(entries.map((entry) => entry.targetId).sort()).toEqual(rows.map((entry) => entry.id).sort());
+    for (const entry of entries) {
+      expect(entry).toMatchObject({ action: 'school.add', municipalityId: cityA, before: null });
+    }
+  });
+
+  it('refuses a batch of blank lines only', async () => {
+    const before = await snapshot();
+    expect(await addSchools(db, cityA, ['', '  ', '‏​'])).toMatchObject({ ok: false, reason: 'empty' });
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it.each([
+    ['one invalid line', ['אלון', 'א'.repeat(81), 'ברוש']],
+    ['a duplicate inside the batch', ['ממ״ד בדיקה', 'אלון', '  ממ"ד   בדיקה ']],
+  ])('writes nothing when the batch has %s', async (_label, lines) => {
+    const before = await snapshot();
+    expect(await addSchools(db, cityA, lines)).toMatchObject({ ok: false, reason: 'invalid' });
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it("writes nothing when a line matches an existing or archived school, but ignores another municipality's", async () => {
+    await seedSchool('אלון', { status: 'archived' });
+    await seedSchool('ברוש');
+    await seedSchool('גפן', { municipalityId: cityB });
+    const before = await snapshot();
+    expect(await addSchools(db, cityA, ['דקל', 'אלון'])).toMatchObject({ ok: false, reason: 'invalid' });
+    expect(await addSchools(db, cityA, ['דקל', 'ברוש'])).toMatchObject({ ok: false, reason: 'invalid' });
+    expect(await snapshot()).toEqual(before);
+    expect(await addSchools(db, cityA, ['גפן', 'דקל'])).toEqual({ ok: true });
+    expect((await schools()).filter((entry) => entry.municipalityId === cityA)).toHaveLength(4);
+  });
+
+  it('lets only one of two concurrent batches that share a name write anything', async () => {
+    const first = ['אלון', 'ברוש'];
+    const second = ['אלון', 'גפן'];
+    const results = await Promise.all([addSchools(db, cityA, first), addSchools(db, cityA, second)]);
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+    expect(results.filter((result) => !result.ok)).toMatchObject([{ ok: false, reason: 'invalid' }]);
+    const winner = results[0]?.ok ? first : second;
+    expect(await keysOf()).toEqual(winner.map((name) => nameKey(name)).sort());
+    expect(await audits()).toHaveLength(2);
+  });
+});
+
+describe('addSchools', () => {
+  const CHAIR = 'יו״ר ועד ההורים';
+  const schoolNamed = async (name: string) => {
+    const found = (await schools()).find((entry) => entry.name === name);
+    if (!found) throw new Error(`No school ${name}`);
+    return found;
+  };
+  const personOf = async (personId: string) => {
+    const [found] = await db.select().from(person).where(eq(person.id, personId));
+    if (!found) throw new Error(`No person ${personId}`);
+    return found;
+  };
+
+  it('creates schools with a default chair, a custom role, and no representative in one batch', async () => {
+    const result = await addSchools(
+      db,
+      cityA,
+      [
+        { name: 'בית ספר אלון לבדיקה', fullName: 'נציגה רגילה לבדיקה', positionTitle: '   ' },
+        { name: 'בית ספר ברוש לבדיקה', fullName: 'נציג מותאם לבדיקה', positionTitle: 'גזבר הוועד' },
+        { name: 'בית ספר גפן לבדיקה', fullName: '  ', positionTitle: '' },
+      ],
+      currentA,
+    );
+    expect(result.ok).toBe(true);
+
+    const standard = await schoolNamed('בית ספר אלון לבדיקה');
+    const custom = await schoolNamed('בית ספר ברוש לבדיקה');
+    const alone = await schoolNamed('בית ספר גפן לבדיקה');
+    for (const created of [standard, custom, alone]) {
+      expect(created).toMatchObject({ municipalityId: cityA, status: 'active' });
+    }
+
+    const [standardChair, ...extraStandard] = await activeChairs(standard.id);
+    expect(extraStandard).toHaveLength(0);
+    if (!standardChair) throw new Error('Missing default chair');
+    expect(standardChair.positionTitle).toBe(CHAIR);
+    expect((await personOf(standardChair.personId)).fullName).toBe('נציגה רגילה לבדיקה');
+
+    const [customChair, ...extraCustom] = await activeChairs(custom.id);
+    expect(extraCustom).toHaveLength(0);
+    if (!customChair) throw new Error('Missing representative with custom role');
+    expect(customChair.positionTitle).toBe('גזבר הוועד');
+    expect((await personOf(customChair.personId)).fullName).toBe('נציג מותאם לבדיקה');
+
+    expect(await activeChairs(alone.id)).toHaveLength(0);
+    expect(await db.$count(person)).toBe(2);
+  });
+
+  it('refuses a role without a name and rolls back the whole batch', async () => {
+    await seedSchool('בית ספר קיים לבדיקה');
+    const before = await snapshot();
+
+    const result = await addSchools(
+      db,
+      cityA,
+      [
+        { name: 'בית ספר תקין לבדיקה', fullName: 'נציגה תקינה לבדיקה', positionTitle: '' },
+        { name: 'בית ספר שגוי לבדיקה', fullName: '   ', positionTitle: 'תפקיד בלי שם' },
+        { name: 'בית ספר נוסף לבדיקה', fullName: '', positionTitle: '' },
+      ],
+      currentA,
+    );
+
+    expect(result).toMatchObject({ ok: false, reason: 'invalid' });
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it.each([
+    ['a past year of the same city', pastA],
+    ['the current year of another city', currentB],
+    ['an unknown year', UNKNOWN],
+  ])('refuses a batch with a representative for %s and writes nothing', async (_label, yearId) => {
+    const before = await snapshot();
+
+    const result = await addSchools(
+      db,
+      cityA,
+      [
+        { name: 'בית ספר בלי נציג לבדיקה', fullName: '', positionTitle: '' },
+        { name: 'בית ספר עם נציג לבדיקה', fullName: 'נציגה לשנה שגויה', positionTitle: '' },
+      ],
+      yearId,
+    );
+
+    expect(result.ok).toBe(false);
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it('keeps new schools and chairs inside the given municipality and current year', async () => {
+    const result = await addSchools(
+      db,
+      cityA,
+      [{ name: 'בית ספר מבודד לבדיקה', fullName: 'נציגה מבודדת לבדיקה', positionTitle: '' }],
+      currentA,
+    );
+    expect(result.ok).toBe(true);
+
+    const created = await schoolNamed('בית ספר מבודד לבדיקה');
+    const schoolCommittees = await committeesOf(created.id);
+    expect(schoolCommittees.length).toBeGreaterThan(0);
+    for (const entry of schoolCommittees) {
+      expect(entry).toMatchObject({ municipalityId: cityA, academicYearId: currentA, scope: 'school' });
+    }
+
+    const cityBSchools = (await schools()).filter((entry) => entry.municipalityId === cityB);
+    const cityBCommittees = (await committees()).filter((entry) => entry.municipalityId === cityB);
+    expect(cityBSchools).toHaveLength(0);
+    expect(cityBCommittees).toHaveLength(0);
+
+    const pastCommittees = (await committees()).filter((entry) => entry.academicYearId === pastA);
+    expect(pastCommittees).toHaveLength(0);
+  });
+});
+
+describe('school batches use a bounded number of database statements', () => {
+  async function countStatements(save: (countedDb: Db) => Promise<{ ok: boolean }>): Promise<number> {
+    const url = process.env.TEST_DATABASE_URL;
+    if (!url) throw new Error('TEST_DATABASE_URL is not set');
+    let statements = 0;
+    const client = postgres(url);
+    const countedDb = drizzle(client, { schema, logger: { logQuery: () => { statements += 1; } } });
+    try {
+      expect(await save(countedDb)).toEqual({ ok: true });
+      expect(statements).toBeGreaterThan(0);
+      return statements;
+    } finally {
+      await client.end();
+    }
+  }
+
+  it('creates twenty schools with representatives in no more statements than one', async () => {
+    const row = (suffix: string) => ({ ...INPUT, name: `בית ספר לבדיקת אצווה ${suffix}` });
+    const many = Array.from({ length: 20 }, (_, index) => row(String(index + 1)));
+
+    const singleStatements = await countStatements((countedDb) => addSchools(countedDb, cityA, [row('יחיד')], currentA));
+    const batchStatements = await countStatements((countedDb) => addSchools(countedDb, cityA, many, currentA));
+
+    expect(batchStatements).toBeLessThanOrEqual(singleStatements);
+  });
+
+  it('assigns representatives to twenty existing schools in no more statements than one', async () => {
+    const singleId = await seedSchool('בית ספר בודד לבדיקת שיוך');
+    const schools = Array.from({ length: 20 }, (_, index) => {
+      const name = `בית ספר לבדיקת שיוך ${index + 1}`;
+      return { municipalityId: cityA, name, nameKey: nameKey(name) };
+    });
+    const batch = await db.insert(school).values(schools).returning({ schoolId: school.id });
+
+    const singleStatements = await countStatements((countedDb) =>
+      addSchoolChairs(countedDb, cityA, currentA, [{ ...INPUT, schoolId: singleId }]));
+    const batchStatements = await countStatements((countedDb) =>
+      addSchoolChairs(countedDb, cityA, currentA, batch.map(({ schoolId }) => ({ ...INPUT, schoolId }))));
+
+    expect(batchStatements).toBeLessThanOrEqual(singleStatements);
+  });
 });

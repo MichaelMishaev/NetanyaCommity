@@ -4,6 +4,8 @@ import { createSessionToken, SESSION_MS } from '../session';
 import {
   addChairAction,
   addSchoolAction,
+  addSchoolChairsAction,
+  addSchoolsAction,
   archiveSchoolAction,
   endChairAction,
   renameSchoolAction,
@@ -17,6 +19,8 @@ const { state, service, revalidatePath, dbTouches } = vi.hoisted(() => ({
     listAdminSchools: vi.fn(),
     getAdminSchool: vi.fn(),
     addSchool: vi.fn(),
+    addSchoolChairs: vi.fn(),
+    addSchools: vi.fn(),
     renameSchool: vi.fn(),
     setSchoolArchived: vi.fn(),
     addChair: vi.fn(),
@@ -106,6 +110,8 @@ const idle = { status: 'idle' } as never;
 
 const ACTIONS: [string, Invoke][] = [
   ['addSchoolAction', (data) => addSchoolAction(idle, data)],
+  ['addSchoolChairsAction', (data) => addSchoolChairsAction(idle, data)],
+  ['addSchoolsAction', (data) => addSchoolsAction(idle, data)],
   ['renameSchoolAction', (data) => renameSchoolAction(idle, data)],
   ['archiveSchoolAction', (data) => archiveSchoolAction(data)],
   ['addChairAction', (data) => addChairAction(idle, data)],
@@ -179,14 +185,39 @@ describe('with a session', () => {
 
   const chair = { fullName: FIELDS.fullName, positionTitle: FIELDS.positionTitle };
   const SCHOOL_PAGE = `/admin/schools/${SCHOOL}`;
+
+  it('adds a pasted list in the server municipality and returns to the admin dashboard', async () => {
+    const data = new FormData();
+    data.set('schoolNames', 'אלון\r\n\r\nברוש');
+    await expect(addSchoolsAction(idle, data)).rejects.toThrow('REDIRECT /admin');
+    expect(service.addSchools).toHaveBeenCalledWith(expect.anything(), 'city-from-server', ['אלון', '', 'ברוש']);
+    expect(revalidatePath).toHaveBeenCalledWith('/');
+  });
+
+  it('keeps each new school paired with its representative and role', async () => {
+    const data = form({ academicYearId: 'year-from-form' });
+    data.append('name', 'בית ספר נוסף');
+    data.append('fullName', '');
+    data.append('positionTitle', '');
+    await expect(addSchoolsAction(idle, data)).rejects.toThrow('REDIRECT /admin');
+    expect(service.addSchools).toHaveBeenCalledWith(expect.anything(), 'city-from-server', [
+      { name: FIELDS.name, ...chair },
+      { name: 'בית ספר נוסף', fullName: '', positionTitle: '' },
+    ], 'year-from-form');
+  });
+
+  it('rejects a batch with misaligned columns without calling the service', async () => {
+    const data = form();
+    data.append('fullName', 'שם ללא שורת בית ספר');
+    await expect(addSchoolChairsAction(idle, data)).resolves.toMatchObject({ result: { reason: 'malformed' } });
+    expect(service.addSchoolChairs).not.toHaveBeenCalled();
+  });
   /** [action, invoke, service method, arguments after (db, municipalityId), where it goes] */
   const EXPECTED: [string, Invoke, keyof typeof service, unknown[], string][] = [
-    // A new school has no id in the form: the page is the one the service created.
-    ['addSchoolAction', (d) => addSchoolAction(idle, d), 'addSchool', [FIELDS.name], `/admin/schools/${NEW_ID}`],
+    ['addSchoolAction', (d) => addSchoolAction(idle, d), 'addSchool', [FIELDS.name], '/admin'],
     ['renameSchoolAction', (d) => renameSchoolAction(idle, d), 'renameSchool', [SCHOOL, FIELDS.name], SCHOOL_PAGE],
     ['archiveSchoolAction', (d) => archiveSchoolAction(d), 'setSchoolArchived', [SCHOOL, true], '/admin/schools'],
-    // The chairperson services answer with a membership id: the page is still the school's.
-    ['addChairAction', (d) => addChairAction(idle, d), 'addChair', [SCHOOL, chair], SCHOOL_PAGE],
+    ['addChairAction', (d) => addChairAction(idle, d), 'addChair', [SCHOOL, chair], '/admin'],
     ['updateChairAction', (d) => updateChairAction(idle, d), 'updateChair', [SCHOOL, CHAIR, chair], SCHOOL_PAGE],
     // `today` is the date in Israel, from the server's clock.
     [

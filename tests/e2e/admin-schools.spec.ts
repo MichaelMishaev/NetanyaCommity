@@ -19,7 +19,6 @@ const NO_CHAIR_HOME = 'עדיין לא עודכן יו״ר';
 const chairLine = (name: string, position: string = POSITION) => `${position}: ${name}`;
 const CORRECTION_HINT = 'לתיקון טעות בלבד. ליו״ר חדש: ״החלפת יו״ר״.';
 const PAUSE = 'השהיית ההדגשה';
-const RESUME = 'הפעלת ההדגשה';
 
 /** One server allows 5 sign-ins per address, so each test, project and retry has its own. */
 function callerHeaders(testInfo: TestInfo): Record<string, string> {
@@ -42,6 +41,7 @@ test.afterAll(async () => {
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const field = (page: Page, label: string) => page.getByLabel(label, { exact: true });
+const newSchoolName = (page: Page) => field(page, 'שם בית הספר — שורה 1');
 const heading = (page: Page) => page.getByRole('heading', { level: 1 });
 const summary = (page: Page, text: string) => page.locator('summary').filter({ hasText: new RegExp(`^\\s*${text}\\s*$`) });
 
@@ -71,16 +71,22 @@ async function openList(page: Page): Promise<void> {
 /** Adds a school from the list and returns its page's URL. */
 async function addSchool(page: Page, name: string): Promise<string> {
   await page.goto('/admin/schools');
-  await field(page, 'שם בית הספר').fill(name);
-  await button(page, 'הוספה').click();
+  await newSchoolName(page).fill(name);
+  await button(page, 'שמירת בתי הספר').click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.getByRole('link', { name: TITLE, exact: true }).click();
+  await page.getByRole('link', { name, exact: true }).click();
   await expect(page).toHaveURL(SCHOOL_URL);
   await expect(heading(page)).toHaveText(name);
   return page.url();
 }
 
 async function addChair(page: Page, name: string): Promise<void> {
+  const schoolPage = page.url();
   await field(page, 'שם מלא').fill(name);
   await button(page, 'הוספת יו״ר').click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto(schoolPage);
   await expect(button(page, 'שמירה')).toBeVisible();
   await expect(field(page, 'שם מלא')).toHaveValue(name);
 }
@@ -144,10 +150,10 @@ async function expectUniqueIds(page: Page): Promise<void> {
 
 test.describe('schools without a session', () => {
   test('both pages lead to the login', async ({ page }) => {
-    for (const path of ['/admin/schools', `/admin/schools/${UNKNOWN}`]) {
+    for (const path of ['/admin/schools', '/admin/schools/representatives', `/admin/schools/${UNKNOWN}`]) {
       await page.goto(path);
       await expect(page).toHaveURL(LOGIN_URL);
-      await expect(button(page, 'הוספה')).toHaveCount(0);
+      await expect(button(page, 'שמירת בתי הספר')).toHaveCount(0);
       await expect(button(page, 'שמירת השם')).toHaveCount(0);
     }
   });
@@ -160,6 +166,82 @@ test.describe('schools without a session', () => {
 test.describe('the signed-in admin keeps the schools', () => {
   test.skip(({ browserName }) => browserName === 'webkit', 'WebKit refuses a Secure cookie on http://localhost');
 
+  test('adds new schools with default and custom representative roles in one save', async ({ page }) => {
+    await openList(page);
+    const table = page.getByRole('table', { name: 'הוספת בתי ספר' });
+    const review = page.getByRole('dialog', { name: 'אישור הוספת בתי הספר' });
+    await expect(table.getByRole('textbox', { name: /שם בית הספר/ })).toHaveCount(1);
+    await button(page, 'הוספת שורה').click();
+    const names = table.getByRole('textbox', { name: /שם בית הספר/ });
+    const representatives = table.getByRole('textbox', { name: /שם הנציג/ });
+    const roles = table.getByRole('textbox', { name: /תפקיד/ });
+    await names.nth(0).fill(SCHOOL);
+    await representatives.nth(0).fill(CHAIR);
+    await names.nth(1).fill(SCHOOL);
+    await representatives.nth(1).fill(NEXT);
+    await roles.nth(1).fill('גזברית');
+    await button(page, 'שמירת בתי הספר').click();
+    await expect(review.getByText('גזברית', { exact: false })).toBeVisible();
+    await review.getByRole('button', { name: 'אישור ושמירה' }).click();
+    await expect(page.locator('main').getByRole('alert')).toContainText('שורה 2');
+    await expect(representatives.nth(0)).toHaveValue(CHAIR);
+    await expect(roles.nth(1)).toHaveValue('גזברית');
+    await expect(page.getByText('אין עדיין בתי ספר.')).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+
+    await names.nth(1).fill(RENAMED);
+    await button(page, 'הוספת שורה').click();
+    await names.nth(2).fill('בית ספר ללא נציג לבדיקה');
+    await button(page, 'שמירת בתי הספר').click();
+    await expect(review.getByText('בית ספר ללא נציג לבדיקה', { exact: true })).toBeVisible();
+    await review.getByRole('button', { name: 'חזרה לעריכה' }).click();
+    await expect(review).toBeHidden();
+    await expect(names.nth(2)).toHaveValue('בית ספר ללא נציג לבדיקה');
+    await expect(page.getByText('אין עדיין בתי ספר.')).toBeVisible();
+    await button(page, 'שמירת בתי הספר').click();
+    await review.getByRole('button', { name: 'אישור ושמירה' }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+    await page.getByRole('link', { name: TITLE, exact: true }).click();
+    for (const name of [SCHOOL, RENAMED, 'בית ספר ללא נציג לבדיקה']) {
+      await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
+    }
+    await page.getByRole('link', { name: SCHOOL, exact: true }).click();
+    await expect(field(page, 'שם מלא')).toHaveValue(CHAIR);
+    await expect(field(page, 'תפקיד')).toHaveValue(POSITION);
+    await page.goto('/admin/schools');
+    await page.getByRole('link', { name: RENAMED, exact: true }).click();
+    await expect(field(page, 'שם מלא')).toHaveValue(NEXT);
+    await expect(field(page, 'תפקיד')).toHaveValue('גזברית');
+  });
+
+  test('adds representatives in one table save and returns to the dashboard', async ({ page }) => {
+    await openList(page);
+    const firstUrl = await addSchool(page, SCHOOL);
+    const secondUrl = await addSchool(page, RENAMED);
+    await page.goto('/admin/schools');
+    await page.getByRole('link', { name: 'הוספת נציגי בתי ספר בטבלה' }).click();
+    const table = page.getByRole('table', { name: 'הוספת נציגי בתי ספר בטבלה' });
+    await expect(table).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    await table.getByRole('combobox').nth(0).selectOption({ label: SCHOOL });
+    await table.getByRole('textbox', { name: /שם מלא/ }).nth(0).fill(CHAIR);
+    await table.getByRole('combobox').nth(1).selectOption({ label: RENAMED });
+    await button(page, 'שמירת הנציגים').click();
+    await expect(page.getByText('הזינו שם מלא.', { exact: true })).toBeVisible();
+    await expect(table.getByRole('combobox').nth(0)).toHaveValue(new URL(firstUrl).pathname.split('/').at(-1) ?? '');
+    await expect(table.getByRole('combobox').nth(1)).toHaveValue(new URL(secondUrl).pathname.split('/').at(-1) ?? '');
+    await expect(table.getByRole('textbox', { name: /שם מלא/ }).nth(0)).toHaveValue(CHAIR);
+    await table.getByRole('textbox', { name: /שם מלא/ }).nth(1).fill(NEXT);
+    await button(page, 'הוספת שורה').click();
+    await expect(table.getByRole('combobox')).toHaveCount(3);
+    await button(page, 'שמירת הנציגים').click();
+    await expect(page).toHaveURL(/\/admin$/);
+    await page.goto(firstUrl);
+    await expect(field(page, 'שם מלא')).toHaveValue(CHAIR);
+    await page.goto(secondUrl);
+    await expect(field(page, 'שם מלא')).toHaveValue(NEXT);
+  });
+
   test('/admin links to the list, a school gets a chairperson, and the home shows both', async ({ page }) => {
     await signIn(page);
     await page.getByRole('link', { name: TITLE, exact: true }).click();
@@ -169,7 +251,7 @@ test.describe('the signed-in admin keeps the schools', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.getByText('אין עדיין בתי ספר.')).toBeVisible();
     await expect(page.getByText('בארכיון')).toHaveCount(0);
-    await expectTall(page, ['הוספה']);
+    await expectTall(page, ['שמירת בתי הספר']);
     await expectNoHorizontalOverflow(page);
 
     const url = await addSchool(page, SCHOOL);
@@ -332,43 +414,20 @@ test.describe('the signed-in admin keeps the schools', () => {
     await expectHomeSchools(page, [[SCHOOL, chairLine(NEXT)]]);
   });
 
-  test('the pause button stops the turning ring of the lit school', async ({ page }) => {
+  test('school representatives stay static with motion preference enabled', async ({ page }) => {
     await openList(page);
-    for (const [school, chair] of [
-      [SCHOOL, CHAIR],
-      [RENAMED, NEXT],
-    ] as const) {
+    for (const [school, chair] of [[SCHOOL, CHAIR], [RENAMED, NEXT]] as const) {
       await addSchool(page, school);
       await addChair(page, chair);
     }
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/');
+    await expectHomeSchools(page, [[SCHOOL, chairLine(CHAIR)], [RENAMED, chairLine(NEXT)]]);
     const section = page.locator('#schools');
-    await section
-      .getByRole('listitem')
-      .first()
-      .evaluate((row) => row.scrollIntoView({ block: 'center', behavior: 'instant' }));
-    // A pointer left over the list by an earlier click would hold the ring by itself.
-    await page.mouse.move(0, 0);
-    const lit = section.locator('li[data-light="on"]');
-    await expect(lit).toHaveCount(1);
-    /** The play state of the lit row's ring: the one `::before` in the row that is animated. */
-    const ring = () =>
-      lit.evaluate(
-        (row) =>
-          [...row.querySelectorAll('*')]
-            .map((element) => getComputedStyle(element, '::before'))
-            .find((style) => style.animationName !== 'none')?.animationPlayState ?? 'no ring',
-      );
-
-    // Running first, so that "paused" is the button's doing.
-    await expect.poll(ring).toBe('running');
-    await button(page, PAUSE).click();
-    await expect(button(page, RESUME)).toBeVisible();
-    // The pointer is on the button, outside the list: hovering the list is not what holds the ring.
-    await expect.poll(ring).toBe('paused');
-    await button(page, RESUME).click();
-    await expect.poll(ring).toBe('running');
+    await section.scrollIntoViewIfNeeded();
+    await expect(section.getByRole('button', { name: PAUSE })).toHaveCount(0);
+    await expect(section.locator('[data-light], .rise-rows')).toHaveCount(0);
+    expect(await section.evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0);
+    await expectNoHorizontalOverflow(page);
   });
 
   test('bad or duplicate names are refused under the field, and typed values stay', async ({ page }) => {
@@ -376,13 +435,13 @@ test.describe('the signed-in admin keeps the schools', () => {
     await addSchool(page, 'ממ״ד לבדיקה');
     await page.goto('/admin/schools');
     for (const [value, message] of [
-      ['‏​', 'צריך למלא את השדה.'],
+      ['‏​', 'הזינו לפחות שם אחד של בית ספר.'],
       ['ממ"ד  לבדיקה', 'בית ספר בשם הזה כבר קיים.'],
     ] as const) {
-      await field(page, 'שם בית הספר').fill(value);
-      await button(page, 'הוספה').click();
+      await newSchoolName(page).fill(value);
+      await button(page, 'שמירת בתי הספר').click();
       await expect(page.getByText(message)).toBeVisible();
-      await expect(field(page, 'שם בית הספר')).toHaveValue(value);
+      await expect(newSchoolName(page)).toHaveValue(value);
       await expect(page).toHaveURL(LIST_URL);
       await expectNoHorizontalOverflow(page);
     }
@@ -403,10 +462,48 @@ test.describe('the signed-in admin keeps the schools', () => {
     await stale.close();
   });
 
+  test('a stale bulk assignment saves no rows and lets the admin retry the valid row', async ({ page, context }) => {
+    await openList(page);
+    await addSchool(page, SCHOOL);
+    const secondUrl = await addSchool(page, RENAMED);
+    const stale = await context.newPage();
+    try {
+      await stale.goto('/admin/schools/representatives');
+      const firstSchool = field(stale, 'שם בית הספר — שורה 1');
+      const secondSchool = field(stale, 'שם בית הספר — שורה 2');
+      const firstName = field(stale, 'שם מלא — שורה 1');
+      const secondName = field(stale, 'שם מלא — שורה 2');
+      const refused = 'נציג מיושן לבדיקה';
+      await firstSchool.selectOption({ label: SCHOOL });
+      await firstName.fill(CHAIR);
+      await secondSchool.selectOption({ label: RENAMED });
+      await secondName.fill(refused);
+
+      await page.goto(secondUrl);
+      await addChair(page, NEXT);
+      await button(stale, 'שמירת הנציגים').click();
+      await expect(stale.locator('main').getByRole('alert')).toContainText('השורות טרם נשמרו.');
+      await expect(secondSchool).toHaveAccessibleDescription('כבר רשום יו״ר לבית הספר.');
+      await expect(firstName).toHaveValue(CHAIR);
+      await expect(secondName).toHaveValue(refused);
+      await expectHomeSchools(page, [[SCHOOL, NO_CHAIR_HOME], [RENAMED, chairLine(NEXT)]]);
+
+      await secondSchool.selectOption('');
+      await secondName.clear();
+      await button(stale, 'שמירת הנציגים').click();
+      await expect(stale).toHaveURL(/\/admin$/);
+      await expectHomeSchools(page, [[SCHOOL, chairLine(CHAIR)], [RENAMED, chairLine(NEXT)]]);
+      await expect(page.locator('#schools').getByText(refused, { exact: false })).toHaveCount(0);
+    } finally {
+      await stale.close();
+    }
+  });
+
   test('archives a school, keeps everything, and restores it', async ({ page }) => {
     await openList(page);
     const url = await addSchool(page, SCHOOL);
     await addChair(page, CHAIR);
+    await replaceChair(page, NEXT);
 
     await expect(button(page, 'אישור ההעברה')).toBeHidden();
     await reveal(page, 'העברה לארכיון', 'אישור ההעברה');
@@ -429,7 +526,11 @@ test.describe('the signed-in admin keeps the schools', () => {
     }
     await button(page, `החזרת ${SCHOOL}`).click();
     await expect(page).toHaveURL(LIST_URL);
-    await expectHomeSchools(page, [[SCHOOL, chairLine(CHAIR)]]);
+    await expectHomeSchools(page, [[SCHOOL, chairLine(NEXT)]]);
+    await page.goto(url);
+    await expect(field(page, 'שם מלא')).toHaveValue(NEXT);
+    await expect(page.locator('#former-chairs').getByRole('listitem')).toHaveCount(1);
+    await expect(page.locator('#former-chairs').getByRole('listitem')).toContainText(CHAIR);
   });
 
   test('an unknown or malformed id shows no form', async ({ page }) => {
@@ -444,9 +545,9 @@ test.describe('the signed-in admin keeps the schools', () => {
 
   test('a form sent after the session is gone changes nothing', async ({ page, context }) => {
     await openList(page);
-    await field(page, 'שם בית הספר').fill(SCHOOL);
+    await newSchoolName(page).fill(SCHOOL);
     await context.clearCookies();
-    await button(page, 'הוספה').click();
+    await button(page, 'שמירת בתי הספר').click();
     await expect(page).toHaveURL(LOGIN_URL);
     await expectHomeWithoutSchools(page);
   });

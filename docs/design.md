@@ -217,7 +217,7 @@ Sizes are in `rem` so the reader's text size applies. Line height 1.45; Hebrew p
 | Leadership (D-019, D-049) | Section title and count; a certificate of honour: cream card (`cream`, `cream-glow` at the head) in a double gold frame, the logo drawn simply, the first member in the admin's order in a 72px medallion (white on `tint`, white ring, yellow ring), name 28px, position in `tint-ink` with its role icon; the logo's waves; then the others centred: a shield in the logo's colours in turn with the role icon, name, position. Two to a row from four members after the first; an odd count ends with three on a row. Names in Frank Ruhl Libre 700 (this section only) | Rows are not links. The order is the admin's; the page does not name a chairperson beyond the position text. Icons and colours are decoration: the icon follows words in the position, with a neutral one otherwise. Every name shows whole and nothing fades with scrolling. Once on load: the medallion pops, members rise 80ms apart, a light goes twice round the ring (done within 5s) |
 | Section | Title on the grey page, optional count, optional "all" link at the end; white card below | |
 | List row | Icon square or avatar, title, detail, chevron | The whole row is the link. Hairline between rows, inset past the icon |
-| Schools and chairpersons | Initials avatar, school, "יו״ר הוועד: …"; footer with pause and "all schools" | A soft highlight moves down the list every 3.2s. Placeholder until the real animation is designed (D-008) |
+| Schools and chairpersons | Initials avatar, school, and chairperson name and role when available | The list is static |
 | Events | Segmented "קרובים / קודמים"; type chips with counts; result line; date header; event rows | Chips wrap. A chosen type offers its own calendar (F07). The home shows a month calendar with the selected day’s events (D-045) |
 | Event row | Date tile (month in red, day), type, title, one line with time and place (`19:00 · place`), status pills | |
 | Open purchase | Stage pill ("שלב 2 מתוך 6"), name, deadline, six-part step bar and next step, quantity bar, schools joined, price rows, primary button, one-line note | Estimated and negotiated prices are separate rows |
@@ -337,8 +337,6 @@ const heebo = Heebo({ subsets: ['hebrew', 'latin'], variable: '--font-heebo', pr
 
 **Not designed**
 
-- The schools and representatives animation: Fable designs it when the section is built (D-008, brief in
-  `flow.md` §4).
 - Dark mode; every screen other than the information home; the admin area, including its password screen and access-denied states (D-010).
 - More than about six event types: wrapped chips get tall and need another control.
 - What "חפיפה בזמנים" overlaps with (PRD).

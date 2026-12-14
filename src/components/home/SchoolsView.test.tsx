@@ -1,31 +1,7 @@
 import { render, within } from '@testing-library/react';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { PublicSchool } from '@/server/contracts';
 import { SchoolsView } from './SchoolsView';
-
-// jsdom has neither; the animation may ask for them.
-beforeAll(() => {
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    addListener: () => {},
-    removeListener: () => {},
-    dispatchEvent: () => false,
-  }));
-  class Observer {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-    takeRecords() {
-      return [];
-    }
-  }
-  vi.stubGlobal('IntersectionObserver', Observer);
-  vi.stubGlobal('ResizeObserver', Observer);
-});
 
 // Synthetic data only.
 const schools: PublicSchool[] = [
@@ -34,7 +10,7 @@ const schools: PublicSchool[] = [
   { id: 's3', name: 'בית ספר גפן לבדיקה', chair: { fullName: 'יואב ניסיון', positionTitle: 'יו״ר משותף לבדיקה' } },
 ];
 
-/** `many` schools, so that an animation that only starts for a long list is covered too. */
+/** Covers a full-length school directory. */
 const many: PublicSchool[] = Array.from({ length: 24 }, (_, i) => ({
   id: `m${i}`,
   name: `בית ספר מספר ${i} לבדיקה`,
@@ -82,7 +58,7 @@ describe('SchoolsView', () => {
     const section = within(container).getByRole('region', { name: /^בתי ספר ונציגים/ });
     expect(rowsOf(section)).toHaveLength(list.length);
 
-    // Outside the list items too: any copy drawn for the animation is hidden from assistive technology.
+    // Check the whole section for duplicate names in the accessibility tree.
     const exposed = section.cloneNode(true) as HTMLElement;
     for (const hidden of exposed.querySelectorAll('[aria-hidden="true"], [inert], [hidden]')) hidden.remove();
     for (const school of list) {

@@ -15,18 +15,21 @@ export async function lockMunicipality(tx: Tx, municipalityId: string): Promise<
   await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`admin:${municipalityId}`}))`);
 }
 
-export async function writeAudit(
-  tx: Tx,
-  entry: {
-    municipalityId: string;
-    action: string;
-    targetType: 'membership' | 'school' | 'event' | 'event_type' | 'library_item' | 'protocol' | 'supplier';
-    targetId: string;
-    before: AuditValues | null;
-    after: AuditValues;
-  },
-): Promise<void> {
-  await tx.insert(auditLog).values({ actor: 'admin', ...entry });
+type AuditEntry = {
+  municipalityId: string;
+  action: string;
+  targetType: 'membership' | 'school' | 'event' | 'event_type' | 'library_item' | 'protocol' | 'supplier';
+  targetId: string;
+  before: AuditValues | null;
+  after: AuditValues;
+};
+
+export function writeAudit(tx: Tx, entry: AuditEntry): Promise<void> {
+  return writeAudits(tx, [entry]);
+}
+
+export async function writeAudits(tx: Tx, entries: AuditEntry[]): Promise<void> {
+  await tx.insert(auditLog).values(entries.map((entry) => ({ actor: 'admin', ...entry })));
 }
 
 export async function currentYear(

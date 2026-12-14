@@ -94,6 +94,13 @@ The admin adds, edits and cancels events. Visitors read them. (D-040)
 ### 4.5 Schools and chairpersons
 
 - Add and edit a school's name, and its parents-committee chairperson (name and position) for the academic year.
+- The schools page accepts a table of new schools, each with an optional representative and role for the current
+  academic year. Start with one row and use the plus button to add more. Saving multiple schools opens a review
+  dialog with an option to return to editing. Leaving the role blank for a named representative uses the chairperson
+  title. The batch saves as one transaction and returns to `/admin`.
+- The representative table at `/admin/schools/representatives` assigns one chairperson per eligible school for
+  the current academic year. The batch saves only when every completed row is valid. A successful school
+  creation or chairperson addition returns to `/admin`.
 - A replacement during the year is a dated change. Contact details stay admin only.
 
 ### 4.6 Bylaws and uploaded documents

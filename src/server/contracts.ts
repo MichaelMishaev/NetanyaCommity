@@ -57,6 +57,19 @@ export type AdminSchool = {
 export type PublicSchool = { id: string; name: string; chair: { fullName: string; positionTitle: string } | null };
 export type SchoolErrorCode = 'required' | 'too_long' | 'duplicate' | 'invalid_date' | 'future_date' | 'before_start';
 export type SchoolErrors = Partial<Record<'name' | 'fullName' | 'positionTitle' | 'date', SchoolErrorCode>>;
+export const SCHOOL_NAME_BATCH_LIMIT = 100;
+export type SchoolBatchEntry = MemberInput & { name: string };
+export type SchoolNameBatchResult =
+  | { ok: true }
+  | { ok: false; reason: 'empty' | 'too_many' | 'stale_year' | 'malformed' }
+  | { ok: false; reason: 'invalid'; errors: { line: number; code: SchoolErrorCode; field?: keyof MemberInput }[] };
+export const SCHOOL_CHAIR_BATCH_LIMIT = 100;
+export type SchoolChairEntry = MemberInput & { schoolId: string };
+export type SchoolChairRowError = 'school_required' | 'school_unavailable' | 'duplicate_school' | 'occupied' | 'name_required' | 'name_too_long' | 'position_required' | 'position_too_long';
+export type SchoolChairBatchResult =
+  | { ok: true }
+  | { ok: false; reason: 'empty' | 'too_many' | 'stale_year' }
+  | { ok: false; reason: 'invalid'; errors: Record<number, SchoolChairRowError> };
 export type SchoolResult =
   | { ok: true; id: string; changed: boolean }
   | { ok: false; reason: 'invalid'; errors: SchoolErrors }
