@@ -213,3 +213,28 @@ Railway proxy-header and physical iPhone checks after launch. Both checks remain
   homepage shortcuts, bylaws chapter navigation, and original PDF link were verified.
 - The homepage calendar was absent on the live site during verification. Its past-event
   behavior was verified with synthetic records in the isolated browser suite.
+
+## Release 2026-12-12 — Release documentation
+
+- Railway deployment `cc6214ee-0f36-483e-b1e8-591f3f600b0c` succeeded at revision `cc0b5fe`.
+- The documentation diff passed `git diff --check` and the Gitleaks scan.
+- Production smoke checks confirmed headings on home, suppliers, the supplier add form, events,
+  library, protocols and bylaws. Signed-out `/admin` redirected to `/admin/login`.
+
+## Release 2026-12-14 — Public vendor page sharing (F04)
+
+- Railway deployment `d0f8ab59-2f43-4b50-b5a7-9b1b3db583d4` succeeded at revision `8ea847d`.
+- Focused lint, TypeScript, 15 unit tests, three Chromium tests at 320px, and the staged secret scan passed.
+  The Chromium tests simulated the native share API and checked the payload and the clipboard path.
+- Production smoke checks confirmed the public headings and the signed-out admin redirect. On the live
+  vendor page, Chromium copied the clean URL to the clipboard and a fresh signed-out session opened
+  the same vendor. The manual-copy link fit at 320px with clipboard access denied.
+
+## Release 2026-12-14 — Share the suppliers directory from the installed app (F04)
+
+- Railway deployment `24df643d-5f3e-4d6b-86bf-bc7f9f64fe6a` succeeded at revision `8dde121`.
+- Focused lint, TypeScript, 20 unit tests, two Chromium tests at 320px, the secret scan, and the
+  independent no-loss review passed. iPhone WebKit emulation verified the native share payload.
+- Production smoke checks passed. Chromium with the installed-app indicator simulated verified
+  the WhatsApp destination and copied the unfiltered directory URL to the clipboard. A signed-out
+  session opened the full directory from that URL. Home sharing sent the home URL.
