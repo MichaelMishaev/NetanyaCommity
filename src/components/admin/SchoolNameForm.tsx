@@ -66,7 +66,7 @@ export function BulkSchoolNameForm({ academicYearId }: { academicYearId: string 
           return;
         }
         startTransition(() => action(data));
-      }} className="grid gap-3">
+      }} className="grid min-w-0 gap-3">
         <h2 className="text-section font-bold">{batch.title}</h2>
         <input type="hidden" name="academicYearId" value={academicYearId} />
         <p id="school-batch-hint" className="text-subhead text-label-2">{batch.hint}</p>
@@ -84,21 +84,24 @@ export function BulkSchoolNameForm({ academicYearId }: { academicYearId: string 
             )}
           </div>
         )}
-        <div role="region" aria-label={batch.title} tabIndex={0} className="min-w-0 overflow-x-auto rounded-tile border border-separator">
-          <table aria-label={batch.title} aria-describedby="school-batch-hint" className="w-full min-w-[31rem] table-fixed">
-            <thead className="bg-fill text-subhead">
-              <tr>{SCHOOL_FIELDS.map((field) => <th key={field} scope="col" className="p-2 text-start">{SCHOOL_LABELS[field]}</th>)}</tr>
+        <div className="min-w-0 overflow-hidden rounded-tile border border-separator">
+          <table role="table" aria-label={batch.title} aria-describedby="school-batch-hint" className="block w-full md:table md:table-fixed">
+            <thead role="rowgroup" className="sr-only bg-fill text-subhead md:not-sr-only md:table-header-group">
+              <tr role="row">{SCHOOL_FIELDS.map((field) => <th key={field} scope="col" className="p-2 text-start">{SCHOOL_LABELS[field]}</th>)}</tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup" className="block md:table-row-group">
               {rows.map((row, index) => (
-                <tr key={index} className="border-t border-separator">
+                <tr key={index} role="row" className="grid gap-3 border-t border-separator p-3 first:border-t-0 md:table-row md:p-0 md:first:border-t">
                   {SCHOOL_FIELDS.map((field) => {
+                    const id = `school-batch-${index + 1}-${field}`;
                     const error = invalid?.result.reason === 'invalid' && invalid.result.errors.some(
                       (issue) => issue.line === index + 1 && (issue.field ?? 'name') === field,
                     );
                     return (
-                      <td key={field} className="p-2">
+                      <td key={field} role="cell" className="grid min-w-0 gap-1 md:table-cell md:p-2">
+                        <label htmlFor={id} className="text-subhead font-semibold md:hidden">{SCHOOL_LABELS[field]}</label>
                         <input
+                          id={id}
                           name={field}
                           aria-label={t.bulk.rowField(SCHOOL_LABELS[field], index + 1)}
                           aria-invalid={error || undefined}

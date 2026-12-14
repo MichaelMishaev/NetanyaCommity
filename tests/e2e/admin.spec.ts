@@ -182,12 +182,16 @@ test.describe('the signed-in admin', () => {
       await expect(link).toHaveAttribute('href', href);
       await expect(link).toHaveAccessibleDescription(description);
       await expect(page.getByText(description)).toBeVisible();
+      const row = await link.boundingBox();
+      expect(row?.height ?? 0).toBeGreaterThanOrEqual(44);
+      expect(row?.height ?? Infinity).toBeLessThan(72);
     }
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     const signOut = page.getByRole('button', { name: COPY.signOut, exact: true });
     await expect(signOut).toBeVisible();
     const box = await signOut.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+    await expect(signOut).toBeInViewport();
     await expectNoHorizontalOverflow(page);
     // The session holds on a new request.
     await page.reload();

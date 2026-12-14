@@ -175,6 +175,15 @@ test.describe('the signed-in admin keeps the schools', () => {
     const names = table.getByRole('textbox', { name: /שם בית הספר/ });
     const representatives = table.getByRole('textbox', { name: /שם הנציג/ });
     const roles = table.getByRole('textbox', { name: /תפקיד/ });
+    const layout = await table.evaluate((element) => {
+      const frame = element.parentElement?.getBoundingClientRect();
+      const fields = [...element.querySelectorAll('input')].map((input) => input.getBoundingClientRect());
+      return {
+        fieldsFit: frame !== undefined && fields.every(({ left, right }) => left >= frame.left && right <= frame.right),
+        firstRowStacks: fields.slice(0, 3).every(({ top }, index) => index === 0 || top > (fields[index - 1]?.top ?? top)),
+      };
+    });
+    expect(layout).toEqual({ fieldsFit: true, firstRowStacks: true });
     await names.nth(0).fill(SCHOOL);
     await representatives.nth(0).fill(CHAIR);
     await names.nth(1).fill(SCHOOL);
