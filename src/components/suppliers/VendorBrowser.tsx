@@ -153,13 +153,13 @@ export function VendorBrowser({ state, typeId, initialQuery }: VendorBrowserProp
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid items-start gap-4 lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:gap-x-5">
       <form
         role="search"
         method="get"
         action={typeId === null ? '/suppliers' : `/suppliers/types/${typeId}`}
         onSubmit={(event) => event.preventDefault()}
-        className="relative lg:max-w-tablet"
+        className="relative lg:col-start-2 lg:row-start-1"
       >
         <label htmlFor="vendor-search" className="sr-only">
           {t.browse.searchLabel}
@@ -177,10 +177,10 @@ export function VendorBrowser({ state, typeId, initialQuery }: VendorBrowserProp
           className="min-h-12 w-full rounded-tile bg-fill ps-11 pe-3.5 text-body text-label"
         />
       </form>
-      <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <div className="hidden lg:sticky lg:top-20 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:block">
         <TypeNav entries={entries} total={suppliers.length} current={typeId} />
-        <div className="grid min-w-0 content-start gap-3">{body}</div>
       </div>
+      <div className="grid min-w-0 content-start gap-3 lg:col-start-2 lg:row-start-2">{body}</div>
     </div>
   );
 }

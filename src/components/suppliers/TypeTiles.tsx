@@ -3,6 +3,7 @@ import { Icon, type IconName } from '@/components/common/Icon';
 import type { Hue } from '@/components/common/hues';
 import { cn } from '@/lib/utils';
 import { suppliers as t } from '@/locales/he/suppliers';
+import styles from './TypeTiles.module.css';
 
 /** A type as the list screens show it: where it leads, how it looks and how many vendors it has. */
 export type TypeEntry = { id: string; name: string; icon: IconName; hue: Hue; count: number };
@@ -15,21 +16,31 @@ function Square({ entry }: { entry: TypeEntry }) {
   );
 }
 
-/** The phone's first view: a tile per type, two across. */
+/** F04: the mobile directory uses the layered Stack tiles. */
 export function TypeTiles({ entries }: { entries: TypeEntry[] }) {
   return (
-    <ul data-testid="type-tiles" role="list" className="grid list-none grid-cols-2 gap-2.5 md:grid-cols-3 lg:hidden">
+    <ul data-testid="type-tiles" role="list" className="grid list-none grid-cols-2 gap-2 md:grid-cols-3 lg:hidden">
       {entries.map((entry) => (
         <li key={entry.id} className="min-w-0">
           <Link
             href={`/suppliers/types/${entry.id}`}
-            className="press flex h-full min-h-18 items-center gap-2.5 rounded-card bg-card p-3 max-[359px]:flex-col max-[359px]:items-start max-[359px]:gap-1.5"
+            className={cn(
+              'press grid h-full min-h-21 grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-1 gap-y-1.5 rounded-tile px-2.5 py-2',
+              styles.tile,
+            )}
           >
-            <Square entry={entry} />
+            <span aria-hidden="true" className={cn('relative isolate col-span-full h-7 w-14', entry.hue.ink)}>
+              <span className={cn(styles.layer, 'start-1 rotate-12', entry.hue.soft)} />
+              <span className={cn(styles.layer, 'start-6 -rotate-12 bg-current/25')} />
+              <span className={cn(styles.layer, 'start-3 translate-y-0.5 rotate-4', entry.hue.soft)}>
+                <Icon name={entry.icon} className="size-4" />
+              </span>
+            </span>
             <span className="min-w-0">
-              <span className="block text-body leading-[1.25] font-bold wrap-break-word">{entry.name}</span>
+              <span className="block text-footnote leading-tight font-bold wrap-break-word">{entry.name}</span>
               <span className="block text-footnote text-label-3">{t.browse.count(entry.count)}</span>
             </span>
+            <Icon name="chevron" className="size-3 text-tint-ink/65" />
           </Link>
         </li>
       ))}

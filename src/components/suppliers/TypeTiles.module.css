@@ -1,0 +1,28 @@
+.tile {
+  border: 1px solid var(--color-card);
+  background: linear-gradient(155deg, var(--color-card), color-mix(in srgb, var(--color-card) 76%, transparent));
+  box-shadow: var(--shadow-float), var(--shadow-pill);
+  -webkit-backdrop-filter: blur(12px) saturate(115%);
+  backdrop-filter: blur(12px) saturate(115%);
+}
+
+.layer {
+  position: absolute;
+  top: 0;
+  display: grid;
+  width: 1.75rem;
+  height: 1.625rem;
+  place-items: center;
+  border: 1px solid var(--color-card);
+  border-radius: var(--radius-square);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.16);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .tile {
+    background: var(--color-card);
+    box-shadow: var(--shadow-outline);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
