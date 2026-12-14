@@ -34,6 +34,7 @@ const roundGlass = 'glass press relative grid shrink-0 place-items-center rounde
 export function TopBar({ compactSubtitle, back }: TopBarProps) {
   const pathname = usePathname();
   const onHome = pathname === '/';
+  const onSuppliers = pathname === '/suppliers';
   const headerRef = useRef<HTMLElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [title, setTitle] = useState('');
@@ -90,6 +91,7 @@ export function TopBar({ compactSubtitle, back }: TopBarProps) {
           <MoreMenu />
         </div>
       )}
+      {onSuppliers && <ShareButton href="/suppliers" />}
       <div
         aria-hidden="true"
         className={cn(

@@ -5,6 +5,40 @@ import { expect, test } from '@playwright/test';
 const OFFLINE_TITLE = 'אין חיבור לאינטרנט';
 const INSTALL = 'התקנה';
 
+test('the installed app shares the full suppliers directory from a searched URL', async ({ page }) => {
+  const copies: string[] = [];
+  const shares: ShareData[] = [];
+  await page.exposeFunction('recordDirectoryCopy', (url: string) => { copies.push(url); });
+  await page.exposeFunction('recordDirectoryShare', (data: ShareData) => { shares.push(data); });
+  await page.addInitScript(() => {
+    const matchMedia = window.matchMedia.bind(window);
+    window.matchMedia = (query) => {
+      const media = matchMedia(query);
+      if (query === '(display-mode: standalone)') Object.defineProperty(media, 'matches', { value: true });
+      return media;
+    };
+    Object.defineProperty(navigator, 'share', { value: Reflect.get(window, 'recordDirectoryShare') });
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: Reflect.get(window, 'recordDirectoryCopy') } });
+  });
+
+  await page.goto('/suppliers?q=בדיקה');
+  await page.getByRole('banner').getByRole('button', { name: 'שיתוף' }).click();
+  const sheet = page.getByRole('dialog', { name: 'שיתוף רשימת הספקים' });
+  const directory = new URL('/suppliers', page.url()).href;
+  await expect(sheet.getByRole('link', { name: 'שליחה בוואטסאפ' })).toHaveAttribute(
+    'href', `https://wa.me/?text=${encodeURIComponent(directory)}`,
+  );
+  await sheet.getByRole('button', { name: 'העתקת הקישור' }).click();
+  await expect(sheet.getByRole('status')).toHaveText('הקישור הועתק');
+  expect(copies).toEqual([directory]);
+  await sheet.getByRole('button', { name: 'אפשרויות נוספות' }).click();
+  await expect.poll(() => shares).toEqual([{ url: directory }]);
+
+  await page.goto(directory);
+  await expect(page.getByRole('heading', { name: 'ספקים', level: 1 })).toBeVisible();
+  await expect(page.getByRole('searchbox')).toHaveValue('');
+});
+
 test('the service worker script is served fresh, as JavaScript, with the offline page inside', async ({ request }) => {
   const response = await request.get('/sw.js');
   expect(response.status()).toBe(200);

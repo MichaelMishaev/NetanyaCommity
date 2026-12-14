@@ -60,7 +60,6 @@ export const suppliers = {
   detail: {
     fallbackTitle: 'פרטי ספק',
     edit: 'עריכה',
-    share: 'שיתוף דף הספק',
     addressLabel: 'כתובת',
     typesLabel: 'סוג',
     phoneLabel: 'טלפון',

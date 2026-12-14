@@ -62,6 +62,8 @@ export const common = {
     button: 'שיתוף',
     sheetTitle: 'שיתוף האפליקציה',
     sheetLead: 'שולחים את הקישור לאפליקציה.',
+    directoryTitle: 'שיתוף רשימת הספקים',
+    directoryLead: 'שולחים קישור לכל רשימת הספקים.',
     whatsapp: 'שליחה בוואטסאפ',
     copy: 'העתקת הקישור',
     copied: 'הקישור הועתק',

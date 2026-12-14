@@ -15,11 +15,10 @@ const getServerStandalone = () => false;
 
 type Result = 'idle' | 'copied' | 'failed';
 
-function ShareOptions() {
+function ShareOptions({ href }: { href: string }) {
   const t = common.share;
   const [result, setResult] = useState<Result>('idle');
-  // The home's address, not the current page: what is shared is the app.
-  const url = new URL('/', window.location.origin).href;
+  const url = new URL(href, window.location.origin).href;
   const canShare = typeof navigator.share === 'function';
 
   async function copy() {
@@ -75,13 +74,20 @@ function ShareOptions() {
  * The top bar's share control (D-048), only inside the installed app: it has no address bar, so no way to send the
  * site on. It takes the install control's place.
  */
-export function ShareButton() {
+export function ShareButton({ href = '/' }: { href?: '/' | '/suppliers' }) {
   const standalone = useSyncExternalStore(subscribe, getStandalone, getServerStandalone);
   if (!standalone) return null;
   const t = common.share;
+  const directory = href === '/suppliers';
   return (
-    <TopSheet icon="share" label={t.button} title={t.sheetTitle} lead={t.sheetLead} closeLabel={t.close}>
-      <ShareOptions />
+    <TopSheet
+      icon="share"
+      label={t.button}
+      title={directory ? t.directoryTitle : t.sheetTitle}
+      lead={directory ? t.directoryLead : t.sheetLead}
+      closeLabel={t.close}
+    >
+      <ShareOptions href={href} />
     </TopSheet>
   );
 }
