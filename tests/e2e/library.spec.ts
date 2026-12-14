@@ -147,7 +147,7 @@ test.describe('the signed-in admin keeps the library', () => {
   test.describe('without JavaScript', () => {
     test.use({ javaScriptEnabled: false });
 
-    test('hidden at first, then public, replaced and archived', async ({ page, playwright }) => {
+    test('hidden at first, then public, replaced, archived, restored and hidden again', async ({ page, playwright }) => {
       const visitor = await playwright.request.newContext({ baseURL: ORIGIN });
       await signIn(page);
 
@@ -208,7 +208,34 @@ test.describe('the signed-in admin keeps the library', () => {
       const archive = page.locator('main details').filter({ hasText: 'העברה לארכיון' });
       await archive.locator('summary').click();
       await submitUpload(page, archive.getByRole('button'));
+      await expect(page).toHaveURL(/\/admin\/library$/);
+      const archivedLink = page.locator('#archived-files').getByRole('link', { name: TITLE, exact: true });
+      await expect(archivedLink).toHaveAttribute('href', itemPath);
       await expectNotPublic(visitor, [first, second]);
+
+      await archivedLink.click();
+      await expect(page.getByText('הקובץ בארכיון ואינו מוצג לציבור.')).toBeVisible();
+      expect(await downloadHrefs(page)).toEqual(versions);
+      await submitUpload(page, button(page, 'שחזור הקובץ'));
+      await expect(page).toHaveURL(/\/admin\/library$/);
+      await expect(page.locator('#archived-files')).toHaveCount(0);
+      await expect(page.getByRole('link', { name: TITLE, exact: true })).toHaveAttribute('href', itemPath);
+      expect((await visitor.get(first)).status()).toBe(404);
+      const restored = await visitor.get(second);
+      expect(restored.status()).toBe(200);
+      expect(await restored.body()).toEqual(pdf(SECOND).buffer);
+
+      await page.goto(itemPath);
+      await expect(radio(page, 'גלוי לכולם')).toBeChecked();
+      await field(page, 'תיאור').clear();
+      await radio(page, 'לא גלוי').check();
+      await submitUpload(page, button(page, 'שמירה'));
+      await expect(page).toHaveURL(/\/admin\/library$/);
+      await expect(page.getByRole('listitem').filter({ hasText: TITLE })).toContainText('לא גלוי');
+      await expectNotPublic(visitor, [first, second]);
+      await page.goto(itemPath);
+      await expect(field(page, 'תיאור')).toHaveValue('');
+      expect(await downloadHrefs(page)).toEqual(versions);
       await visitor.dispose();
     });
   });

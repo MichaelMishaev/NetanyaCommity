@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Browser, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { auditLog, protocol } from '@/db/schema';
 import { createDb, type Db } from '@/db/client';
@@ -169,7 +170,17 @@ test.describe('the signed-in admin keeps the protocols', () => {
     await expectNoHorizontalOverflow(page);
     // Title and day are required: nothing is saved without them.
     await text(page).fill(BODY);
-    await upload(page, button(page, 'שמירה'));
+    const title = field(page, 'מה זה? (כותרת קצרה)');
+    const date = field(page, 'תאריך');
+    await expect(title.and(page.locator('input:invalid'))).toHaveCount(1);
+    await expect(date.and(page.locator('input:invalid'))).toHaveCount(1);
+    await button(page, 'שמירה').click();
+    await expect(title).toBeFocused();
+    await title.fill(TITLE);
+    await button(page, 'שמירה').click();
+    await expect(date).toBeFocused();
+    await expect(page).toHaveURL(/\/admin\/protocols\/new$/);
+    await expect(text(page)).toHaveValue(BODY);
     expect(await withDb((db) => db.select().from(protocol))).toHaveLength(0);
     await addProtocol(page, { body: BODY, file: PDF });
 
@@ -254,6 +265,62 @@ test.describe('the signed-in admin keeps the protocols', () => {
     await upload(second, button(second, 'שמירה'));
 
     expect(await stored()).toMatchObject({ body: 'השינוי הקודם', visible: false, version: 2 });
+  });
+
+  test('replacing the attachment updates the public download and keeps the previous file for the admin', async ({
+    page,
+    browser,
+  }) => {
+    const replacement = {
+      ...PDF,
+      name: 'פרוטוקול מעודכן לבדיקה.pdf',
+      buffer: Buffer.from('%PDF-1.4\n% replacement\n%%EOF\n'),
+    };
+    const renamed = 'פרוטוקול מתוקן לבדיקה';
+    const revisedDate = inDays(-8);
+    await signIn(page);
+    await addProtocol(page, { body: BODY, file: PDF, visible: true });
+    const { id, fileId } = await stored();
+    if (!fileId) throw new Error('The original attachment was not saved');
+    const oldFile = `/files/${fileId}`;
+
+    const guest = await visitor(browser);
+    try {
+      await guest.page.goto(`/protocols/${id}`);
+      await expect(guest.page.getByRole('link', { name: 'הורדת הקובץ' })).toHaveAttribute('href', oldFile);
+
+      await field(page, 'מה זה? (כותרת קצרה)').fill(renamed);
+      await field(page, 'תאריך').fill(revisedDate);
+      await text(page).clear();
+      await fileInput(page).setInputFiles(replacement);
+      await upload(page, button(page, 'שמירה'));
+      await expect(page).toHaveURL(new RegExp(`/admin/protocols/${id}\\?saved=2$`));
+
+      await guest.page.goto('/protocols');
+      await expect(row(guest.page, TITLE)).toHaveCount(0);
+      await expect(row(guest.page, renamed).locator('time')).toHaveAttribute('datetime', revisedDate);
+      await row(guest.page, renamed).getByRole('link').click();
+      await expect(guest.page).toHaveURL(new RegExp(`/protocols/${id}$`));
+      await expect(heading(guest.page)).toHaveText(renamed);
+      await expect(guest.page.locator('main')).not.toContainText(SECRET);
+      await expect(guest.page.getByText(replacement.name, { exact: true })).toBeVisible();
+      const downloadLink = guest.page.getByRole('link', { name: 'הורדת הקובץ' });
+      await expect(downloadLink).not.toHaveAttribute('href', oldFile);
+      const [download] = await Promise.all([guest.page.waitForEvent('download'), downloadLink.click()]);
+      expect(await readFile(await download.path())).toEqual(replacement.buffer);
+      expect((await guest.page.request.get(oldFile)).status()).toBe(404);
+
+      await openProtocol(page, renamed);
+      await expect(field(page, 'תאריך')).toHaveValue(revisedDate);
+      await expect(text(page)).toHaveValue('');
+      const retained = await page.evaluate(async (url) => {
+        const response = await fetch(url);
+        return { status: response.status, contents: await response.text() };
+      }, oldFile);
+      expect(retained).toEqual({ status: 200, contents: PDF.buffer.toString() });
+    } finally {
+      await guest.close();
+    }
   });
 
   test('the upload refuses a missing session, a foreign origin and a disguised file', async ({ page, context, request }) => {

@@ -250,6 +250,40 @@ test.describe('the signed-in admin keeps the events', () => {
     await expect(row(page, OTHER)).toContainText('עודכן');
   });
 
+  test('an edited event keeps its identity and drops a cleared description from the public list', async ({
+    page,
+    context,
+  }) => {
+    const description = 'תיאור שיוסר בבדיקה';
+    const renamed = 'יום היכרות עירוני לבדיקה';
+    const newPlace = 'ספרייה לבדיקה';
+    await signIn(page);
+    await addEvent(page, { description });
+    await openEvent(page, TITLE);
+    const editUrl = new URL(page.url()).pathname;
+    await field(page, 'כותרת').fill(renamed);
+    await field(page, 'מקום').fill(newPlace);
+    await field(page, 'תיאור').clear();
+    await button(page, 'שמירה').click();
+
+    await expect(page).toHaveURL(LIST_URL);
+    await expect(link(page, TITLE)).toHaveCount(0);
+    await expect(link(page, renamed)).toHaveAttribute('href', editUrl);
+    await link(page, renamed).click();
+    await expect(page).toHaveURL(editUrl);
+    await page.reload();
+    await expect(field(page, 'מקום')).toHaveValue(newPlace);
+    await expect(field(page, 'תיאור')).toHaveValue('');
+
+    await context.clearCookies();
+    await page.goto('/events');
+    await expect(row(page, TITLE)).toHaveCount(0);
+    await expect(row(page, renamed)).toContainText(newPlace);
+    await expect(row(page, renamed)).toContainText('עודכן');
+    await expect(page.locator('main')).not.toContainText(description);
+    await expectNoHorizontalOverflow(page);
+  });
+
   test('past events stand apart and leave the home with no upcoming ones', async ({ page }) => {
     await signIn(page);
     await addEvent(page, { title: OLD, date: inDays(-10) });

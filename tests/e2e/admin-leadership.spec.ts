@@ -164,11 +164,15 @@ test.describe('the signed-in admin edits the leadership', () => {
     await expectNoHorizontalOverflow(page);
 
     await field(page, 'שם מלא').fill(NEW_MEMBER.fullName);
+    await field(page, 'תפקיד').fill(NEW_MEMBER.positionTitle);
     await button(page, 'שמירה').click();
     await expect(page).toHaveURL(LIST_URL);
     const names = [FIRST.fullName, NEW_MEMBER.fullName, THIRD.fullName];
     await expectAdminOrder(page, names);
     await expectHomeOrder(page, names);
+    const publicMember = page.locator('#leadership').getByRole('listitem').filter({ hasText: NEW_MEMBER.fullName });
+    await expect(publicMember.getByText(NEW_MEMBER.positionTitle, { exact: true })).toBeVisible();
+    await expect(publicMember.getByText(SECOND.positionTitle, { exact: true })).toHaveCount(0);
   });
 
   test('changes the order, and the home follows', async ({ page }) => {

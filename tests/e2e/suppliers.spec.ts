@@ -1,10 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
 import { asc, eq } from 'drizzle-orm';
+import { createHash } from 'node:crypto';
 import { createDb } from '@/db/client';
 import { supplierRevision } from '@/db/schema';
 import { assertE2eDatabaseUrl, e2eDatabaseUrl } from './env';
 import { FULL_VENDOR, LONG_VENDOR_NAME } from './fixtures/seed-data';
 import { expectNoHorizontalOverflow, uniqueVendorName, vendorIdFromUrl } from './helpers';
+
+// Each test has its own login rate-limit bucket, as in the other admin specs.
+test.beforeEach(async ({ context }, testInfo) => {
+  const seed = `${testInfo.project.name}:${testInfo.testId}:${testInfo.retry}:${testInfo.repeatEachIndex}`;
+  const [a = 0, b = 0, c = 0] = createHash('sha256').update(seed).digest();
+  await context.setExtraHTTPHeaders({ 'X-Forwarded-For': `10.${a}.${b}.${c}` });
+});
 
 // The vendor form's helpers live here, with the form's labels and buttons (UX-S3, UX-P4).
 const LABELS = { name: 'שם הספק', address: 'כתובת (לא חובה)', phone: 'טלפון (לא חובה)' } as const;
@@ -25,6 +33,16 @@ const tickType = (page: Page, name = 'סוג בדיקה ראשון') => page.get
 const submitNew = (page: Page) => page.getByRole('button', { name: 'הוספת הספק', exact: true }).click();
 const submitEdit = (page: Page) => page.getByRole('button', { name: 'שמירת השינויים', exact: true }).click();
 const saveAnyway = (page: Page) => page.getByRole('button', { name: 'שמירה בכל זאת', exact: true }).click();
+
+async function openAdminVendor(page: Page, name: string): Promise<void> {
+  await page.goto('/admin/login');
+  await page.getByLabel('סיסמה', { exact: true }).fill('e2e-synthetic-password-1');
+  await page.getByRole('button', { name: 'כניסה', exact: true }).click();
+  await page.waitForURL(/\/admin$/);
+  await page.goto('/admin/suppliers');
+  await page.getByRole('link', { name, exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+}
 
 /** Adds a vendor through the form and returns its id (from the detail page URL). */
 async function createVendor(page: Page, input: VendorInput): Promise<string> {
@@ -362,6 +380,87 @@ test('keyboard archive confirmation persists and takes the vendor off public rou
   }
 });
 
+test('an admin restores a previous revision and hides the superseded revision without changing the public entry', async ({ browserName, page, request }, testInfo) => {
+  test.skip(browserName === 'webkit', 'WebKit refuses a Secure cookie on http://localhost');
+
+  const name = uniqueVendorName(testInfo, 'ספק לשחזור גרסה');
+  const previousAddress = 'רחוב קודם 61';
+  const changedAddress = 'רחוב שגוי 61';
+  const id = await createVendor(page, { name, address: previousAddress });
+  await openEdit(page, id, name);
+  await fillVendorForm(page, { address: changedAddress });
+  await tickType(page);
+  await tickType(page, 'סוג בדיקה שני');
+  await submitEdit(page);
+  await page.waitForURL(/\?saved=1$/);
+  await expect(contactDetails(page)).toContainText(changedAddress);
+  await expect(page.getByRole('link', { name: 'סוג בדיקה שני', exact: true })).toBeVisible();
+
+  await openAdminVendor(page, name);
+  const history = page.getByRole('region', { name: 'היסטוריית שינויים' });
+  const original = history.getByRole('listitem').filter({
+    has: page.getByText('נוסף לרשימה', { exact: true }),
+  });
+  const restore = original.locator('details').filter({
+    has: page.locator('summary').filter({ hasText: /^שחזור גרסה$/ }),
+  });
+  await restore.locator('summary').click();
+  await restore.getByLabel('סיבה לפעולה').fill('שחזור הכתובת והסוג הקודמים');
+  await restore.getByRole('button', { name: 'אישור שחזור', exact: true }).click();
+  const saved = page.getByRole('status').filter({ hasText: /^הפעולה נשמרה\.$/ });
+  await expect(saved).toBeVisible();
+  expect((await readRevisions(id)).map(({ address }) => address)).toEqual([
+    previousAddress, changedAddress, previousAddress,
+  ]);
+  await page.goto(`/suppliers/${id}`);
+  await expect(contactDetails(page)).toContainText(previousAddress);
+  await expect(contactDetails(page)).not.toContainText(changedAddress);
+  await expect(page.getByRole('link', { name: 'סוג בדיקה ראשון', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'סוג בדיקה שני', exact: true })).toHaveCount(0);
+
+  await page.goto(`/admin/suppliers/${id}`);
+  const superseded = history.locator('details').filter({
+    has: page.locator('input[name="action"][value="hide"]'),
+  }).filter({ has: page.locator('input[name="revision"][value="2"]') });
+  await superseded.getByText('הסתרת גרסה', { exact: true }).click();
+  await expect(superseded.getByLabel('מה יוצג במקום הגרסה הנוכחית?')).toHaveCount(0);
+  await superseded.getByLabel('סיבה לפעולה').fill('הסתרת תיקון שגוי מהגרסאות הזמינות לשחזור');
+  await superseded.getByRole('button', { name: 'אישור הסתרה', exact: true }).click();
+  await expect(saved).toBeVisible();
+  await page.reload();
+  await expect(history.getByText('גרסה מוסתרת', { exact: true })).toBeVisible();
+  await expect(history).toContainText(changedAddress);
+  const publicEntry = await request.get(`/suppliers/${id}`);
+  expect(publicEntry.status()).toBe(200);
+  const markup = await publicEntry.text();
+  expect(markup).toContain(previousAddress);
+  expect(markup).not.toContain(changedAddress);
+});
+
+test('an admin can hide a sole revision and archive the vendor in the same operation', async ({ browserName, page }, testInfo) => {
+  test.skip(browserName === 'webkit', 'WebKit refuses a Secure cookie on http://localhost');
+
+  const name = uniqueVendorName(testInfo, 'ספק להסתרה וארכיון');
+  const id = await createVendor(page, { name });
+  await openAdminVendor(page, name);
+  const history = page.getByRole('region', { name: 'היסטוריית שינויים' });
+  await history.getByText('הסתרת גרסה', { exact: true }).click();
+  await history.getByLabel('מה יוצג במקום הגרסה הנוכחית?').selectOption({ label: 'העברה לארכיון והסתרה' });
+  await history.getByLabel('סיבה לפעולה').fill('הגרסה היחידה דורשת הסתרה');
+  await history.getByRole('button', { name: 'אישור הסתרה', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: /^הפעולה נשמרה\.$/ })).toBeVisible();
+
+  await page.goto('/admin/suppliers');
+  const archived = page.getByRole('link', { name: new RegExp(name) });
+  await expect(archived).toContainText('בארכיון');
+  await archived.click();
+  await expect(history.getByText('גרסה מוסתרת', { exact: true })).toBeVisible();
+  await expect(history.getByText('שחזור גרסה', { exact: true })).toHaveCount(0);
+  const publicEntry = await page.goto(`/suppliers/${id}`);
+  expect(publicEntry?.status()).toBe(404);
+  await expect(page.getByRole('heading', { name: 'הספק לא נמצא' })).toBeVisible();
+});
+
 test.describe('vendors: two visitors editing at once (Review Focus 3)', () => {
   test('the second save sees the conflict, can save anyway, and nothing is lost', async ({ page }, testInfo) => {
     const name = uniqueVendorName(testInfo, 'ספק התנגשות');
@@ -583,6 +682,55 @@ test.describe('vendors: a new type is asked about before it is created (D-042)',
     await expect(question).toBeVisible();
     await question.getByRole('button', { name: 'כן, זה סוג חדש' }).click();
     await page.waitForURL(/saved=1/);
-    await expect(page.locator('main').getByRole('link', { name: type })).toBeVisible();
+    await page.locator('main').getByRole('link', { name: type, exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: type })).toBeVisible();
+    await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
+  });
+
+  test('keeps the saved type until a visitor replaces it with an existing type', async ({ page }, testInfo) => {
+    const name = uniqueVendorName(testInfo, 'ספק להחלפת סוג');
+    const originalType = 'סוג בדיקה ראשון';
+    const replacementType = 'סוג בדיקה שני';
+    const proposedType = 'סוג ניסיוני שלא נשמר';
+    const id = await createVendor(page, { name });
+    const originalPath = await page.getByRole('link', { name: originalType, exact: true }).getAttribute('href');
+    expect(originalPath).toMatch(/^\/suppliers\/types\//);
+
+    await openEdit(page, id, name);
+    await tickType(page, originalType);
+    await submitEdit(page);
+    await expect(page.getByText('צריך לבחור לפחות סוג אחד', { exact: true })).toBeVisible();
+    expect(await readRevisions(id)).toHaveLength(1);
+
+    await page.getByText('סוג שלא ברשימה', { exact: true }).click();
+    const newType = page.getByLabel('שם הסוג החדש');
+    await newType.fill(proposedType);
+    await submitEdit(page);
+    const question = page.getByRole('alertdialog', { name: 'בטוחים שהסוג לא קיים?' });
+    await question.getByRole('button', { name: 'חזרה לטופס', exact: true }).click();
+    await expect(question).toHaveCount(0);
+    await expect(newType).toHaveValue(proposedType);
+    expect(await readRevisions(id)).toHaveLength(1);
+
+    await submitEdit(page);
+    await question.getByRole('button', { name: replacementType }).click();
+    await expect(question).toHaveCount(0);
+    await expect(page.getByRole('checkbox', { name: replacementType, exact: true })).toBeChecked();
+    await expect(newType).toHaveValue('');
+    expect(await readRevisions(id)).toHaveLength(1);
+
+    await submitEdit(page);
+    await page.waitForURL(/\?saved=1$/);
+    await page.reload();
+    await expect(page.getByRole('link', { name: originalType, exact: true })).toHaveCount(0);
+    await page.getByRole('link', { name: replacementType, exact: true }).click();
+    await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
+
+    await page.goto(`${originalPath}?q=${encodeURIComponent(name)}`);
+    await expect(page.getByRole('status')).toContainText('לא נמצא ספק');
+    await expect(page.getByRole('link', { name, exact: true })).toHaveCount(0);
+    await openEdit(page, id, name);
+    await expect(page.getByRole('checkbox', { name: proposedType, exact: true })).toHaveCount(0);
+    expect(await readRevisions(id)).toHaveLength(2);
   });
 });
