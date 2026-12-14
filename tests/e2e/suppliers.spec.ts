@@ -90,6 +90,49 @@ test.describe('vendors: long names and missing values (Review Focus 5)', () => {
   });
 });
 
+test.describe('vendors: share the public detail page', () => {
+  async function openVendor(page: Page) {
+    await page.goto('/suppliers/types/other');
+    const href = await page.getByRole('link', { name: LONG_VENDOR_NAME, exact: true }).getAttribute('href');
+    if (!href) throw new Error('Missing vendor detail link');
+    const response = await page.goto(`${href}?saved=1#details`);
+    if (!response) throw new Error('Missing vendor detail response');
+    return new URL(href, response.url()).href;
+  }
+
+  test('passes the vendor name and clean link to native sharing', async ({ page }) => {
+    const shares: ShareData[] = [];
+    await page.exposeFunction('recordVendorShare', (data: ShareData) => { shares.push(data); });
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'share', { value: Reflect.get(window, 'recordVendorShare') });
+    });
+    const url = await openVendor(page);
+
+    await page.getByRole('button', { name: 'שיתוף דף הספק' }).click();
+    await expect.poll(() => shares).toEqual([{ title: LONG_VENDOR_NAME, url }]);
+  });
+
+  test('copies the clean link and opens the same vendor for a signed-out visitor', async ({ page }) => {
+    const copied: string[] = [];
+    await page.exposeFunction('recordVendorCopy', (url: string) => { copied.push(url); });
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'share', { value: undefined });
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: Reflect.get(window, 'recordVendorCopy') } });
+    });
+    const url = await openVendor(page);
+
+    await page.getByRole('button', { name: 'שיתוף דף הספק' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status').filter({ hasText: 'הקישור הועתק' })).toBeVisible();
+    expect(copied).toEqual([url]);
+    await expectNoHorizontalOverflow(page);
+
+    await page.goto(url);
+    await expect(page.getByRole('heading', { level: 1, name: LONG_VENDOR_NAME })).toBeVisible();
+    await expect(page.getByText('הספק נוסף', { exact: true })).toHaveCount(0);
+  });
+});
+
 test.describe('vendors: add', () => {
   test('adds a vendor, shows the formatted phone and confirmation, and records a private creation revision', async ({ page }, testInfo) => {
     const name = uniqueVendorName(testInfo, 'ספק חדש');

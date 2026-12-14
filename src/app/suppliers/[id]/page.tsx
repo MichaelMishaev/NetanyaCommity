@@ -11,6 +11,7 @@ import { categoryStyle } from '@/components/suppliers/category-style';
 import { loadCategories, loadSupplier } from '@/components/suppliers/data';
 import { SaveNotice } from '@/components/suppliers/SaveNotice';
 import { SupplierLoadError } from '@/components/suppliers/SupplierLoadError';
+import { VendorShare } from '@/components/suppliers/VendorShare';
 import { telHref } from '@/lib/phone';
 import { cn } from '@/lib/utils';
 import { suppliers as t } from '@/locales/he/suppliers';
@@ -113,6 +114,7 @@ export default async function SupplierPage({ params, searchParams }: Props) {
       <LinkButton href={editHref} variant="gray" className="w-full bg-card">
         {t.detail.edit}
       </LinkButton>
+      <VendorShare vendorId={supplier.id} title={supplier.name} />
     </PageShell>
   );
 }
